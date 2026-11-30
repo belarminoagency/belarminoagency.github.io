@@ -951,6 +951,7 @@ function chooseMe(n, btn){
   setTimeout(() => { closeSheet(); toast(greeting() + ", " + n + ". Que bom ter você aqui."); }, 450);
 }
 $("meBtn").onclick = openSheet;
+$("sync").onclick = () => { if ($("sync").classList.contains("err")) location.reload(); };
 $("sheetClose").onclick = closeSheet;
 $("sheet").addEventListener("click", e => { if (e.target.id === "sheet") closeSheet(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheet").hidden) closeSheet(); });
@@ -1637,13 +1638,19 @@ renderEu(); renderNos(); renderJornada();
 const savedTab = store("permanecer-tab"); showTab(savedTab && TABS.includes(savedTab) ? savedTab : "eu", true);
 
 function subscribe(db, uid){
-  const loadT = setTimeout(() => setSync("err", "Sem conexão"), 10000);
+  let loadT = setTimeout(function retry(){
+    if (state.pLoaded && state.pServer) return;
+    setSync("busy", "Reconectando");
+    if (fb.fs) fb.fs.disableNetwork().then(() => fb.fs.enableNetwork()).catch(() => {});
+    loadT = setTimeout(() => { if (!state.pServer) setSync("err", "Sem conexão · toque"); }, 12000);
+  }, 8000);
   db.collection("data/users/" + uid).onSnapshot(snap => {
     snap.docs.forEach(d => { const path = "data/users/" + uid + "/" + d.id; if (!isWriting(path)){ state.personal[d.id] = d.data(); cache[path] = Object.assign({}, d.data()); } });
     if (!snap.metadata.fromCache){ clearTimeout(loadT); if (!Object.values(writers).some(w => w.busy || w.dirty)) setSync("ok", state.local ? "Neste aparelho" : "Sincronizado"); }
     if (!snap.metadata.fromCache || snap.size) state.pLoaded = true;
+    if (!snap.metadata.fromCache) state.pServer = true;
     renderEu(); renderJornada(); if (state.tab === "biblia") renderBiblia();
-  }, () => { clearTimeout(loadT); setSync("err", "Indisponível"); });
+  }, er => { clearTimeout(loadT); setSync("err", "Erro: " + ((er && er.code) || "indisponível")); });
   db.collection("casal").onSnapshot(snap => {
     snap.docs.forEach(d => { const path = "casal/" + d.id; if (!isWriting(path)){ state.shared[d.id] = d.data(); cache[path] = Object.assign({}, d.data()); } });
     renderNos(); renderJornada();
@@ -2022,7 +2029,9 @@ function renderAcct(){
   try {
     firebase.initializeApp(FIREBASE_CONFIG);
     fb.auth = firebase.auth(); fb.fs = firebase.firestore();
-    fb.fs.enablePersistence().catch(() => {});
+    // Conexão mais estável no celular: troca o modo de conexão sozinho quando a rede bloqueia o padrão
+    try { fb.fs.settings({experimentalAutoDetectLongPolling:true, merge:true}); } catch(e){}
+    fb.fs.enablePersistence({synchronizeTabs:true}).catch(() => {});
   } catch(e){ startLocal(); return; }
   setSync("busy", "Conectando");
   fb.auth.onAuthStateChanged(u => { if (u) connect(u); else if (!started) showLogin("in"); });

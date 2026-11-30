@@ -568,7 +568,8 @@ function startSync(uid){
 }
 if(CLOUD.ok){
   try{firebase.initializeApp({apiKey:"AIzaSyBpl5GkIkQOtriiTyI0N5bsevM0E71hqq4",authDomain:"forja-f7ca8.firebaseapp.com",projectId:"forja-f7ca8",storageBucket:"forja-f7ca8.firebasestorage.app",messagingSenderId:"1011302668862",appId:"1:1011302668862:web:66c33e3c5f1579581e8f6f"});
-  firebase.firestore().enablePersistence().catch(()=>{});
+  try{firebase.firestore().settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}
+  firebase.firestore().enablePersistence({synchronizeTabs:true}).catch(()=>{});
   firebase.auth().onAuthStateChanged(u=>{
     if(u&&String(u.email).toLowerCase()!==ADMIN){firebase.auth().signOut();gate('O Norte é pessoal: só a conta do Kaique entra.');return}
     CLOUD.user=u;

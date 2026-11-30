@@ -83,8 +83,10 @@ if(typeof firebase==="undefined"){
   show(`${brand}<h1>Sem conexão</h1><p class="muted">Precisa de internet para entrar no B-Fight. Verifique a conexão e tente de novo.</p><button class="bfBtn" onclick="location.reload()">Tentar de novo</button>`);
 } else {
 firebase.initializeApp(CFG);
-const auth=firebase.auth(), fs=firebase.firestore(), U=fs.collection(COL);
-fs.enablePersistence().catch(()=>{});
+const auth=firebase.auth(), fs=firebase.firestore();
+try{fs.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}
+const U=fs.collection(COL);
+fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
 let ME=null, tab="in", signingUp=false, watch=[], clients=[];
 const stop=()=>{watch.forEach(f=>f&&f());watch=[]};
 const newDoc=(email,nome,whats)=>({nome:nome.slice(0,40),whats:whats.slice(0,30),email:String(email).toLowerCase(),createdAt:Date.now(),aprovado:isAdmin(email),recusado:false});
@@ -202,6 +204,8 @@ auth.onAuthStateChanged(u=>{
   if(!u){if(opened)location.reload();return login()}
   const admin=isAdmin(u.email);
   show(`${brand}<h1>Carregando…</h1><button class="link" data-bfout style="align-self:flex-start">Sair da conta</button>`);
+  const rt=setTimeout(()=>{if(!opened){fs.disableNetwork().then(()=>fs.enableNetwork()).catch(()=>{});
+    setTimeout(()=>{if(!opened&&gateEl&&!gateEl.hidden&&/Carregando/.test(gateEl.textContent))show(`${brand}<h1>Demorando pra conectar</h1><p class="muted">A internet está fraca ou instável. Toque pra tentar de novo.</p><button class="bfBtn" onclick="location.reload()">Tentar de novo</button><button class="link" data-bfout style="align-self:flex-start">Sair da conta</button>`)},12000)}},8000);
   watch.push(U.doc(u.uid).onSnapshot(d=>{
     const me=d.exists?{id:d.id,...d.data()}:null;
     if(!me){if(admin){U.doc(u.uid).set(newDoc(u.email,"Kaique","")).catch(()=>{});return open()}
