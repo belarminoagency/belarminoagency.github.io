@@ -22,7 +22,7 @@
   --brand:#16213D; --brand-2:#2A3F6E; --on-brand:#F6F4EE; --on-brand-muted:rgba(246,244,238,.72);
   --gold:#B07F2E; --gold-hi:#D8B26A; --gold-soft:#F6EEDD; --ok:#2C7A57; --ok-soft:#E2F1E9;
   --couple-1:#3B1A2B; --couple-2:#6E2D4A;
-  --w1:#3557A8; --w2:#9A3B5B; --w3:#A2772A;
+  --w1:#3557A8; --w2:#9A3B5B; --w3:#A2772A; --t4:#2F7D5B; --t5:#2A7A8C; --t6:#6B4FB0;
   --shadow:0 1px 2px rgba(15,23,41,.05),0 10px 30px -12px rgba(15,23,41,.14);
   --shadow-lg:0 24px 60px -24px rgba(16,24,48,.45);
   --serif:"Cormorant Garamond", Georgia, "Times New Roman", serif;
@@ -32,13 +32,13 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0A0F1C; --surface:#131A2C; --surface-2:#1A2238; --ink:#E9ECF4; --muted:#97A1B7; --line:#242E47;
   --brand:#121B33; --brand-2:#243866; --gold:#D8B26A; --gold-soft:#2A2416; --ok:#69C197; --ok-soft:#16291F;
-  --w1:#8DA7EE; --w2:#E48FAB; --w3:#D8B26A;
+  --w1:#8DA7EE; --w2:#E48FAB; --w3:#D8B26A; --t4:#7FD1A8; --t5:#7CCBDB; --t6:#B9A2F0;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -12px rgba(0,0,0,.5); --shadow-lg:0 24px 60px -24px rgba(0,0,0,.7);
   color-scheme:dark }}
 :root[data-theme="dark"]{
   --bg:#0A0F1C; --surface:#131A2C; --surface-2:#1A2238; --ink:#E9ECF4; --muted:#97A1B7; --line:#242E47;
   --brand:#121B33; --brand-2:#243866; --gold:#D8B26A; --gold-soft:#2A2416; --ok:#69C197; --ok-soft:#16291F;
-  --w1:#8DA7EE; --w2:#E48FAB; --w3:#D8B26A;
+  --w1:#8DA7EE; --w2:#E48FAB; --w3:#D8B26A; --t4:#7FD1A8; --t5:#7CCBDB; --t6:#B9A2F0;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -12px rgba(0,0,0,.5); --shadow-lg:0 24px 60px -24px rgba(0,0,0,.7);
   color-scheme:dark }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -240,8 +240,8 @@ textarea{min-height:104px;resize:vertical}
 /* ---------- Abas ---------- */
 nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);
   padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-nav.tabbar .in{position:relative;max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
-nav.tabbar .ind{position:absolute;top:0;bottom:0;left:0;width:calc(100%/3);border-radius:14px;background:var(--surface-2);transition:transform .45s var(--spring)}
+nav.tabbar .in{position:relative;max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav.tabbar .ind{position:absolute;top:0;bottom:0;left:0;width:calc(100%/4);border-radius:14px;background:var(--surface-2);transition:transform .45s var(--spring)}
 nav.tabbar button{position:relative;z-index:1;overflow:hidden;font:700 12.5px var(--sans);border:0;background:none;color:var(--muted);padding:9px 4px 8px;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:color .3s}
 nav.tabbar button svg{width:23px;height:23px;transition:transform .35s var(--spring)}
 nav.tabbar button.on{color:var(--ink)} nav.tabbar button.on svg{transform:translateY(-1px) scale(1.08);color:var(--gold)}
@@ -312,6 +312,34 @@ nav.tabbar button.on{color:var(--ink)} nav.tabbar button.on svg{transform:transl
 .cs-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .cs-row .btn{padding:10px 14px;text-decoration:none;font-size:13.5px}
 #sheetExtra{display:flex;flex-direction:column;gap:12px}
+#pdlg{position:fixed;inset:0;z-index:91;display:flex;align-items:flex-end;justify-content:center;background:rgba(6,10,22,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:12px}
+#pdlg[hidden]{display:none!important}
+#pdlg .panel{width:100%;max-width:480px;background:var(--surface);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow-lg);animation:sheetUp .5s var(--spring) both;max-height:92vh;overflow:auto}
+#pdlg h2{font-family:var(--serif);font-weight:600;font-size:30px;margin:0;line-height:1.1}
+.opt-l{font-size:13px;font-weight:800;color:var(--ink);margin-top:4px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{font:700 14px var(--sans);border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:12px;padding:10px 14px;cursor:pointer}
+.opts button.on{border-color:var(--oc,var(--gold));background:color-mix(in srgb,var(--oc,var(--gold)) 16%,var(--surface));}
+.topts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.topts button{text-align:left;font:700 14px var(--sans);border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:14px;padding:12px;cursor:pointer;border-left:5px solid var(--oc)}
+.topts button small{display:block;font-weight:600;font-size:11.5px;color:var(--muted);margin-top:3px}
+.topts button.on{border-color:var(--oc);background:color-mix(in srgb,var(--oc) 14%,var(--surface))}
+.pprev{background:var(--gold-soft);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:600}
+.prop{border-left:5px solid var(--wc)}
+.prop .pt{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.prop .bar i{background:var(--wc)}
+.howto{margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:4px}
+#tab-eu.sem-prop > :not(#propCard){display:none!important}
+.revisit{font-size:12.5px;font-weight:700;color:var(--muted);background:var(--surface-2);border-radius:10px;padding:8px 10px}
+.trl{display:flex;flex-direction:column;gap:10px}
+.trl button{text-align:left;border:1px solid var(--line);border-left:5px solid var(--wc);background:var(--surface);color:var(--ink);border-radius:16px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:6px;font:inherit;box-shadow:var(--shadow)}
+.trl button.on{background:var(--surface-2)}
+.trl b{font-size:16px} .trl small{font-size:12.5px;color:var(--muted);font-weight:600}
+.bsteps{display:flex;flex-direction:column}
+.bsteps button{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;text-align:left;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);padding:10px 0;font:600 14px var(--sans);cursor:pointer}
+.bsteps button span:first-child{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:11px;font-weight:800;background:var(--surface-2);color:var(--muted)}
+.bsteps button.ok span:first-child{background:var(--ok);color:#fff}
+.bsteps button.cur{color:var(--wc)} .bsteps small{display:block;color:var(--muted);font-size:12px;font-weight:600}
 #sheetExtra[hidden]{display:none!important}
 #sheetExtra .f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--muted)}
 .adm{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:14px}
@@ -355,7 +383,7 @@ details.edit[open] summary{margin-bottom:10px}
       <path class="draw" d="M23 21h18" stroke="#F6F4EE" stroke-width="3.4" stroke-linecap="round"/>
     </svg></div>
     <div class="sp-name">Altar a Dois</div>
-    <div class="sp-sub">21 dias com Deus</div>
+    <div class="sp-sub">Devocional a sós e a dois</div>
     <div class="sp-verse">"O cordão de três dobras não se rompe com facilidade." Eclesiastes 4.12</div>
   </div>
 </div>
@@ -369,7 +397,7 @@ details.edit[open] summary{margin-bottom:10px}
       <path d="M39 12C25 19 25 26 32 32S39 45 25 52" stroke="#B88A3E" stroke-width="3.4" stroke-linecap="round"/>
       <path d="M32 10v44M23 21h18" stroke="#F6F4EE" stroke-width="3.8" stroke-linecap="round"/>
     </svg>
-    <div class="brand"><b>Altar a Dois</b><span>21 dias com Deus</span></div>
+    <div class="brand"><b>Altar a Dois</b><span id="brandSub">Seu tempo com Deus</span></div>
     <span class="sync" id="sync"><i></i><span id="syncText">Conectando</span></span>
     <button class="me" id="meBtn" type="button" aria-label="Meu perfil">?</button>
   </div>
@@ -405,6 +433,7 @@ details.edit[open] summary{margin-bottom:10px}
 
   <!-- ================= EU ================= -->
   <section class="view" id="tab-eu">
+    <article class="card prop" id="propCard"></article>
     <div class="hero">
       <div>
         <span class="hello" id="hello"></span>
@@ -417,7 +446,7 @@ details.edit[open] summary{margin-bottom:10px}
       </div>
       <div class="ring" aria-label="Progresso da campanha">
         <svg viewBox="0 0 64 64"><circle class="bgc" cx="32" cy="32" r="26" fill="none" stroke-width="6"/><circle class="fgc" id="heroRing" cx="32" cy="32" r="26" fill="none" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4"/></svg>
-        <div class="lbl"><b id="heroPct">0</b><span>de 21</span></div>
+        <div class="lbl"><b id="heroPct">0</b><span id="heroOf">de 21</span></div>
       </div>
     </div>
 
@@ -437,14 +466,16 @@ details.edit[open] summary{margin-bottom:10px}
         <span><span id="devReadTxt"></span><small>Abrir na Bíblia NVI (YouVersion)</small></span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
       </a>
+      <div class="revisit" id="devRevisit" hidden></div>
       <div class="verse" id="devVerse"></div>
       <div class="prose" id="devRefl"></div>
       <div class="callout"><b>Para meditar</b><span id="devAsk"></span></div>
       <div class="callout pray"><b>Oração</b><span id="devPray"></span></div>
+      <div id="devExtra"></div>
     </article>
 
     <section class="card" id="timerCard">
-      <span class="kicker">Roteiro de 1 hora</span>
+      <span class="kicker" id="tKicker">Roteiro de 1 hora</span>
       <div class="timer-top">
         <div class="tring" id="tRing">
           <svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="52" fill="none" stroke-width="8"/><circle class="fgc" id="tArc" cx="60" cy="60" r="52" fill="none" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
@@ -487,7 +518,9 @@ details.edit[open] summary{margin-bottom:10px}
       </div>
     </div>
 
+    <article class="card prop" id="cPropCard"></article>
     <div class="seg" id="weekSeg"><span class="ind"></span></div>
+    <div class="strip" id="cStrip" role="tablist" aria-label="Dias do propósito do casal" hidden></div>
 
     <article class="card" id="cDev">
       <span class="kicker wk" id="cWeek"></span>
@@ -499,9 +532,10 @@ details.edit[open] summary{margin-bottom:10px}
       <div class="prose" id="cText"></div>
       <h3>Conversem</h3>
       <ol class="qs" id="cQs"></ol>
-      <div class="callout"><b>Desafio da semana</b><span id="cDesafio"></span></div>
+      <div class="callout"><b id="cDesL">Desafio da semana</b><span id="cDesafio"></span></div>
       <div class="callout pray"><b>Orem juntos</b><span id="cPray"></span></div>
-      <label class="f" for="coupleDay">Nosso dia do devocional a dois
+      <div class="callout" id="cTempo" hidden></div>
+      <label class="f" for="coupleDay" id="coupleDayL">Nosso dia do devocional a dois
         <select id="coupleDay">
           <option value="">Ainda não definimos</option>
           <option>Segunda-feira</option><option>Terça-feira</option><option>Quarta-feira</option>
@@ -535,12 +569,25 @@ details.edit[open] summary{margin-bottom:10px}
   <!-- ================= JORNADA ================= -->
   <section class="view" id="tab-jornada" hidden>
     <div class="stats">
-      <div class="stat"><div class="v"><span id="sDias">0</span><small>/21</small></div><div class="l">devocionais pessoais</div></div>
+      <div class="stat"><div class="v"><span id="sDias">0</span><small id="sDiasOf">/21</small></div><div class="l">devocionais pessoais</div></div>
       <div class="stat"><div class="v"><span id="sSeq">0</span></div><div class="l">dias seguidos</div></div>
-      <div class="stat"><div class="v"><span id="sCasal">0</span><small>/3</small></div><div class="l">devocionais a dois</div></div>
-      <div class="stat"><div class="v"><span id="sRev">0</span><small>/3</small></div><div class="l">conversas de fim de semana</div></div>
+      <div class="stat"><div class="v"><span id="sCasal">0</span><small id="sCasalOf">/3</small></div><div class="l">devocionais a dois</div></div>
+      <div class="stat"><div class="v"><span id="sRev">0</span><small id="sRevOf">/3</small></div><div class="l">conversas de fim de semana</div></div>
     </div>
     <section class="card" id="weeksOverview"></section>
+    <section class="card" id="histCard" hidden></section>
+  </section>
+
+  <!-- ================= BÍBLIA ================= -->
+  <section class="view" id="tab-biblia" hidden>
+    <div class="card">
+      <span class="kicker">Ler a Bíblia</span>
+      <h2>Entenda a Bíblia, passo a passo</h2>
+      <ol class="howto"><li>Escolha uma trilha abaixo.</li><li>Leia o trecho do dia no botão “Ler na Bíblia”.</li><li>Volte aqui, leia a explicação e responda a pergunta.</li><li>Toque em <b>Li e entendi</b>. O app guarda onde você parou.</li></ol>
+    </div>
+    <div class="trl" id="bTrails"></div>
+    <article class="card" id="bStep"></article>
+    <section class="card" id="bList"></section>
   </section>
 </main>
 
@@ -549,10 +596,13 @@ details.edit[open] summary{margin-bottom:10px}
     <span class="ind" id="tabInd"></span>
     <button type="button" data-tab="eu" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3v18M6.5 8.5h11"/></svg>Eu</button>
     <button type="button" data-tab="nos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>Nós dois</button>
+    <button type="button" data-tab="biblia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5C17 4 14 4.5 12 6zM12 6v14.5"/></svg>Bíblia</button>
     <button type="button" data-tab="jornada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 19h16M7 15v4M12 10v9M17 5v14"/></svg>Jornada</button>
   </div>
 </nav>
 <div id="toast" role="status"></div>
+<div id="pdlg" hidden role="dialog" aria-modal="true"><div class="panel" id="pdlgP"></div></div>
+<script src="conteudo.js"></script>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -696,7 +746,7 @@ const CASAL = [
  o:"Senhor, a agência é Tua. Nos dá unidade como sócios e como casal. Que o nosso trabalho abençoe pessoas e glorifique o Teu nome."}
 ];
 
-const BLOCOS = [
+let BLOCOS_OLD = [
  {k:"adoracao", n:"Adoração", min:10, d:"Coloque um louvor, agradeça e entregue o dia."},
  {k:"leitura", n:"Leitura da Palavra", min:20, d:"Leia o texto do dia com calma, mais de uma vez."},
  {k:"meditacao", n:"Meditação e diário", min:15, d:"Responda a pergunta e escreva o que Deus falou."},
@@ -770,12 +820,43 @@ const FRASES_NOS = [
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, "0");
 const REDUCE = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-const dayDate = d => new Date(START.getFullYear(), START.getMonth(), START.getDate() + d - 1);
-function todayNum(){ const n = new Date(); return Math.floor((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - START) / 86400000) + 1; }
-const clampDay = n => Math.min(21, Math.max(1, n));
+/* ---- Propósito: tema + quantos dias + quanto tempo por dia ---- */
+const LEGACY = {id:"legacy", tema:"campanha", dias:21, min:60, inicio:"2026-11-23"};
+const isoToday = () => { const n = new Date(); return n.getFullYear() + "-" + pad(n.getMonth()+1) + "-" + pad(n.getDate()); };
+const isoDate = s => { const [y,m,d] = String(s).split("-").map(Number); return new Date(y, m-1, d); };
+function PUR(){
+  const p = state.personal.proposito; if (p && p.id && p.tema) return p;
+  return Object.keys(state.personal).some(k => /^dia-\d\d$/.test(k)) ? LEGACY : null;
+}
+function CPUR(){ const p = state.shared.proposito; return p && p.id && p.tema ? p : null; }
+const NDAYS = () => (PUR() || LEGACY).dias;
+const temaInfo = k => TEMAS.find(t => t.k === k) || {k, n:"21 dias com Deus", cor:"--w1", lema:"Vida espiritual, relacionamento e finanças"};
+const dayDate = (d, p) => { const s = isoDate((p || PUR() || LEGACY).inicio); return new Date(s.getFullYear(), s.getMonth(), s.getDate() + d - 1); };
+function todayNum(p){ const n = new Date(); return Math.floor((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - dayDate(1, p)) / 86400000) + 1; }
+let T = 1;
+const clampDay = n => Math.min(NDAYS(), Math.max(1, n));
 const weekOf = d => Math.ceil(d / 7);
 const fmtDate = d => dayDate(d).toLocaleDateString("pt-BR", {weekday:"long", day:"numeric", month:"long"});
-const dayId = d => "dia-" + pad(d);
+const dayId = d => { const p = PUR() || LEGACY; return p.id === "legacy" ? "dia-" + pad(d) : p.id + "-" + pad(d); };
+function devFor(d, p){
+  p = p || PUR() || LEGACY;
+  if (p.tema === "campanha") return Object.assign({}, DEVS[d-1]);
+  const pool = POOL[p.tema] || POOL.espiritual, i = (d-1) % pool.length;
+  return Object.assign({}, pool[i], {revisit: d > pool.length ? pool.length : 0});
+}
+function dayColor(d){ const p = PUR() || LEGACY; return p.tema === "campanha" ? wc(weekOf(d)) : "var(" + temaInfo(p.tema).cor + ")"; }
+function themeOfDay(d){ const p = PUR() || LEGACY; return p.tema === "campanha" ? SEMANAS[weekOf(d)-1] : temaInfo(p.tema); }
+/* divide o tempo em 4 etapas: adoração, Palavra, meditação e oração */
+function blocosFor(min){
+  const fr = [1/6, 1/3, 1/4, 1/4], base = [
+   {k:"adoracao", n:"Adoração", d:"Coloque um louvor, agradeça e entregue o dia."},
+   {k:"leitura", n:"Leitura da Palavra", d:"Leia o texto do dia com calma, mais de uma vez."},
+   {k:"meditacao", n:"Meditação e diário", d:"Responda a pergunta e escreva o que Deus falou."},
+   {k:"oracao", n:"Oração", d:"Ore pelo tema do dia, pela família, pelo trabalho e pelos pedidos."}];
+  const m = fr.map(f => Math.max(2, Math.round(min * f))); m[1] += min - m.reduce((a,b) => a+b, 0);
+  return base.map((b, i) => Object.assign({}, b, {min:m[i]}));
+}
+const TOT = () => BLOCOS.reduce((a,b) => a + b.min, 0) * 60;
 const WD = ["dom","seg","ter","qua","qui","sex","sáb"];
 function el(tag, attrs, ...kids){
   const e = document.createElement(tag);
@@ -816,8 +897,8 @@ function countUp(node, to){
 }
 
 /* ================= ESTADO ================= */
-const T = todayNum();
-const state = { tab:"eu", day:clampDay(T), week:weekOf(clampDay(T)), uid:null, db:null, user:null, local:false,
+let BLOCOS = blocosFor(60);
+const state = { tab:"eu", day:1, week:1, cday:1, bTrail:null, bStep:null, uid:null, db:null, user:null, local:false,
   personal:{}, shared:{}, revisoes:{}, pedidos:[], names:{}, avatars:{}, profiles:{}, profilesLoaded:false, sheetAsked:false };
 
 /* ================= PERFIL ================= */
@@ -940,29 +1021,33 @@ function renderQuotes(){
 
 /* ================= HERÓI ================= */
 function renderHero(){
-  const d = clampDay(T), w = weekOf(d);
-  let done = 0; for (let i = 1; i <= 21; i++) if (P(i).feito) done++;
-  $("heroEb").textContent = T < 1 ? "Começa em 23 de novembro" : T > 21 ? "Campanha concluída" : "Dia " + T + " de 21 · Semana " + w;
-  $("heroTitle").textContent = SEMANAS[w-1].nome;
-  $("heroSub").textContent = SEMANAS[w-1].lema + ".";
+  const N = NDAYS(), d = clampDay(T), w = weekOf(d), th = themeOfDay(d), p = PUR() || LEGACY;
+  let done = 0; for (let i = 1; i <= N; i++) if (P(i).feito) done++;
+  $("heroEb").textContent = T < 1 ? "Começa em " + dayDate(1).toLocaleDateString("pt-BR", {day:"numeric", month:"long"}) : T > N ? "Propósito concluído" : "Dia " + T + " de " + N + (p.tema === "campanha" ? " · Semana " + w : " · " + p.min + " min por dia");
+  $("heroTitle").textContent = th.nome || th.n;
+  $("heroSub").textContent = th.lema + ".";
+  $("heroOf").textContent = "de " + N;
   countUp($("heroPct"), done);
-  $("heroRing").style.strokeDashoffset = 163.4 * (1 - done/21);
+  $("heroRing").style.strokeDashoffset = 163.4 * (1 - done/N);
+  $("brandSub").textContent = PUR() ? (p.tema === "campanha" ? "21 dias com Deus" : temaInfo(p.tema).n + " · " + N + " dias") : "Seu tempo com Deus";
   renderIdentity();
   const todayDone = P(d).feito;
-  $("heroCta").querySelector("span").textContent = todayDone ? "Devocional de hoje concluído" : (timer.running ? "Continuar minha hora com Deus" : "Começar minha hora com Deus");
+  $("heroCta").querySelector("span").textContent = todayDone ? "Devocional de hoje concluído" : (timer.running ? "Continuar meu tempo com Deus" : "Começar meu tempo com Deus");
 }
 $("heroCta").onclick = () => {
-  state.day = clampDay(T); renderEu();
+  state.day = clampDay(T); renderEu(true);
   $("timerCard").scrollIntoView({behavior: REDUCE ? "auto" : "smooth", block:"start"});
   if (!P(state.day).feito && !timer.running && timer.idx < BLOCOS.length) setTimeout(startTimer, 500);
 };
 
 /* ================= ABA EU ================= */
+let stripSig = "";
 function buildStrip(){
-  const box = $("dayStrip");
-  for (let d = 1; d <= 21; d++){
+  const box = $("dayStrip"), p = PUR() || LEGACY, sig = p.id + p.dias + p.inicio;
+  if (sig === stripSig) return; stripSig = sig; box.textContent = "";
+  for (let d = 1; d <= NDAYS(); d++){
     const b = el("button", {type:"button", class:"day", role:"tab", "data-d":d}, el("small", {text:WD[dayDate(d).getDay()]}), el("b", {text:String(d)}));
-    b.style.setProperty("--wc", wc(weekOf(d)));
+    b.style.setProperty("--wc", dayColor(d));
     b.onclick = () => { if (state.day === d) return; state.day = d; renderEu(true); };
     box.append(b);
   }
@@ -977,9 +1062,14 @@ function renderStrip(scroll){
   });
 }
 function renderDev(animate){
-  const d = state.day, w = weekOf(d), dev = DEVS[d-1], c = $("devCard");
-  c.style.setProperty("--wc", wc(w));
-  $("devWeek").textContent = "Semana " + w + " · " + SEMANAS[w-1].nome + " · Dia " + d;
+  const d = state.day, w = weekOf(d), dev = devFor(d), c = $("devCard"), p = PUR() || LEGACY, th = themeOfDay(d);
+  c.style.setProperty("--wc", dayColor(d));
+  $("devWeek").textContent = (p.tema === "campanha" ? "Semana " + w + " · " + th.nome : th.n) + " · Dia " + d;
+  const rv = $("devRevisit"); rv.hidden = !dev.revisit; rv.textContent = dev.revisit ? "Revisitando: este texto já apareceu. Leia de novo com outros olhos e veja o que Deus fala hoje." : "";
+  const ex = $("devExtra"); ex.textContent = "";
+  const ch = String(dev.code).split(".").slice(0, 2).join(".");
+  if (p.min <= 15) ex.append(el("p", {class:"hint", text:"Tempo curto hoje: leia o versículo, a reflexão e faça a oração. Tudo bem ser simples."}));
+  else if (p.min >= 60) ex.append(el("a", {class:"read-link", href:BIBLE(ch), target:"_blank", rel:"noopener"}, el("span", null, document.createTextNode("Para ir mais fundo: leia o capítulo inteiro"), el("small", {text:"Você escolheu " + p.min + " min por dia"}))));
   $("devTitle").textContent = dev.t;
   $("devDate").textContent = fmtDate(d) + (d === T ? " · hoje" : "");
   $("devReadTxt").textContent = "Ler " + dev.leitura; $("devRead").href = BIBLE(dev.code);
@@ -996,8 +1086,9 @@ function renderJournal(){
   b.className = "btn block " + (p.feito ? "done" : "pri");
 }
 function renderEu(animate){
+  syncPurpose();
   if (animate && timer.day !== state.day) loadTimer();
-  renderStrip(true); renderDev(animate); renderJournal(); renderSteps(); renderHero();
+  renderProp(); buildStrip(); renderStrip(true); renderDev(animate); renderJournal(); renderSteps(); renderHero();
 }
 ["jFalou","jPedidos"].forEach(id => $(id).addEventListener("input", e => {
   if (!state.uid) return;
@@ -1019,16 +1110,16 @@ $("btnDone").onclick = e => {
 const timer = {day:null, idx:0, left:BLOCOS[0].min*60, running:false, endAt:0, warned:-1, h:null, lock:null};
 function loadTimer(){
   if (timer.running) stopTimer();
-  timer.day = state.day; timer.idx = 0; timer.left = BLOCOS[0].min*60; timer.endAt = 0; timer.warned = -1;
+  timer.pid = (PUR() || LEGACY).id; timer.day = state.day; timer.idx = 0; timer.left = BLOCOS[0].min*60; timer.endAt = 0; timer.warned = -1;
   try {
     const s = JSON.parse(store("permanecer-timer") || "null");
-    if (s && s.day === state.day){
+    if (s && s.day === state.day && (s.pid || "legacy") === timer.pid){
       timer.idx = s.idx; timer.left = s.left; timer.warned = s.warned == null ? -1 : s.warned;
       if (s.running && s.endAt){ timer.endAt = s.endAt; resumeTimer(); }
     }
   } catch(e){}
 }
-function persistTimer(){ store("permanecer-timer", JSON.stringify({day:timer.day, idx:timer.idx, left:timer.left, running:timer.running, endAt:timer.endAt, warned:timer.warned})); }
+function persistTimer(){ store("permanecer-timer", JSON.stringify({pid:timer.pid, day:timer.day, idx:timer.idx, left:timer.left, running:timer.running, endAt:timer.endAt, warned:timer.warned})); }
 const hhmm = t => { const d = new Date(t); return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
 function tick(){
   if (!timer.running) return;
@@ -1072,17 +1163,17 @@ function ongoingNotify(){
   if (!timer.running || timer.idx >= BLOCOS.length) return;
   const blk = BLOCOS[timer.idx];
   let fim = timer.endAt; for (let i = timer.idx + 1; i < BLOCOS.length; i++) fim += BLOCOS[i].min * 60000;
-  notify("Sua hora com Deus · " + blk.n, "Etapa " + (timer.idx + 1) + "/4 termina às " + hhmm(timer.endAt) + " · tudo termina às " + hhmm(fim) + ". Toque para voltar.");
+  notify("Seu tempo com Deus · " + blk.n, "Etapa " + (timer.idx + 1) + "/4 termina às " + hhmm(timer.endAt) + " · tudo termina às " + hhmm(fim) + ". Toque para voltar.");
 }
 function warnOneMin(){
   const blk = BLOCOS[timer.idx], last = timer.idx === BLOCOS.length - 1;
-  const msg = "Falta 1 min para terminar " + blk.n + (last ? " e sua hora com Deus." : ".");
+  const msg = "Falta 1 min para terminar " + blk.n + (last ? " e seu tempo com Deus." : ".");
   toast(msg); buzz([200, 120, 200]); if (!document.hidden) chime(2);
   notify("Falta 1 minuto", msg, {silent:false, renotify:true, vibrate:[200, 120, 200]});
   setTimeout(ongoingNotify, 8000);
 }
 function buildSteps(){
-  const box = $("steps");
+  const box = $("steps"); box.textContent = "";
   BLOCOS.forEach((b, i) => {
     const cb = el("input", {type:"checkbox", class:"ck", id:"blk-" + b.k, "aria-label":b.n});
     cb.onchange = () => { setBlock(b.k, cb.checked); if (cb.checked && !REDUCE) cb.animate([{transform:"scale(.7)"},{transform:"scale(1.12)"},{transform:"scale(1)"}], {duration:380}); };
@@ -1102,12 +1193,13 @@ function renderSteps(){
   const frac = fin ? 1 : 1 - timer.left / (blk.min*60);
   $("tArc").style.strokeDashoffset = 326.7 * (1 - frac);
   $("tRing").classList.toggle("run", timer.running);
-  $("tClock").textContent = fin ? "60:00" : pad(Math.floor(timer.left/60)) + ":" + pad(timer.left%60);
+  $("tKicker").textContent = "Roteiro de " + (TOT()/60) + " minutos";
+  $("tClock").textContent = fin ? pad(TOT()/60) + ":00" : pad(Math.floor(timer.left/60)) + ":" + pad(timer.left%60);
   $("tStepLbl").textContent = fin ? "Concluído" : "Etapa " + (timer.idx+1) + "/4";
-  $("tBlock").textContent = fin ? "Sua hora com Deus terminou" : (timer.running ? blk.n : (totalLeft() === 3600 ? "Pronto para começar" : "Pausado · " + blk.n));
+  $("tBlock").textContent = fin ? "Seu tempo com Deus terminou" : (timer.running ? blk.n : (totalLeft() === TOT() ? "Pronto para começar" : "Pausado · " + blk.n));
   const tl = totalLeft();
-  $("tTotal").textContent = fin ? "Que o Senhor fale ao seu coração hoje." : (tl === 3600 ? "60 minutos no total" : "Faltam " + Math.ceil(tl/60) + " min no total");
-  $("tStart").textContent = fin ? "Concluído" : timer.running ? "Pausar" : (tl === 3600 ? "Começar" : "Continuar");
+  $("tTotal").textContent = fin ? "Que o Senhor fale ao seu coração hoje." : (tl === TOT() ? (TOT()/60) + " minutos no total" : "Faltam " + Math.ceil(tl/60) + " min no total");
+  $("tStart").textContent = fin ? "Concluído" : timer.running ? "Pausar" : (tl === TOT() ? "Começar" : "Continuar");
   $("tStart").disabled = fin;
 }
 function setBlock(k, v){
@@ -1123,9 +1215,9 @@ function nextBlock(auto){
   timer.idx++;
   if (timer.idx >= BLOCOS.length){
     stopTimer(); timer.left = 0; timer.endAt = 0; burst($("tRing"));
-    toast("Sua hora com Deus terminou. Agora é só concluir o dia.");
+    toast("Seu tempo com Deus terminou. Agora é só concluir o dia.");
     buzz([300, 150, 300, 150, 300]); if (!document.hidden) chime(4);
-    notify("Sua hora com Deus terminou", "Volte ao app para concluir o dia.", {silent:false, renotify:true, requireInteraction:false});
+    notify("Seu tempo com Deus terminou", "Volte ao app para concluir o dia.", {silent:false, renotify:true, requireInteraction:false});
   } else {
     timer.left = BLOCOS[timer.idx].min*60;
     if (timer.running){
@@ -1191,20 +1283,66 @@ const nameOf = id => {
   const mine = myName(), pair = coupleNames();
   return mine && pair.includes(mine) ? pair.find(n => n !== mine) : "Seu par";
 };
+function cDayId(d){ const cp = CPUR(); return cp.id + "-d" + pad(d); }
+function coupleDev(d){
+  const cp = CPUR(), dev = devFor(d, cp), ct = CASAL_TEMA[cp.tema] || CASAL_TEMA.espiritual, n = ct.q.length;
+  return {t:dev.t, leitura:dev.leitura, code:dev.code, r:dev.r, q:[ct.q[(d-1)%n], ct.q[d%n], ct.q[(d+1)%n]], d:ct.d[(d-1)%ct.d.length], o:dev.o, v:dev.v, vr:dev.vr};
+}
+let cStripSig = "";
+function renderCStrip(){
+  const cp = CPUR(), box = $("cStrip"); const sig = cp.id + cp.dias + cp.inicio;
+  if (sig !== cStripSig){ cStripSig = sig; box.textContent = "";
+    for (let d = 1; d <= cp.dias; d++){
+      const b = el("button", {type:"button", class:"day", "data-d":d}, el("small", {text:WD[dayDate(d, cp).getDay()]}), el("b", {text:String(d)}));
+      b.style.setProperty("--wc", "var(" + temaInfo(cp.tema).cor + ")");
+      b.onclick = () => { state.cday = d; renderNos(true); };
+      box.append(b);
+    }
+  }
+  const ct = todayNum(cp);
+  box.querySelectorAll(".day").forEach(b => { const d = +b.dataset.d;
+    b.classList.toggle("done", !!(state.shared[cDayId(d)] || {}).feito); b.classList.toggle("today", d === ct);
+    b.classList.toggle("sel", d === state.cday); b.classList.toggle("future", d > ct); });
+}
+function renderCProp(){
+  const box = $("cPropCard"), cp = CPUR(); box.textContent = "";
+  if (!cp){
+    box.style.setProperty("--wc", "var(--w2)");
+    box.append(el("span", {class:"kicker", text:"Propósito do casal"}), el("h3", {text:"Façam um propósito juntos"}),
+      el("p", {class:"hint", text:"Escolham um tema, por quantos dias e quanto tempo por dia. O app monta um devocional a dois para cada dia."}));
+    const b = el("button", {type:"button", class:"btn pri block", text:"Criar propósito do casal"}); b.disabled = !state.uid; b.onclick = () => openProp("nos");
+    box.append(b); return;
+  }
+  const th = temaInfo(cp.tema), ct = Math.min(cp.dias, Math.max(1, todayNum(cp)));
+  let done = 0; for (let d = 1; d <= cp.dias; d++) if ((state.shared[cDayId(d)] || {}).feito) done++;
+  box.style.setProperty("--wc", "var(" + th.cor + ")");
+  const ch = el("button", {type:"button", class:"btn", text:"Trocar"}); ch.disabled = !state.uid; ch.onclick = () => openProp("nos");
+  box.append(el("div", {class:"pt"}, el("div", null, el("span", {class:"kicker", text:"Propósito do casal"}), el("h3", {text:th.n + " · " + cp.dias + " dias"})), ch),
+    el("p", {class:"hint", text:"Dia " + ct + " de " + cp.dias + " · " + cp.min + " min juntos por dia · " + done + " feitos"}));
+  const bar = el("div", {class:"bar"}, el("i")); box.append(bar);
+  requestAnimationFrame(() => { bar.firstChild.style.width = (done/cp.dias*100) + "%"; });
+}
 function renderNos(animate){
-  const w = state.week, c = CASAL[w-1];
-  renderIdentity();
+  const cp = CPUR(), w = state.week;
+  if (cp && (state.cday < 1 || state.cday > cp.dias)) state.cday = Math.min(cp.dias, Math.max(1, todayNum(cp)));
+  const c = cp ? coupleDev(state.cday) : CASAL[w-1];
+  renderIdentity(); renderCProp();
+  $("weekSeg").hidden = !!cp; $("cStrip").hidden = !cp; $("coupleDayL").hidden = !!cp;
+  if (cp) renderCStrip();
   const seg = $("weekSeg"); seg.style.setProperty("--wc", wc(w));
   seg.querySelector(".ind").style.transform = "translateX(" + ((w-1)*100) + "%)";
   seg.querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.w === w));
-  const card = $("cDev"); card.style.setProperty("--wc", wc(w));
-  $("cWeek").textContent = "Devocional a dois · " + SEMANAS[w-1].nome;
+  const card = $("cDev"); card.style.setProperty("--wc", cp ? "var(" + temaInfo(cp.tema).cor + ")" : wc(w));
+  $("cWeek").textContent = cp ? "Devocional a dois · " + temaInfo(cp.tema).n + " · Dia " + state.cday : "Devocional a dois · " + SEMANAS[w-1].nome;
+  const tp = $("cTempo"); tp.hidden = !cp;
+  if (cp){ const bl = blocosFor(cp.min); tp.textContent = ""; tp.append(el("b", {text:"Seu tempo juntos: " + cp.min + " min"}), el("span", {text:"Sugestão: " + bl[0].min + " min de louvor, " + bl[1].min + " min lendo juntos, " + bl[2].min + " min conversando e " + bl[3].min + " min orando."})); }
   $("cTitle").textContent = c.t;
   $("cReadTxt").textContent = "Ler " + c.leitura; $("cRead").href = BIBLE(c.code);
   const tx = $("cText"); tx.textContent = ""; c.r.forEach(t => tx.append(el("p", {text:t})));
   const qs = $("cQs"); qs.textContent = ""; c.q.forEach(t => qs.append(el("li", {text:t})));
+  $("cDesL").textContent = cp ? "Desafio do dia" : "Desafio da semana";
   $("cDesafio").textContent = c.d; $("cPray").textContent = c.o;
-  const sd = state.shared["dev-" + w] || {}, b = $("cDone");
+  const sd = state.shared[cp ? cDayId(state.cday) : "dev-" + w] || {}, b = $("cDone");
   b.disabled = !state.uid; b.textContent = sd.feito ? "Fizemos juntos ✓" : "Marcar como feito juntos";
   b.className = "btn block " + (sd.feito ? "done" : "pri");
   const cfg = state.shared.config || {};
@@ -1212,16 +1350,17 @@ function renderNos(animate){
   $("coupleDay").disabled = !state.uid;
   if (animate && !REDUCE) card.animate([{opacity:.2, transform:"translateY(8px)"},{opacity:1, transform:"none"}], {duration:420, easing:"cubic-bezier(.22,.8,.24,1)"});
 
-  const end = dayDate(w*7).toLocaleDateString("pt-BR", {weekday:"long", day:"numeric", month:"long"});
-  $("revKicker").textContent = "Conversa de fim da semana " + w;
+  const rw = cp ? weekOf(state.cday) : w, rk = revKey(rw);
+  const end = (cp ? dayDate(Math.min(cp.dias, rw*7), cp) : dayDate(w*7, LEGACY)).toLocaleDateString("pt-BR", {weekday:"long", day:"numeric", month:"long"});
+  $("revKicker").textContent = "Conversa de fim da semana " + rw;
   $("revTitle").textContent = "O que Deus fez nesta semana?";
   $("revHint").textContent = "Cada um responde sozinho até " + end + ". Depois conversem a partir do que os dois escreveram.";
-  const mine = state.revisoes["s" + w + "_" + state.uid] || {};
+  const mine = state.revisoes[rk + "_" + state.uid] || {};
   [["rAconteceu","aconteceu"],["rMudou","mudou"],["rAprendi","aprendi"],["rLevo","levo"]].forEach(([id,k]) => {
     const t = $(id); if (document.activeElement !== t) t.value = mine[k] || ""; t.disabled = !state.uid;
   });
   const pr = $("partnerRev"); pr.textContent = "";
-  const others = Object.values(state.revisoes).filter(r => r.semana === w && r.autor !== state.uid);
+  const others = Object.entries(state.revisoes).filter(([id, r]) => id.startsWith(rk + "_") && r.autor !== state.uid).map(x => x[1]);
   if (!others.length) pr.append(el("span", {class:"hint", text: state.local ? "No modo local as respostas do seu par não aparecem aqui." : "As respostas do seu par aparecem aqui assim que forem escritas."}));
   others.forEach(r => {
     const chip = el("span", {class:"who-chip"});
@@ -1235,16 +1374,17 @@ function renderNos(animate){
   renderReqs();
 }
 $("coupleDay").onchange = e => { state.shared.config = Object.assign({}, state.shared.config, {dia:e.target.value}); saveDoc("casal/config", {dia:e.target.value}); if (e.target.value) toast("Devocional a dois: " + e.target.value.toLowerCase()); };
+const revKey = w => { const cp = CPUR(); return cp ? cp.id + "s" + w : "s" + w; };
 $("cDone").onclick = e => {
-  const w = state.week, k = "dev-" + w, sd = state.shared[k] || {}, feito = !sd.feito;
+  const cp = CPUR(), w = state.week, k = cp ? cDayId(state.cday) : "dev-" + w, sd = state.shared[k] || {}, feito = !sd.feito;
   state.shared[k] = Object.assign({}, sd, {feito});
-  saveDoc("casal/" + k, {feito, semana:w});
-  if (feito){ burst(e.currentTarget); toast("Devocional a dois da semana " + w + " feito."); }
+  saveDoc("casal/" + k, cp ? {feito, dia:state.cday} : {feito, semana:w});
+  if (feito){ burst(e.currentTarget); toast(cp ? "Dia " + state.cday + " a dois feito. Glória a Deus!" : "Devocional a dois da semana " + w + " feito."); }
   renderNos(); renderJornada();
 };
 [["rAconteceu","aconteceu"],["rMudou","mudou"],["rAprendi","aprendi"],["rLevo","levo"]].forEach(([id,k]) => $(id).addEventListener("input", e => {
   if (!state.uid) return;
-  const w = state.week, docId = "s" + w + "_" + state.uid;
+  const cp = CPUR(), w = cp ? weekOf(state.cday) : state.week, docId = revKey(w) + "_" + state.uid;
   state.revisoes[docId] = Object.assign({}, state.revisoes[docId], {[k]:e.target.value, semana:w, autor:state.uid});
   saveDoc("revisoes/" + docId, {[k]:e.target.value, semana:w, autor:state.uid}, 900);
 }));
@@ -1272,29 +1412,164 @@ $("reqForm").addEventListener("submit", e => {
 
 /* ================= ABA JORNADA ================= */
 function renderJornada(){
-  let done = 0; for (let d = 1; d <= 21; d++) if (P(d).feito) done++;
+  const N = NDAYS(), p = PUR() || LEGACY, cp = CPUR(), W = Math.ceil(N/7);
+  let done = 0; for (let d = 1; d <= N; d++) if (P(d).feito) done++;
   let seq = 0, d = clampDay(T); if (!P(d).feito) d--; while (d >= 1 && P(d).feito){ seq++; d--; }
-  const casal = [1,2,3].filter(w => (state.shared["dev-" + w] || {}).feito).length;
-  const rev = [1,2,3].filter(w => { const r = state.revisoes["s" + w + "_" + state.uid]; return r && (r.aconteceu || r.mudou || r.aprendi || r.levo); }).length;
+  const cN = cp ? cp.dias : 3, cW = cp ? Math.ceil(cp.dias/7) : 3;
+  let casal = 0; for (let i = 1; i <= cN; i++) if ((state.shared[cp ? cDayId(i) : "dev-" + i] || {}).feito) casal++;
+  let rev = 0; for (let i = 1; i <= cW; i++){ const r = state.revisoes[revKey(i) + "_" + state.uid]; if (r && (r.aconteceu || r.mudou || r.aprendi || r.levo)) rev++; }
+  $("sDiasOf").textContent = "/" + N; $("sCasalOf").textContent = "/" + cN; $("sRevOf").textContent = "/" + cW;
   countUp($("sDias"), done); countUp($("sSeq"), seq); countUp($("sCasal"), casal); countUp($("sRev"), rev);
   const box = $("weeksOverview"); box.textContent = "";
-  box.append(el("span", {class:"kicker", text:"As três semanas"}));
-  SEMANAS.forEach(w => {
-    let n = 0; for (let i = 1; i <= 7; i++) if (P((w.n-1)*7+i).feito) n++;
-    const row = el("div", {class:"wrow"}); row.style.setProperty("--wc", wc(w.n));
+  box.append(el("span", {class:"kicker", text: PUR() ? "Meu propósito: " + (p.tema === "campanha" ? "21 dias com Deus" : temaInfo(p.tema).n) : "Nenhum propósito ainda"}));
+  if (!PUR()){ box.append(el("p", {class:"hint", text:"Crie um propósito na aba Eu para acompanhar seu progresso aqui."})); }
+  else for (let w = 1; w <= W; w++){
+    const a = (w-1)*7 + 1, b = Math.min(N, w*7), th = themeOfDay(a);
+    let n = 0; for (let i = a; i <= b; i++) if (P(i).feito) n++;
+    const row = el("div", {class:"wrow"}); row.style.setProperty("--wc", dayColor(a));
     const f = x => dayDate(x).toLocaleDateString("pt-BR", {day:"numeric", month:"short"});
-    row.append(el("div", {class:"meta"}, el("span", {class:"kicker wk", text:"Semana " + w.n + " · " + f((w.n-1)*7+1) + " a " + f(w.n*7)}), el("span", {class:"hint", text:n + "/7"})),
-      el("h3", {text:w.nome}));
+    row.append(el("div", {class:"meta"}, el("span", {class:"kicker wk", text:"Semana " + w + " · " + f(a) + " a " + f(b)}), el("span", {class:"hint", text:n + "/" + (b-a+1)})),
+      el("h3", {text: p.tema === "campanha" ? th.nome : "Dias " + a + " a " + b}));
     const bar = el("div", {class:"bar"}, el("i")); row.append(bar);
     const tl = el("div", {class:"tl"});
-    DEVS.slice((w.n-1)*7, w.n*7).forEach((x, i) => { const ok = P((w.n-1)*7+i+1).feito; tl.append(el("div", {class: ok ? "ok" : ""}, el("span", {text: ok ? "✓" : "·"}), el("span", {text:x.t}))); });
+    for (let i = a; i <= b; i++){ const ok = P(i).feito; tl.append(el("div", {class: ok ? "ok" : ""}, el("span", {text: ok ? "✓" : "·"}), el("span", {text:"Dia " + i + " · " + devFor(i).t}))); }
     row.append(tl); box.append(row);
-    requestAnimationFrame(() => requestAnimationFrame(() => { bar.firstChild.style.width = (n/7*100) + "%"; }));
+    const fr = n/(b-a+1);
+    requestAnimationFrame(() => requestAnimationFrame(() => { bar.firstChild.style.width = (fr*100) + "%"; }));
+  }
+  const hc = $("histCard"), hist = ((state.personal.proposito || {}).hist || []);
+  hc.hidden = !hist.length; hc.textContent = "";
+  if (hist.length){
+    hc.append(el("span", {class:"kicker", text:"Propósitos anteriores"}));
+    hist.slice().reverse().forEach(h => {
+      let n = 0; for (let i = 1; i <= h.dias; i++){ const k = h.id === "legacy" ? "dia-" + pad(i) : h.id + "-" + pad(i); if ((state.personal[k] || {}).feito) n++; }
+      hc.append(el("div", {class:"wrow"}, el("b", {text: h.tema === "campanha" ? "21 dias com Deus" : temaInfo(h.tema).n + " · " + h.dias + " dias"}),
+        el("span", {class:"hint", text:"Começou em " + isoDate(h.inicio).toLocaleDateString("pt-BR") + " · " + n + " de " + h.dias + " dias feitos"})));
+    });
+  }
+}
+
+/* ================= CARTÃO DO PROPÓSITO (aba Eu) ================= */
+let lastPid = null, lastMin = null;
+function syncPurpose(){
+  const p = PUR() || LEGACY;
+  T = todayNum();
+  if (p.id !== lastPid){ lastPid = p.id; state.day = clampDay(T); }
+  if (p.min !== lastMin){ lastMin = p.min; BLOCOS = blocosFor(p.min); buildSteps(); loadTimer(); }
+  if (state.day > NDAYS()) state.day = NDAYS();
+  $("tab-eu").classList.toggle("sem-prop", !PUR() && !!state.uid && !!state.pLoaded);
+}
+function renderProp(){
+  const box = $("propCard"), p = PUR(); box.textContent = "";
+  if (!p){
+    box.style.setProperty("--wc", "var(--gold)");
+    box.append(el("span", {class:"kicker", text:"Meu propósito"}), el("h2", {text:"Comece um propósito com Deus"}),
+      el("p", {class:"hint", text:"Um propósito é um tempo separado para buscar a Deus sobre um tema da sua vida."}));
+    const ol = el("ol", {class:"howto"}); ["Escolha o tema (vida espiritual, família, paz...).","Escolha por quantos dias: 7, 10, 14, 21 ou 30.","Escolha quanto tempo por dia: de 15 min a 1h30.","Pronto! Todo dia aparece um devocional novo para você."].forEach(t => ol.append(el("li", {text:t})));
+    const b = el("button", {type:"button", class:"btn pri block", text:"Criar meu propósito"}); b.disabled = !state.uid; b.onclick = () => openProp("eu");
+    box.append(ol, b); return;
+  }
+  const N = p.dias; let done = 0; for (let i = 1; i <= N; i++) if (P(i).feito) done++;
+  const name = p.tema === "campanha" ? "21 dias com Deus" : temaInfo(p.tema).n;
+  box.style.setProperty("--wc", p.tema === "campanha" ? "var(--gold)" : "var(" + temaInfo(p.tema).cor + ")");
+  const ch = el("button", {type:"button", class:"btn", text: T > N ? "Novo propósito" : "Trocar"}); ch.disabled = !state.uid; ch.onclick = () => openProp("eu");
+  box.append(el("div", {class:"pt"}, el("div", null, el("span", {class:"kicker", text:"Meu propósito"}), el("h3", {text:name + " · " + N + " dias"})), ch),
+    el("p", {class:"hint", text:(T > N ? "Concluído! " : "Dia " + Math.max(1, Math.min(T, N)) + " de " + N + " · ") + p.min + " min por dia · " + done + " dias feitos"}));
+  const bar = el("div", {class:"bar"}, el("i")); box.append(bar);
+  requestAnimationFrame(() => { bar.firstChild.style.width = (done/N*100) + "%"; });
+}
+
+/* ---- Janela de criar propósito (pessoal ou do casal) ---- */
+function openProp(scope){
+  const cur = scope === "nos" ? CPUR() : (state.personal.proposito && state.personal.proposito.id ? state.personal.proposito : null);
+  const f = {tema: cur && cur.tema !== "campanha" ? cur.tema : "espiritual", dias: cur ? cur.dias : 7, min: cur ? cur.min : 30};
+  const P0 = $("pdlgP");
+  const draw = () => {
+    P0.textContent = "";
+    const th = temaInfo(f.tema);
+    P0.append(el("span", {class:"kicker", text: scope === "nos" ? "Propósito do casal" : "Meu propósito"}), el("h2", {text: scope === "nos" ? "Novo propósito a dois" : "Novo propósito"}));
+    if (cur) P0.append(el("p", {class:"hint", text:"O propósito atual fica guardado no histórico. Nada do que você já fez se perde."}));
+    P0.append(el("div", {class:"opt-l", text:"1. Sobre o que é o seu propósito?"}));
+    const tg = el("div", {class:"topts"});
+    TEMAS.forEach(t => { const b = el("button", {type:"button", class: f.tema === t.k ? "on" : ""}, document.createTextNode(t.n), el("small", {text:t.lema})); b.style.setProperty("--oc", "var(" + t.cor + ")"); b.onclick = () => { f.tema = t.k; draw(); }; tg.append(b); });
+    P0.append(tg, el("div", {class:"opt-l", text:"2. Por quantos dias?"}));
+    const dg = el("div", {class:"opts"}); dg.style.setProperty("--oc", "var(" + th.cor + ")");
+    DURACOES.forEach(n => { const b = el("button", {type:"button", class: f.dias === n ? "on" : "", text:n + " dias"}); b.onclick = () => { f.dias = n; draw(); }; dg.append(b); });
+    P0.append(dg, el("div", {class:"opt-l", text:"3. Quanto tempo por dia?"}));
+    const mg = el("div", {class:"opts"}); mg.style.setProperty("--oc", "var(" + th.cor + ")");
+    TEMPOS.forEach(n => { const b = el("button", {type:"button", class: f.min === n ? "on" : "", text: n >= 60 ? (n === 60 ? "1 hora" : "1h" + pad(n-60)) : n + " min"}); b.onclick = () => { f.min = n; draw(); }; mg.append(b); });
+    P0.append(mg);
+    const fim = new Date(); fim.setDate(fim.getDate() + f.dias - 1);
+    const pool = (POOL[f.tema] || []).length;
+    P0.append(el("div", {class:"pprev", text:(scope === "nos" ? "Vocês vão fazer " : "Você vai fazer ") + f.dias + " dias de " + th.n + ", " + f.min + " min por dia, de hoje até " + fim.toLocaleDateString("pt-BR", {day:"numeric", month:"long"}) + "." + (f.dias > pool ? " São " + pool + " devocionais diferentes; depois disso, eles voltam para você revisitar." : "")}));
+    const go = el("button", {type:"button", class:"btn pri block", text: scope === "nos" ? "Começar propósito a dois" : "Começar meu propósito"});
+    const no = el("button", {type:"button", class:"btn block", text:"Cancelar"});
+    no.onclick = () => $("pdlg").hidden = true;
+    go.onclick = e => {
+      const obj = {id:"p" + Date.now().toString(36), tema:f.tema, dias:f.dias, min:f.min, inicio:isoToday()};
+      if (scope === "nos"){
+        state.shared.proposito = obj; saveDoc("casal/proposito", obj); state.cday = 1; cStripSig = "";
+        renderNos(true); renderJornada();
+      } else {
+        const old = PUR(), prev = (state.personal.proposito || {}).hist || [];
+        obj.hist = old ? prev.concat([{id:old.id, tema:old.tema, dias:old.dias, min:old.min, inicio:old.inicio}]) : prev;
+        state.personal.proposito = obj; saveDoc("data/users/" + state.uid + "/proposito", obj);
+        renderEu(true); renderJornada();
+      }
+      burst(e.currentTarget); $("pdlg").hidden = true; toast("Propósito começado. Deus é fiel!");
+      window.scrollTo({top:0, behavior: REDUCE ? "auto" : "smooth"});
+    };
+    P0.append(go, no);
+  };
+  draw(); $("pdlg").hidden = false;
+}
+$("pdlg").addEventListener("click", e => { if (e.target.id === "pdlg") $("pdlg").hidden = true; });
+
+/* ================= ABA BÍBLIA ================= */
+const BKEY = () => "data/users/" + state.uid + "/biblia";
+const BIB = () => state.personal.biblia || {};
+const bDone = id => (BIB().feitos || {})[id] || [];
+function renderBiblia(){
+  if (!state.bTrail) state.bTrail = BIB().atual || "historia";
+  const tr = TRILHAS.find(t => t.id === state.bTrail) || TRILHAS[0], done = bDone(tr.id);
+  if (state.bStep == null){ state.bStep = tr.passos.findIndex((_, i) => !done.includes(i)); if (state.bStep < 0) state.bStep = 0; }
+  const tb = $("bTrails"); tb.textContent = "";
+  TRILHAS.forEach(t => {
+    const n = bDone(t.id).length, b = el("button", {type:"button", class: t.id === tr.id ? "on" : ""}, el("b", {text:t.n}), el("small", {text:t.sub}), el("small", {text:n + " de " + t.passos.length + " leituras"}));
+    const bar = el("div", {class:"bar"}, el("i")); b.append(bar); b.style.setProperty("--wc", "var(" + t.cor + ")");
+    requestAnimationFrame(() => { bar.firstChild.style.width = (n/t.passos.length*100) + "%"; });
+    b.onclick = () => { state.bTrail = t.id; state.bStep = null; if (state.uid){ state.personal.biblia = Object.assign({}, BIB(), {atual:t.id}); saveDoc(BKEY(), {atual:t.id}); } renderBiblia(); $("bStep").scrollIntoView({behavior: REDUCE ? "auto" : "smooth", block:"start"}); };
+    tb.append(b);
   });
+  const i = state.bStep, st = tr.passos[i], ok = done.includes(i), c = $("bStep");
+  c.style.setProperty("--wc", "var(" + tr.cor + ")"); c.textContent = "";
+  c.append(el("span", {class:"kicker wk", text:tr.n + " · Leitura " + (i+1) + " de " + tr.passos.length}), el("h2", {text:st.t}),
+    el("a", {class:"read-link", href:BIBLE(st.code), target:"_blank", rel:"noopener"}, el("span", null, el("span", {text:"Ler " + st.ref}), el("small", {text:"Abrir na Bíblia NVI (YouVersion)"}))),
+    el("div", {class:"callout pray"}, el("b", {text:"Contexto"}), el("span", {text:st.ctx})),
+    el("div", {class:"prose"}, el("p", {text:st.ex})),
+    el("div", {class:"callout"}, el("b", {text:"Para pensar"}), el("span", {text:st.p})));
+  const go = el("button", {type:"button", class:"btn block " + (ok ? "done" : "pri"), text: ok ? "Lida ✓" : "Li e entendi"}); go.disabled = !state.uid;
+  go.onclick = e => {
+    const f = Object.assign({}, BIB().feitos || {}), arr = (f[tr.id] || []).slice();
+    if (arr.includes(i)) arr.splice(arr.indexOf(i), 1); else { arr.push(i); burst(e.currentTarget); toast(i + 1 === tr.passos.length ? "Trilha concluída! 🎉" : "Leitura " + (i+1) + " feita."); }
+    f[tr.id] = arr; state.personal.biblia = Object.assign({}, BIB(), {feitos:f, atual:tr.id}); saveDoc(BKEY(), {feitos:f, atual:tr.id});
+    if (!ok && i + 1 < tr.passos.length) state.bStep = i + 1;
+    renderBiblia(); if (!ok) c.scrollIntoView({behavior: REDUCE ? "auto" : "smooth", block:"start"});
+  };
+  const nav = el("div", {class:"row"});
+  const pv = el("button", {type:"button", class:"btn", text:"← Anterior"}); pv.disabled = i === 0; pv.onclick = () => { state.bStep = i - 1; renderBiblia(); };
+  const nx = el("button", {type:"button", class:"btn", text:"Próxima →"}); nx.disabled = i + 1 >= tr.passos.length; nx.onclick = () => { state.bStep = i + 1; renderBiblia(); };
+  nav.append(pv, nx); c.append(go, nav);
+  const l = $("bList"); l.textContent = ""; l.style.setProperty("--wc", "var(" + tr.cor + ")");
+  l.append(el("span", {class:"kicker", text:"Todas as leituras · " + tr.n}));
+  const ls = el("div", {class:"bsteps"});
+  tr.passos.forEach((x, j) => { const b = el("button", {type:"button", class:(done.includes(j) ? "ok " : "") + (j === i ? "cur" : "")}, el("span", {text: done.includes(j) ? "✓" : String(j+1)}), el("span", null, document.createTextNode(x.t), el("small", {text:x.ref})));
+    b.onclick = () => { state.bStep = j; renderBiblia(); c.scrollIntoView({behavior: REDUCE ? "auto" : "smooth", block:"start"}); }; ls.append(b); });
+  l.append(ls);
 }
 
 /* ================= ABAS ================= */
-const TABS = ["eu","nos","jornada"];
+const TABS = ["eu","nos","biblia","jornada"];
 function showTab(t, first){
   state.tab = t;
   TABS.forEach(k => { const v = $("tab-" + k); v.hidden = k !== t; v.classList.remove("enter"); });
@@ -1302,6 +1577,7 @@ function showTab(t, first){
   document.querySelectorAll("nav.tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
   $("tabInd").style.transform = "translateX(" + (TABS.indexOf(t)*100) + "%)";
   if (t === "jornada") renderJornada();
+  if (t === "biblia") renderBiblia();
   store("permanecer-tab", t);
   if (!first) window.scrollTo({top:0, behavior: REDUCE ? "auto" : "smooth"});
 }
@@ -1317,7 +1593,7 @@ document.querySelectorAll("nav.tabbar button").forEach(b => b.onclick = () => { 
 })();
 
 /* ================= INICIAR ================= */
-buildStrip(); buildSteps(); buildSeg(); loadTimer();
+syncPurpose(); buildStrip(); buildSeg();
 renderQuotes(); setInterval(renderQuotes, 30000);
 renderEu(); renderNos(); renderJornada();
 const savedTab = store("permanecer-tab"); showTab(savedTab && TABS.includes(savedTab) ? savedTab : "eu", true);
@@ -1327,7 +1603,8 @@ function subscribe(db, uid){
   db.collection("data/users/" + uid).onSnapshot(snap => {
     snap.docs.forEach(d => { const path = "data/users/" + uid + "/" + d.id; if (!isWriting(path)){ state.personal[d.id] = d.data(); cache[path] = Object.assign({}, d.data()); } });
     if (!snap.metadata.fromCache){ clearTimeout(loadT); if (!Object.values(writers).some(w => w.busy || w.dirty)) setSync("ok", state.local ? "Neste aparelho" : "Sincronizado"); }
-    renderEu(); renderJornada();
+    if (!snap.metadata.fromCache || snap.size) state.pLoaded = true;
+    renderEu(); renderJornada(); if (state.tab === "biblia") renderBiblia();
   }, () => { clearTimeout(loadT); setSync("err", "Indisponível"); });
   db.collection("casal").onSnapshot(snap => {
     snap.docs.forEach(d => { const path = "casal/" + d.id; if (!isWriting(path)){ state.shared[d.id] = d.data(); cache[path] = Object.assign({}, d.data()); } });
