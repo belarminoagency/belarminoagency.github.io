@@ -1462,6 +1462,7 @@ function syncPurpose(){
 }
 function renderProp(){
   const box = $("propCard"), p = PUR(); box.textContent = "";
+  box.hidden = !p && !!state.uid && !state.pLoaded;
   if (!p){
     box.style.setProperty("--wc", "var(--gold)");
     box.append(el("span", {class:"kicker", text:"Meu propósito"}), el("h2", {text:"Comece um propósito com Deus"}),
