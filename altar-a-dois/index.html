@@ -826,6 +826,7 @@ const isoToday = () => { const n = new Date(); return n.getFullYear() + "-" + pa
 const isoDate = s => { const [y,m,d] = String(s).split("-").map(Number); return new Date(y, m-1, d); };
 function PUR(){
   const p = state.personal.proposito; if (p && p.id && p.tema) return p;
+  if (p && p.legacyOff) return null;
   return Object.keys(state.personal).some(k => /^dia-\d\d$/.test(k)) ? LEGACY : null;
 }
 function CPUR(){ const p = state.shared.proposito; return p && p.id && p.tema ? p : null; }
@@ -1473,7 +1474,8 @@ function renderProp(){
   const name = p.tema === "campanha" ? "21 dias com Deus" : temaInfo(p.tema).n;
   box.style.setProperty("--wc", p.tema === "campanha" ? "var(--gold)" : "var(" + temaInfo(p.tema).cor + ")");
   const ch = el("button", {type:"button", class:"btn", text: T > N ? "Novo propósito" : "Trocar"}); ch.disabled = !state.uid; ch.onclick = () => openProp("eu");
-  box.append(el("div", {class:"pt"}, el("div", null, el("span", {class:"kicker", text:"Meu propósito"}), el("h3", {text:name + " · " + N + " dias"})), ch),
+  const del = el("button", {type:"button", class:"btn", text:"Excluir"}); del.disabled = !state.uid; del.onclick = askDelProp;
+  box.append(el("div", {class:"pt"}, el("div", null, el("span", {class:"kicker", text:"Meu propósito"}), el("h3", {text:name + " · " + N + " dias"})), el("div", {class:"row"}, del, ch)),
     el("p", {class:"hint", text:(T > N ? "Concluído! " : "Dia " + Math.max(1, Math.min(T, N)) + " de " + N + " · ") + p.min + " min por dia · " + done + " dias feitos"}));
   const bar = el("div", {class:"bar"}, el("i")); box.append(bar);
   requestAnimationFrame(() => { bar.firstChild.style.width = (done/N*100) + "%"; });
@@ -1522,6 +1524,41 @@ function openProp(scope){
     P0.append(go, no);
   };
   draw(); $("pdlg").hidden = false;
+}
+/* ---- Excluir o propósito atual ---- */
+function askDelProp(){
+  const p = PUR(); if (!p) return;
+  const P0 = $("pdlgP"); P0.textContent = "";
+  const name = p.tema === "campanha" ? "21 dias com Deus" : temaInfo(p.tema).n + " · " + p.dias + " dias";
+  P0.append(el("span", {class:"kicker", text:"Excluir propósito"}), el("h2", {text:"Excluir “" + name + "”?"}),
+    el("p", {class:"hint", text:"Escolha o que apagar. Isso não pode ser desfeito."}));
+  const a = el("button", {type:"button", class:"btn block", text:"Apagar só o progresso (o diário fica guardado)"});
+  const b = el("button", {type:"button", class:"btn block", text:"Apagar tudo, inclusive o diário"});
+  b.style.cssText = "background:#B3261E;border-color:#B3261E;color:#fff";
+  const c = el("button", {type:"button", class:"btn pri block", text:"Cancelar"});
+  a.onclick = () => delProp(false); b.onclick = () => delProp(true); c.onclick = () => $("pdlg").hidden = true;
+  P0.append(a, b, c); $("pdlg").hidden = false;
+}
+async function delProp(all){
+  const p = PUR(); if (!p || !state.db) return;
+  $("pdlgP").querySelectorAll("button").forEach(x => x.disabled = true);
+  if (timer.running) stopTimer();
+  try { localStorage.removeItem("permanecer-timer"); } catch(e){}
+  for (let d = 1; d <= p.dias; d++){
+    const k = p.id === "legacy" ? "dia-" + pad(d) : p.id + "-" + pad(d), path = "data/users/" + state.uid + "/" + k, cur = state.personal[k];
+    if (!cur) continue;
+    try {
+      if (all || !(cur.falou || cur.pedidos)){ delete state.personal[k]; delete cache[path]; await state.db.doc(path).delete(); }
+      else { const body = {dia:d, falou:cur.falou || "", pedidos:cur.pedidos || "", atualizado:Date.now()}; state.personal[k] = body; cache[path] = Object.assign({}, body); await state.db.doc(path).set(body); }
+    } catch(e){}
+  }
+  const hist = ((state.personal.proposito || {}).hist || []).filter(h => h.id !== p.id);
+  const doc = {hist, legacyOff: p.id === "legacy" ? true : !!(state.personal.proposito || {}).legacyOff, atualizado:Date.now()};
+  state.personal.proposito = doc; cache["data/users/" + state.uid + "/proposito"] = Object.assign({}, doc);
+  try { await state.db.doc("data/users/" + state.uid + "/proposito").set(doc); } catch(e){}
+  lastPid = null; stripSig = "";
+  $("pdlg").hidden = true; renderEu(true); renderJornada();
+  toast(all ? "Propósito e diário apagados." : "Progresso apagado. O diário ficou guardado.");
 }
 $("pdlg").addEventListener("click", e => { if (e.target.id === "pdlg") $("pdlg").hidden = true; });
 
