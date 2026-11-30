@@ -86,7 +86,7 @@ firebase.initializeApp(CFG);
 const auth=firebase.auth(), fs=firebase.firestore();
 try{fs.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}
 const U=fs.collection(COL);
-fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+/* sem cache compartilhado: os apps dividem o mesmo site e um travava o outro */
 let ME=null, tab="in", signingUp=false, watch=[], clients=[];
 const stop=()=>{watch.forEach(f=>f&&f());watch=[]};
 const newDoc=(email,nome,whats)=>({nome:nome.slice(0,40),whats:whats.slice(0,30),email:String(email).toLowerCase(),createdAt:Date.now(),aprovado:isAdmin(email),recusado:false});

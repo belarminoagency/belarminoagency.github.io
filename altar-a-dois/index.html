@@ -2031,7 +2031,7 @@ function renderAcct(){
     fb.auth = firebase.auth(); fb.fs = firebase.firestore();
     // Conexão mais estável no celular: troca o modo de conexão sozinho quando a rede bloqueia o padrão
     try { fb.fs.settings({experimentalAutoDetectLongPolling:true, merge:true}); } catch(e){}
-    fb.fs.enablePersistence({synchronizeTabs:true}).catch(() => {});
+    /* sem cache compartilhado: os apps dividem o mesmo site e um travava o outro */
   } catch(e){ startLocal(); return; }
   setSync("busy", "Conectando");
   fb.auth.onAuthStateChanged(u => { if (u) connect(u); else if (!started) showLogin("in"); });

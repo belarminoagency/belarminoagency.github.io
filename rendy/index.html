@@ -853,7 +853,7 @@ function boot(){
   if(NOAUTH){ startApp(""); return; }
   if(typeof firebase==="undefined"){ gate(`${BRAND}<p class="lead">Sem conexão. Precisamos da internet para abrir o Rendy. Verifique e tente de novo.</p><button class="btn full" onclick="location.reload()">Tentar de novo</button>`); return; }
   firebase.initializeApp(CFG);
-  fb={auth:firebase.auth(), fs:firebase.firestore()}; fb.fs.enablePersistence().catch(()=>{}); fb.U=fb.fs.collection("rendy");
+  fb={auth:firebase.auth(), fs:firebase.firestore()}; try{fb.fs.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){} /* sem cache compartilhado: os apps dividem o mesmo site e um travava o outro */ fb.U=fb.fs.collection("rendy");
   gate(`${BRAND}<p class="lead">Carregando…</p>`);
   fb.auth.onAuthStateChanged(u=>{
     stopWatch(); entered=false; clients=[]; ME=u?{uid:u.uid,email:u.email}:null;
