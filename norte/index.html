@@ -134,7 +134,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px;font-weigh
 #splash p{animation:up .8s .8s both;opacity:.9;font-weight:700}
 #splash .ring{position:absolute;border:1px solid #4fb3a540;border-radius:50%;animation:ring 3s ease-out infinite}
 @keyframes ring{from{width:80px;height:80px;opacity:1}to{width:700px;height:700px;opacity:0}}
-#lock{position:fixed;inset:0;z-index:45;display:none;flex-direction:column;align-items:center;justify-content:center;color:var(--ink);padding:24px;text-align:center}
+#lock{position:fixed;inset:0;z-index:49;display:none;flex-direction:column;align-items:center;justify-content:center;color:var(--ink);padding:24px;text-align:center}
 #lock.on{display:flex}
 .pin{display:flex;gap:14px;margin:22px 0}.pin i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ac);transition:all .2s}.pin i.f{background:var(--ac);transform:scale(1.15)}
 .shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
@@ -158,6 +158,17 @@ body[data-scr=inicio]{--ac:#d4a24c}body[data-scr=diario]{--ac:#6aa6ff}body[data-
 .saved{font-size:13px;color:var(--mut);font-weight:600;margin-top:6px;min-height:18px}
 .bigw{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:18px;border-radius:22px;background:var(--ac);color:#0b1210;font-size:18px;margin-bottom:16px}
 .bigw svg{width:26px;height:26px}
+.cdot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+.chip.cc{display:inline-flex;align-items:center;gap:8px;color:var(--ink)}.chip.cc.on{background:color-mix(in srgb,var(--cc) 26%,var(--card));border-color:var(--cc);color:var(--ink)}
+.ecard{border-left:5px solid var(--cc)}.ctag{background:color-mix(in srgb,var(--cc) 22%,transparent);color:var(--cc)}
+.pal{display:flex;flex-wrap:wrap;gap:10px;padding:10px 0 4px}.pal button{width:34px;height:34px;border-radius:50%;border:3px solid transparent}.pal button.on{border-color:#fff}
+.help{border:1px dashed color-mix(in srgb,var(--ac) 60%,transparent);background:color-mix(in srgb,var(--ac) 8%,var(--card))}
+.help ol{margin:8px 0 0;padding-left:20px;font-size:15px}.help li{margin:4px 0}
+.idea{width:100%;text-align:left;padding:14px;border-radius:18px;background:var(--sf);border:2px solid transparent;margin-top:8px;display:block}
+.idea b{display:block;font-size:16px}.idea small{color:var(--mut);font-size:13px;font-weight:600}
+.gcard{border-left:5px solid var(--cc)}.gcard .prog i,.gs .prog i{background:var(--cc)}.gcard .pct,.gs .pct{color:var(--cc)}
+.gs .done .ck{background:var(--cc);border-color:var(--cc)}
+.addst{display:flex;gap:8px;margin-top:10px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -179,7 +190,7 @@ body[data-scr=inicio]{--ac:#d4a24c}body[data-scr=diario]{--ac:#6aa6ff}body[data-
 <script>
 {
 const K='norte_v1';
-const DEF={pin:null,cats:['Geral','Relacionamento','Vida espiritual','Família','Trabalho','Ansiedade'],entries:[],goals:[],answers:{},missions:{},custom:[],points:0};
+const DEF={pin:null,cc:{},cats:['Geral','Relacionamento','Vida espiritual','Família','Trabalho','Ansiedade'],entries:[],goals:[],answers:{},missions:{},custom:[],points:0};
 let S;try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){S=structuredClone(DEF)}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){};if(window.NORTE_push)NORTE_push()};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -198,6 +209,40 @@ const MOUTH=['M34 70q16-14 32 0','M34 66h32','M34 62q16 10 32 0','M32 60q18 18 3
 const face=(i)=>`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="${MOODC[i]}"/><ellipse cx="36" cy="42" rx="5" ry="${i===0?4:6}" fill="#10161d"/><ellipse cx="64" cy="42" rx="5" ry="${i===0?4:6}" fill="#10161d"/>${i===0?'<path d="M28 32l14 4M72 32l-14 4" stroke="#10161d" stroke-width="4" stroke-linecap="round"/>':''}<path d="${MOUTH[i]}" stroke="#10161d" stroke-width="5" stroke-linecap="round" fill="${i===4?'#10161d':'none'}"/>${i>=3?'<circle cx="26" cy="58" r="6" fill="#fff" opacity=".35"/><circle cx="74" cy="58" r="6" fill="#fff" opacity=".35"/>':''}</svg>`;
 
 const GCATS=['Emoções','Autocuidado','Relacionamentos','Propósito','Fé','Hábitos saudáveis'];
+/* Cores e exemplos de cada área das metas */
+const GA={
+'Emoções':{c:'#4fb3a5',d:'Como você lida com o que sente',ex:[
+ {t:'Ter mais paz na mente',n:'Minha cabeça não para, fico preocupado com tudo',w:'Conseguir desacelerar e ter calma todo dia',s:['Fazer 3 minutos de respiração (no Respira) ao acordar','Escrever no diário quando a cabeça estiver cheia','Ficar 30 minutos sem celular antes de dormir','Anotar o que me preocupa e separar o que depende de mim','Caminhar 15 minutos sem fone, 3 vezes na semana','Conversar com alguém de confiança sobre o que pesa']},
+ {t:'Controlar melhor a raiva',n:'Explodo fácil e depois me arrependo',w:'Responder com calma, mesmo quando estou irritado',s:['Perceber os sinais no corpo quando a raiva começa','Respirar fundo 3 vezes antes de responder','Sair do lugar por 5 minutos quando esquentar','Escrever no diário o que me irritou e por quê','Pedir desculpas quando eu passar do ponto','Fazer exercício pra descarregar a tensão']},
+ {t:'Ter menos ansiedade',n:'Sinto aperto no peito e penso sempre no pior',w:'Viver um dia de cada vez, com mais leveza',s:['Escrever 3 coisas que estão sob meu controle hoje','Diminuir o café depois das 15h','Fazer a respiração 4-4-6 quando a ansiedade vier','Dormir sempre no mesmo horário','Falar o que estou sentindo pra alguém de confiança']}]},
+'Autocuidado':{c:'#e8a25c',d:'Tempo, descanso e carinho com você',ex:[
+ {t:'Cuidar mais de mim',n:'Vivo no automático, só trabalho e não paro',w:'Ter um tempo só pra mim toda semana',s:['Separar 1 hora no fim de semana só pra mim','Fazer algo que eu gosto sem culpa','Tomar um banho com calma, sem pressa','Dizer "não" pra algo que me sobrecarrega','Anotar no diário como estou me sentindo']},
+ {t:'Dormir melhor',n:'Durmo tarde e acordo cansado',w:'Acordar com energia',s:['Escolher um horário fixo pra dormir','Largar o celular 30 minutos antes de deitar','Não tomar café à noite','Deixar o quarto escuro e silencioso','Acordar no mesmo horário, até no fim de semana']},
+ {t:'Descansar sem culpa',n:'Quando paro, sinto que estou perdendo tempo',w:'Entender que descansar também é crescer',s:['Marcar um momento de descanso na agenda','Passar 1 hora sem olhar mensagens de trabalho','Fazer uma atividade só por diversão','Lembrar: descansar faz parte do caminho']}]},
+'Relacionamentos':{c:'#e8857a',d:'Namoro, família e amizades',ex:[
+ {t:'Ser um namorado melhor',n:'Às vezes fico distante e no celular quando estou com ela',w:'Ser presente e fazer ela se sentir amada todo dia',s:['Elogiar ela de verdade todo dia','Perguntar como foi o dia dela e escutar sem celular','Planejar um encontro só de vocês esta semana','Fazer algo que ela gosta sem ela pedir','Pedir desculpas quando eu errar, sem dar desculpa','Perguntar: "o que eu posso fazer pra você se sentir mais amada?"','Lembrar de um detalhe importante pra ela']},
+ {t:'Estar mais presente com a família',n:'Quase não converso com minha família',w:'Ter uma relação próxima e leve com eles',s:['Ligar ou mandar mensagem pra um familiar toda semana','Almoçar ou jantar junto pelo menos 1 vez na semana','Perguntar como eles estão e ouvir de verdade','Resolver um mal-entendido que está pendente']},
+ {t:'Cuidar das amizades',n:'Só falo com os amigos quando eles me procuram',w:'Ter amizades fortes e verdadeiras',s:['Mandar mensagem pra um amigo que sumiu','Marcar um encontro com amigos este mês','Lembrar do aniversário dos amigos próximos','Estar disponível quando alguém precisar']}]},
+'Propósito':{c:'#8ccf6a',d:'Trabalho, negócio e sonhos',ex:[
+ {t:'Viver só do meu negócio',n:'Trabalho CLT e cuido do negócio nas horas livres',w:'Ser meu próprio patrão',s:['Definir quanto preciso ganhar por mês pra sair do CLT','Separar 1 hora por dia só pro negócio','Conseguir 1 cliente novo este mês','Juntar uma reserva de 6 meses de gastos','Anotar toda semana o que deu certo e o que não deu']},
+ {t:'Ter mais foco no que importa',n:'Começo muitas coisas e termino poucas',w:'Terminar o que eu começo',s:['Escolher as 3 tarefas mais importantes do dia','Trabalhar 25 minutos sem celular por perto','Terminar um projeto antes de começar outro','Revisar a semana todo domingo']},
+ {t:'Aprender uma habilidade nova',n:'Sinto que parei no tempo',w:'Dominar algo que me abre portas',s:['Escolher qual habilidade quero aprender','Separar 30 minutos por dia pra estudar','Fazer um curso até o fim','Colocar em prática num projeto real']}]},
+'Fé':{c:'#a594ff',d:'Sua conexão com Deus',ex:[
+ {t:'Ter mais intimidade com Deus',n:'Só lembro de orar quando estou com problema',w:'Conversar com Deus todo dia',s:['Orar 5 minutos ao acordar','Ler 1 capítulo da Bíblia por dia','Ir ao culto ou à missa toda semana','Agradecer a Deus por 3 coisas antes de dormir','Separar um momento de silêncio com Deus no fim de semana']},
+ {t:'Confiar mais em Deus nos dias difíceis',n:'Quando aperta, eu me desespero',w:'Ter paz mesmo sem ter todas as respostas',s:['Guardar um versículo de força e ler quando apertar','Entregar em oração o que eu não controlo','Escrever no diário as vezes em que Deus me ajudou','Conversar com alguém da igreja quando eu precisar']}]},
+'Hábitos saudáveis':{c:'#6aa6ff',d:'Corpo, rotina e disciplina',ex:[
+ {t:'Usar menos o celular',n:'Passo horas nas redes sem perceber',w:'Usar o celular a meu favor, não contra mim',s:['Ver quanto tempo passo no celular por dia','Desligar as notificações que não importam','Ficar 1 hora por dia sem redes sociais','Deixar o celular fora do quarto pra dormir']},
+ {t:'Ter mais disciplina',n:'Começo animado e paro na primeira semana',w:'Fazer o que precisa, mesmo sem vontade',s:['Escolher só 1 hábito pra começar','Fazer esse hábito no mesmo horário todo dia','Marcar no app cada dia que eu cumprir','Se falhar um dia, não falhar dois seguidos']},
+ {t:'Cuidar do corpo',n:'Como mal e bebo pouca água',w:'Ter energia e saúde no dia a dia',s:['Beber 2 litros de água por dia','Comer uma fruta por dia','Fazer exercício 3 vezes na semana','Diminuir refrigerante e doce']}]}};
+const gac=c=>(GA[c]||{c:'#4fb3a5'}).c;
+/* Cores das categorias do diário */
+const PAL=['#6aa6ff','#e8857a','#a594ff','#e8a25c','#4fb3a5','#8ccf6a','#ff7aa8','#5fd0e0','#d4a24c','#c9a07a','#f06d6d','#b0b8c4'];
+const CCDEF={'Geral':'#b0b8c4','Relacionamento':'#e8857a','Vida espiritual':'#a594ff','Família':'#e8a25c','Trabalho':'#8ccf6a','Ansiedade':'#4fb3a5'};
+const ensureCC=()=>{let ch=false;S.cc=S.cc||{};for(const c of S.cats)if(!S.cc[c]){const used=Object.values(S.cc);S.cc[c]=CCDEF[c]&&!used.includes(CCDEF[c])?CCDEF[c]:(PAL.find(x=>!used.includes(x))||PAL[S.cats.indexOf(c)%PAL.length]);ch=true}if(ch)save()};
+const ccol=c=>(S.cc&&S.cc[c])||'#b0b8c4';
+/* Caixinhas de ajuda ("Como funciona") */
+let HID={};try{HID=JSON.parse(localStorage.getItem('norte_help')||'{}')}catch(e){}
+const help=(k,t,items)=>HID[k]?`<button class="lnk in" data-help="${k}" style="display:block;margin:-4px 0 10px">❓ Como funciona</button>`:`<div class="card help in"><div class="row"><h3 class="grow">❓ ${t}</h3><button class="btn soft sm" data-hhide="${k}">Entendi</button></div><ol>${items.map(i=>`<li>${i}</li>`).join('')}</ol></div>`;
 const QUOTES=['Um passo pequeno ainda é um passo pra frente.','Você não precisa ter tudo resolvido hoje.','Seja gentil com quem você está se tornando.','Descansar também faz parte do caminho.','Sentir não é fraqueza. É ser humano.','O que você planta hoje, colhe amanhã.','Não compare seu começo com o meio de alguém.','Respira. Você já venceu dias difíceis antes.','Progresso, não perfeição.','Sua paz vale mais do que qualquer pressa.','Você é mais forte do que o dia de hoje.','Tudo bem ir devagar. Só não pare.'];
 const QS=['Como você se sentiu hoje, de verdade?','O que pesou no seu coração hoje?','Pelo que você é grato hoje?','Você foi gentil consigo mesmo hoje?','Qual foi o melhor momento do seu dia?','O que te deixou ansioso hoje?','O que você aprendeu sobre você hoje?','Teve algo que você precisava falar e não falou?','O que você faria diferente se pudesse repetir o dia?','Quem fez seu dia melhor hoje?','Você cuidou do seu corpo hoje? Como?','O que te deixou orgulhoso hoje?','Que pensamento ficou se repetindo na sua cabeça?','Você deu um passo em direção a uma meta hoje?','O que você precisa soltar antes de dormir?','Em que momento você se sentiu em paz hoje?','O que você quer agradecer a Deus hoje?','Você se cobrou demais em algo hoje?','O que te deu energia hoje? E o que tirou?','Você riu hoje? Do quê?','Qual emoção mais apareceu no seu dia?','Você descansou o suficiente hoje?','Que pequena vitória merece ser lembrada?','O que está tirando sua paz ultimamente?','Você foi presente com quem ama hoje?','O que você precisa ouvir agora?','Qual medo apareceu hoje e o que ele queria te dizer?','O que você espera de amanhã?'];
 const QCAT=[
@@ -243,19 +288,21 @@ function vDiario(){
   const list=S.entries.filter(e=>fCat==='Todas'||e.cat===fCat);
   return cover('g-lav','Diário','Meu diário','Seu espaço pra escrever e desabafar. Só você lê.')+
   `<div class="body"><button class="bigw in" ${d(1)} id="bigWrite">${ic('pen',2.4)}<span class="grow"><b>Escrever agora</b><br><span style="font-size:14px;font-weight:600;opacity:.8">O que está no seu coração?</span></span>${ic('arrow')}</button>
-  <div class="chips in" ${d(2)}>${['Todas',...S.cats].map(c=>`<button class="chip ${fCat===c?'on':''}" data-fc="${esc(c)}">${esc(c)}</button>`).join('')}<button class="chip" id="mCats">+ Categoria</button></div>
-  ${list.length?list.map((e,i)=>`<div class="card in" ${d(Math.min(i+3,8))}><button class="entry" data-open="${e.id}">${face(e.mood)}<div class="grow"><div class="row" style="gap:8px"><span class="tag">${esc(e.cat)}</span><span class="meta-l">${fmt(e.date)} · ${esc(e.time)}</span></div><p class="tx">${esc(e.text)}</p></div></button></div>`).join(''):`<div class="card empty in" ${d(3)}>${face(2)}<p><b>Nada escrito ${fCat!=='Todas'?'nessa categoria':'ainda'}.</b><br>Toque em “Escrever agora”.</p></div>`}</div>`;
+  ${help('diario','Como funciona o Diário',['Toque em <b>Escrever agora</b> e conte o que está sentindo.','Escolha a <b>categoria</b>: cada uma tem a sua cor, pra você achar fácil depois.','Toque numa cor lá em cima pra ver só os textos dela.','Quer outra categoria? Toque em <b>+ Categoria</b>. Lá também dá pra trocar as cores.'])}
+  <div class="chips in" ${d(2)}>${['Todas',...S.cats].map(c=>`<button class="chip cc ${fCat===c?'on':''}" style="--cc:${c==='Todas'?'#e8edf2':ccol(c)}" data-fc="${esc(c)}">${c==='Todas'?'':`<i class="cdot" style="background:${ccol(c)}"></i>`}${esc(c)}</button>`).join('')}<button class="chip" id="mCats">+ Categoria</button></div>
+  ${list.length?list.map((e,i)=>`<div class="card ecard in" style="--cc:${ccol(e.cat)};animation-delay:${Math.min(i+3,8)*.07}s"><button class="entry" data-open="${e.id}">${face(e.mood)}<div class="grow"><div class="row" style="gap:8px"><span class="tag ctag">${esc(e.cat)}</span><span class="meta-l">${fmt(e.date)} · ${esc(e.time)}</span></div><p class="tx">${esc(e.text)}</p></div></button></div>`).join(''):`<div class="card empty in" ${d(3)}>${face(2)}<p><b>Nada escrito ${fCat!=='Todas'?'nessa categoria':'ainda'}.</b><br>Toque em “Escrever agora”.</p></div>`}</div>`;
 }
 
 function vMetas(){
-  return cover('g-tea','Metas e objetivos','Onde estou → onde quero chegar','Cresça no seu ritmo. Toque numa meta pra ver os passos.')+
-  `<div class="body">${S.goals.length?S.goals.map((g,i)=>`<div class="card in" ${d(i+1)}><button class="goal" data-goal="${g.id}"><div class="row"><span class="tag" style="background:var(--sf);color:var(--ac)">${esc(g.cat)}</span><span class="grow"></span><span class="pct">${gp(g)}%</span></div><h3 style="margin:8px 0 12px">${esc(g.title)}</h3><div class="prog"><i style="width:${gp(g)}%"></i></div>${g.due?`<p class="meta-l" style="margin-top:10px">Prazo: ${fmt(g.due)}</p>`:''}</button></div>`).join(''):`<div class="card empty in" ${d(1)}><svg viewBox="0 0 24 24" fill="none" stroke="#4fb3a5" stroke-width="1.6">${I.target}</svg><p><b>Nenhuma meta ainda.</b><br>Exemplo: “Hoje me cobro demais” → “Quero ser mais gentil comigo”.</p></div>`}</div>`;
+  return cover('g-tea','Metas e objetivos','Onde estou → onde quero chegar','Cresça no seu ritmo, um passo de cada vez.')+
+  `<div class="body">${help('metas','Como funcionam as Metas',['Toque em <b>Nova meta</b> e escolha a área (cada área tem sua cor).','Escolha uma <b>ideia pronta</b> ou escreva a sua.','O app te dá os <b>próximos passos</b>. Você pode mudar qualquer um.','Fez um passo? Marque ✅. A barra <b>sobe sozinha</b>.'])}
+  ${S.goals.length?S.goals.map((g,i)=>{const p=gp(g),f=g.steps.filter(s=>s.d).length;return `<div class="card gcard in" style="--cc:${gac(g.cat)};animation-delay:${(i+1)*.07}s"><button class="goal" data-goal="${g.id}"><div class="row"><span class="tag ctag">${esc(g.cat)}</span><span class="grow"></span><span class="pct">${p}%</span></div><h3 style="margin:8px 0 12px">${esc(g.title)}</h3><div class="prog"><i style="width:${p}%"></i></div><p class="meta-l" style="margin-top:10px">${g.steps.length?`${f} de ${g.steps.length} passos feitos`:'Sem passos ainda: toque pra adicionar'}${g.due?' · Prazo: '+fmt(g.due):''}</p></button></div>`}).join(''):`<div class="card empty in" ${d(1)}><svg viewBox="0 0 24 24" fill="none" stroke="#8ccf6a" stroke-width="1.6">${I.target}</svg><p><b>Nenhuma meta ainda.</b><br>Toque em <b>Nova meta</b> lá embaixo pra começar.</p></div>`}</div>`;
 }
 
 function vPerguntas(){
   const c=QCAT.find(x=>x[0]===qCat),qs=qsFor(qCat),a=dayA()[qCat]||[];
   return cover('g-ind','Perguntas do dia','Olhe pra dentro',`Perguntas novas todo dia. Hoje: ${nDone()} de 12 respondidas.`)+
-  `<div class="body"><div class="qc in" ${d(1)}>${QCAT.map(x=>`<button class="${x[0]===qCat?'on':''}" style="--qc:${x[2]}" data-qc="${x[0]}"><i style="background:${x[2]}"></i>${x[1]}${isDone(x[0])?' ✓':''}</button>`).join('')}</div>
+  `<div class="body">${help('perguntas','Como funcionam as Perguntas',['Escolha um tema (cada um tem sua cor).','Responda as 2 perguntas do dia. Salva sozinho enquanto você escreve.','Amanhã aparecem perguntas novas.','Quer reler? Toque em <b>Ver respostas anteriores</b>.'])}<div class="qc in" ${d(1)}>${QCAT.map(x=>`<button class="${x[0]===qCat?'on':''}" style="--qc:${x[2]}" data-qc="${x[0]}"><i style="background:${x[2]}"></i>${x[1]}${isDone(x[0])?' ✓':''}</button>`).join('')}</div>
   ${qs.map((q,i)=>`<div class="card qcard in" ${d(i+2)} style="--qc:${c[2]}"><p class="meta-l" style="color:${c[2]}">${c[1]}</p><p class="qq">${esc(q)}</p><textarea data-qa="${i}" style="min-height:110px" placeholder="Escreva aqui...">${esc(a[i]&&a[i].q===q?a[i].r:'')}</textarea><p class="saved" id="sv${i}"></p></div>`).join('')}
   <button class="btn soft full in" ${d(4)} id="qHist">Ver respostas anteriores de ${c[1]}</button></div>`;
 }
@@ -263,12 +310,12 @@ function vPerguntas(){
 function vMissoes(){
   const m=todayM();
   return cover('g-amb','Missões do bem','Cuide de você hoje','Cada missão vale 10 pontos.',`<div class="stat in" style="animation-delay:.12s"><div><b>${m.done.length}/3</b>hoje</div><div><b>${streak()}</b>dias seguidos</div><div><b>${S.points}</b>pontos</div></div>`)+
-  `<div class="body">${m.list.map((t,i)=>`<button class="mis in ${m.done.includes(i)?'done':''}" ${d(i+1)} data-mis="${i}"><span class="ck">${ic('check',3)}</span><span class="st grow">${esc(t)}</span></button>`).join('')}
+  `<div class="body">${help('missoes','Como funcionam as Missões',['Todo dia aparecem 3 missões pequenas pra cuidar de você.','Fez? Toque nela e ganhe 10 pontos.','Não gostou de alguma? Toque em <b>Trocar</b>.','Em <b>Minhas missões</b> você cria as suas.'])}${m.list.map((t,i)=>`<button class="mis in ${m.done.includes(i)?'done':''}" ${d(i+1)} data-mis="${i}"><span class="ck">${ic('check',3)}</span><span class="st grow">${esc(t)}</span></button>`).join('')}
   <div class="row in" ${d(4)}><button class="btn soft grow" id="reroll">${ic('swap')}Trocar</button><button class="btn grow" id="myMis">Minhas missões</button></div></div>`;
 }
 
 function render(){
-  document.body.dataset.scr=scr;$('view').innerHTML={inicio:vInicio,diario:vDiario,metas:vMetas,perguntas:vPerguntas,missoes:vMissoes}[scr]();
+  ensureCC();document.body.dataset.scr=scr;$('view').innerHTML={inicio:vInicio,diario:vDiario,metas:vMetas,perguntas:vPerguntas,missoes:vMissoes}[scr]();
   $('tabs').innerHTML=[['inicio','Início','home'],['diario','Diário','book'],['perguntas','Perguntas','moon'],['metas','Metas','target']].map(t=>`<button class="${scr===t[0]?'on':''}" data-go="${t[0]}">${ic(t[2])}${t[1]}</button>`).join('');
   const fab={metas:['Nova meta','plus','g-tea','goal']}[scr];
   $('fabWrap').innerHTML=fab?`<button class="fab ${fab[2]}" id="fab" data-fab="${fab[3]}">${ic(fab[1],2.6)}${fab[0]}</button>`:'';
@@ -290,7 +337,7 @@ function closeDrawer(){$('drawer').classList.remove('on');$('dbg').classList.rem
 $('dbg').onclick=closeDrawer;
 
 function openSheet(html,bg){const s=$('sheet');s.style.background=bg||'#141a22';s.innerHTML='<div class="grab"></div>'+html;s.scrollTop=0;s.classList.add('on');$('ov').classList.add('on')}
-function closeSheet(){$('sheet').classList.remove('on');$('ov').classList.remove('on');stopBreath()}
+function closeSheet(){$('sheet').classList.remove('on','gs');$('ov').classList.remove('on');stopBreath()}
 $('ov').onclick=closeSheet;
 function ask(msg,yes){openSheet(`<h2>${esc(msg)}</h2><p class="mut" style="margin-top:8px">Isso não pode ser desfeito.</p><div class="row" style="margin-top:18px"><button class="btn soft grow" id="no">Cancelar</button><button class="btn danger grow" id="yes">Excluir</button></div>`);$('yes').onclick=()=>{closeSheet();yes()};$('no').onclick=closeSheet}
 
@@ -299,7 +346,7 @@ function writeSheet(mood=null,edit=null){
   const draw=()=>{const txt=$('wt')?$('wt').value:(edit?edit.text:'');
   openSheet(`<div class="row"><h2 class="grow">${edit?'Editar texto':'Como você está?'}</h2><button class="ib" style="background:var(--sf)" id="wx" aria-label="Fechar">${ic('x')}</button></div>
   <div class="moods">${MOODN.map((n,i)=>`<button class="mood ${st.mood===i?'on':''}" data-wm="${i}">${face(i)}<span>${n}</span></button>`).join('')}</div>
-  <label>Sobre o quê?</label><div class="chips">${S.cats.map(c=>`<button class="chip ${st.cat===c?'on':''}" data-wc="${esc(c)}">${esc(c)}</button>`).join('')}<button class="chip" id="wnc">+ Nova</button></div>
+  <label>Sobre o quê? (escolha a categoria)</label><div class="chips">${S.cats.map(c=>`<button class="chip cc ${st.cat===c?'on':''}" style="--cc:${ccol(c)}" data-wc="${esc(c)}"><i class="cdot" style="background:${ccol(c)}"></i>${esc(c)}</button>`).join('')}<button class="chip" id="wnc">+ Nova</button></div>
   <label for="wt">Escreva sem filtro</label><textarea id="wt" style="min-height:200px" placeholder="O que está no seu coração?">${esc(txt)}</textarea>
   <button class="btn full g-lav" id="ws" style="margin-top:14px">${ic('check')}Guardar no diário</button>`);
   $('wx').onclick=closeSheet;
@@ -312,51 +359,73 @@ function writeSheet(mood=null,edit=null){
   draw();
 }
 function readSheet(id){const e=S.entries.find(x=>x.id===id);if(!e)return;
-  openSheet(`<div class="row"><span style="width:54px">${face(e.mood)}</span><div class="grow"><span class="tag">${esc(e.cat)}</span><p class="meta-l" style="margin-top:4px">${fmtL(e.date)} · ${esc(e.time)}</p></div></div><p style="white-space:pre-wrap;font-size:17px;margin:18px 0 22px">${esc(e.text)}</p><div class="row"><button class="btn danger" id="rd">Excluir</button><button class="btn soft grow" id="re">${ic('pen')}Editar</button></div>`);
+  openSheet(`<div class="row"><span style="width:54px">${face(e.mood)}</span><div class="grow"><span class="tag ctag" style="--cc:${ccol(e.cat)}">${esc(e.cat)}</span><p class="meta-l" style="margin-top:4px">${fmtL(e.date)} · ${esc(e.time)}</p></div></div><p style="white-space:pre-wrap;font-size:17px;margin:18px 0 22px">${esc(e.text)}</p><div class="row"><button class="btn danger" id="rd">Excluir</button><button class="btn soft grow" id="re">${ic('pen')}Editar</button></div>`);
   $('rd').onclick=()=>ask('Excluir este texto do diário?',()=>{S.entries=S.entries.filter(x=>x.id!==id);save();render()});
   $('re').onclick=()=>writeSheet(null,e);}
 
+let palFor=null;
 function catSheet(after){
   const back=()=>after?after():closeSheet();
-  openSheet(`<div class="row"><h2 class="grow">Categorias</h2><button class="ib" style="background:var(--sf)" id="cx" aria-label="Fechar">${ic('x')}</button></div><p class="mut" style="margin-top:6px">Ao excluir uma categoria, os desabafos dela vão pra “Geral”.</p>
+  openSheet(`<div class="row"><h2 class="grow">Categorias</h2><button class="ib" style="background:var(--sf)" id="cx" aria-label="Fechar">${ic('x')}</button></div><p class="mut" style="margin-top:6px">Toque na bolinha colorida pra trocar a cor. Ao excluir uma categoria, os textos dela vão pra “Geral”.</p>
   <div class="row" style="margin-top:14px"><input id="nc" class="grow" placeholder="Ex.: Desabafo sobre amizades" style="flex:1 1 180px"><button class="btn g-lav" id="ca">${ic('plus')}Criar</button></div>
-  <div style="margin-top:12px">${S.cats.map((c,i)=>`<div class="step" style="justify-content:space-between"><span class="row" style="gap:10px"><span class="tag">${esc(c)}</span><span class="meta-l">${S.entries.filter(e=>e.cat===c).length} desabafo(s)</span></span>${c==='Geral'?'<span class="meta-l">padrão</span>':`<button class="btn danger sm" data-dc="${i}">Excluir</button>`}</div>`).join('')}</div>`);
+  <div style="margin-top:12px">${S.cats.map((c,i)=>`<div style="border-top:1px solid var(--line)"><div class="step" style="justify-content:space-between;border:0"><span class="row" style="gap:10px"><button data-pc="${i}" aria-label="Trocar cor de ${esc(c)}" style="width:30px;height:30px;border-radius:50%;background:${ccol(c)};border:2px solid #ffffff55"></button><span class="tag ctag" style="--cc:${ccol(c)}">${esc(c)}</span><span class="meta-l">${S.entries.filter(e=>e.cat===c).length} desabafo(s)</span></span>${c==='Geral'?'<span class="meta-l">padrão</span>':`<button class="btn danger sm" data-dc="${i}">Excluir</button>`}</div>${palFor===c?`<div class="pal">${PAL.map(x=>`<button class="${ccol(c)===x?'on':''}" style="background:${x}" data-pk="${x}" aria-label="Cor"></button>`).join('')}</div>`:''}</div>`).join('')}</div>`);
+  $('sheet').querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{const c=S.cats[+b.dataset.pc];palFor=palFor===c?null:c;catSheet(after)});
+  $('sheet').querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{S.cc[palFor]=b.dataset.pk;palFor=null;save();render();catSheet(after);toast('Cor trocada')});
   $('cx').onclick=back;
-  $('ca').onclick=()=>{const v=$('nc').value.trim();if(!v)return;if(S.cats.includes(v)){toast('Essa já existe');return}S.cats.push(v);save();toast('Categoria criada');after?after():(render(),catSheet())};
-  $('sheet').querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>{const c=S.cats[+b.dataset.dc];ask(`Excluir “${c}”?`,()=>{S.cats=S.cats.filter(x=>x!==c);S.entries.forEach(e=>{if(e.cat===c)e.cat='Geral'});if(fCat===c)fCat='Todas';save();render();catSheet(after)})});
+  $('ca').onclick=()=>{const v=$('nc').value.trim();if(!v)return;if(S.cats.includes(v)){toast('Essa já existe');return}S.cats.push(v);ensureCC();save();toast('Categoria criada');after?after():(render(),catSheet())};
+  $('sheet').querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>{const c=S.cats[+b.dataset.dc];ask(`Excluir “${c}”?`,()=>{S.cats=S.cats.filter(x=>x!==c);delete S.cc[c];S.entries.forEach(e=>{if(e.cat===c)e.cat='Geral'});if(fCat===c)fCat='Todas';save();render();catSheet(after)})});
 }
 
-function goalSheet(id){const g=S.goals.find(x=>x.id===id);if(!g)return;const p=gp(g);
-  openSheet(`<div class="row"><span class="tag" style="background:var(--sf);color:var(--ac)">${esc(g.cat)}</span><span class="grow"></span><button class="ib" style="background:var(--sf)" id="gx" aria-label="Fechar">${ic('x')}</button></div><h2 style="margin-top:10px">${esc(g.title)}</h2>
+const sugg=g=>{const a=GA[g.cat];if(!a)return[];const have=new Set(g.steps.map(s=>s.t.toLowerCase()));const ex=a.ex.find(x=>x.t.toLowerCase()===String(g.title).trim().toLowerCase());
+  return (ex?ex.s:[]).concat(...a.ex.map(x=>x.s)).filter((t,i,arr)=>arr.indexOf(t)===i&&!have.has(t.toLowerCase()))};
+function goalSheet(id){const g=S.goals.find(x=>x.id===id);if(!g)return;const p=gp(g),f=g.steps.filter(s=>s.d).length,more=sugg(g);
+  $('sheet').classList.add('gs');$('sheet').style.setProperty('--cc',gac(g.cat));
+  openSheet(`<div class="row"><span class="tag ctag">${esc(g.cat)}</span><span class="grow"></span><button class="ib" style="background:var(--sf)" id="gx" aria-label="Fechar">${ic('x')}</button></div><h2 style="margin-top:10px">${esc(g.title)}</h2>
   <div class="fromto"><div class="f1"><small>ONDE ESTOU HOJE</small>${esc(g.now)||'—'}</div><div class="arr">${ic('arrow')}</div><div class="f2"><small>ONDE QUERO ESTAR</small>${esc(g.want)||'—'}</div></div>
   <div class="row"><div class="prog grow"><i style="width:${p}%"></i></div><span class="pct">${p}%</span></div>
-  ${g.steps.length?`<label>Próximos passos</label>`+g.steps.map((s,i)=>`<button class="step ${s.d?'done':''}" data-st="${i}"><span class="ck">${ic('check',3)}</span><span class="st">${esc(s.t)}</span></button>`).join(''):''}
+  <p class="meta-l" style="margin-top:6px">${g.steps.length?`${f} de ${g.steps.length} passos feitos. Marque ✅ quando fizer: a barra sobe sozinha.`:'Adicione passos abaixo. Cada passo feito faz a barra subir.'}</p>
+  <label>Próximos passos</label>${g.steps.map((s,i)=>`<div class="row" style="flex-wrap:nowrap;gap:6px"><button class="step grow ${s.d?'done':''}" data-st="${i}"><span class="ck">${ic('check',3)}</span><span class="st">${esc(s.t)}</span></button><button class="ib" style="width:38px;height:38px;background:none;border:0;color:var(--mut)" data-rs="${i}" aria-label="Tirar passo">${ic('x')}</button></div>`).join('')}
+  <div class="addst"><input id="nst" placeholder="Escreva um passo seu"><button class="btn sm" style="background:var(--cc);min-height:50px" id="ast">${ic('plus')}</button></div>
+  ${more.length?`<button class="btn soft full" id="sgs" style="margin-top:10px">✨ Me dá mais passos</button>`:''}
   <p class="meta-l" style="margin:14px 0">${g.due?'Prazo: '+fmt(g.due)+' · ':''}Atualizada em ${fmt(dk(new Date(g.upd)))}</p>
   <div class="row"><button class="btn danger" id="gd">Excluir</button><button class="btn grow g-tea" id="ge">${ic('pen')}Atualizar meta</button></div>`);
   $('gx').onclick=closeSheet;
-  $('sheet').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const s=g.steps[+b.dataset.st];s.d=!s.d;if(s.d){S.points+=5;burst(b);toast('Passo concluído · +5')}save();render();goalSheet(id)});
+  $('sheet').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const s=g.steps[+b.dataset.st];s.d=!s.d;g.upd=Date.now();if(s.d){S.points+=5;burst(b);toast(gp(g)===100?'Meta concluída! 🏆':'Passo concluído · +5')}save();render();goalSheet(id)});
+  $('sheet').querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{g.steps.splice(+b.dataset.rs,1);save();render();goalSheet(id)});
+  $('ast').onclick=()=>{const t=$('nst').value.trim();if(!t)return;g.steps.push({t,d:false});save();render();goalSheet(id);toast('Passo adicionado')};
+  if($('sgs'))$('sgs').onclick=()=>{more.slice(0,3).forEach(t=>g.steps.push({t,d:false}));save();render();goalSheet(id);toast('Novos passos adicionados ✨')};
   $('gd').onclick=()=>ask('Excluir esta meta?',()=>{S.goals=S.goals.filter(x=>x.id!==id);save();render()});
   $('ge').onclick=()=>goalForm(g);}
 
 function goalForm(g){
-  g=g||{id:null,cat:GCATS[0],title:'',now:'',want:'',due:'',steps:[],pct:0};
+  g=g||{id:null,cat:null,title:'',now:'',want:'',due:'',steps:[],pct:0};
+  let cat=g.cat,steps=g.steps.map(x=>({...x}));
+  const keep=()=>{if(!$('gt'))return;g.title=$('gt').value;g.now=$('gn').value;g.want=$('gw').value;g.due=$('gd2').value};
+  const draw=()=>{const a=GA[cat],ex=a?a.ex[0]:null;
   openSheet(`<div class="row"><h2 class="grow">${g.id?'Atualizar meta':'Nova meta'}</h2><button class="ib" style="background:var(--sf)" id="fx" aria-label="Fechar">${ic('x')}</button></div>
-  <label for="gt">Qual é a meta?</label><input id="gt" value="${esc(g.title)}" placeholder="Ex.: Ter mais paz na mente">
-  <label>Área</label><div class="chips">${GCATS.map(c=>`<button class="chip ${g.cat===c?'on':''}" data-gc="${c}">${c}</button>`).join('')}</div>
-  <label for="gn">Onde estou hoje</label><textarea id="gn" style="min-height:80px" placeholder="Seja sincero com você">${esc(g.now)}</textarea>
-  <label for="gw">Onde quero estar</label><textarea id="gw" style="min-height:80px">${esc(g.want)}</textarea>
-  <label for="gs">Próximos passos (um por linha)</label><textarea id="gs" style="min-height:100px" placeholder="Ex.: Fazer 5 min de respiração por dia">${esc(g.steps.map(s=>s.t).join('\n'))}</textarea>
+  <label>1. Escolha a área da sua vida</label><div class="chips" style="flex-wrap:wrap">${GCATS.map(c=>`<button class="chip cc ${cat===c?'on':''}" style="--cc:${gac(c)}" data-gc="${c}"><i class="cdot" style="background:${gac(c)}"></i>${c}</button>`).join('')}</div>
+  ${!a?'<p class="mut" style="margin-top:8px">Toque numa área pra ver ideias prontas.</p>':`<p class="mut" style="margin-top:4px">${a.d}</p>
+  ${g.id?'':`<label>2. Escolha uma ideia pronta (ou escreva a sua embaixo)</label>${a.ex.map((x,i)=>`<button class="idea" style="border-color:${g.title===x.t?a.c:'transparent'}" data-ex="${i}"><b>${esc(x.t)}</b><small>${x.s.length} passos prontos</small></button>`).join('')}`}
+  <label for="gt">${g.id?'':'3. '}Qual é a meta?</label><input id="gt" value="${esc(g.title)}" placeholder="Ex.: ${esc(ex.t)}">
+  <label for="gn">Onde estou hoje</label><textarea id="gn" style="min-height:70px" placeholder="Ex.: ${esc(ex.n)}">${esc(g.now)}</textarea>
+  <label for="gw">Onde quero chegar</label><textarea id="gw" style="min-height:70px" placeholder="Ex.: ${esc(ex.w)}">${esc(g.want)}</textarea>
+  <label>Próximos passos</label><p class="meta-l">Cada passo que você marcar faz a barra subir sozinha.</p>
+  ${steps.map((x,i)=>`<div class="row" style="flex-wrap:nowrap;gap:6px;border-top:1px solid var(--line);padding:6px 0"><span class="grow" style="font-weight:600">${x.d?'✅ ':'• '}${esc(x.t)}</span><button class="ib" style="width:38px;height:38px;background:none;border:0;color:var(--mut)" data-rs="${i}" aria-label="Tirar passo">${ic('x')}</button></div>`).join('')}
+  <div class="addst"><input id="nst" placeholder="Ex.: ${esc(ex.s[0])}"><button class="btn sm" style="background:${a.c};min-height:50px" id="ast" aria-label="Adicionar passo">${ic('plus')}</button></div>
+  <button class="btn soft full" id="sgs" style="margin-top:10px">✨ O app sugere os passos pra mim</button>
   <label for="gd2">Prazo (opcional)</label><input id="gd2" type="date" value="${esc(g.due)}">
-  <label for="gp">Progresso manual (se não usar passos): <b id="gpv">${g.pct||0}%</b></label><input id="gp" type="range" min="0" max="100" step="5" value="${g.pct||0}" style="padding:0;accent-color:#4fb3a5">
-  <button class="btn full g-tea" id="gsv" style="margin-top:18px">${ic('check')}Salvar meta</button>`);
-  let cat=g.cat;
+  <button class="btn full" style="background:${a.c};margin-top:18px" id="gsv">${ic('check')}Salvar meta</button>`}`);
   $('fx').onclick=closeSheet;
-  $('sheet').querySelectorAll('[data-gc]').forEach(b=>b.onclick=()=>{cat=b.dataset.gc;$('sheet').querySelectorAll('[data-gc]').forEach(x=>x.classList.toggle('on',x===b))});
-  $('gp').oninput=e=>$('gpv').textContent=e.target.value+'%';
-  $('gsv').onclick=()=>{const title=$('gt').value.trim();if(!title){toast('Dê um nome pra meta');return}
-    const steps=$('gs').value.split('\n').map(s=>s.trim()).filter(Boolean).map(t=>({t,d:!!g.steps.find(o=>o.t===t&&o.d)}));
-    const n={id:g.id||uid(),cat,title,now:$('gn').value.trim(),want:$('gw').value.trim(),due:$('gd2').value,steps,pct:+$('gp').value,upd:Date.now()};
-    const i=S.goals.findIndex(x=>x.id===n.id);i>=0?S.goals[i]=n:S.goals.unshift(n);save();closeSheet();render();toast('Meta salva ✨')};
+  $('sheet').querySelectorAll('[data-gc]').forEach(b=>b.onclick=()=>{keep();cat=b.dataset.gc;draw()});
+  if(!a)return;
+  $('sheet').querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const x=a.ex[+b.dataset.ex];g.title=x.t;g.now=x.n;g.want=x.w;steps=x.s.map(t=>({t,d:false}));draw();toast('Ideia escolhida: mude o que quiser')});
+  $('sheet').querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{keep();steps.splice(+b.dataset.rs,1);draw()});
+  $('ast').onclick=()=>{const t=$('nst').value.trim();if(!t)return;keep();steps.push({t,d:false});draw()};
+  $('sgs').onclick=()=>{keep();const more=sugg({cat,title:g.title,steps}).slice(0,steps.length?3:5);if(!more.length){toast('Já tem todos os passos sugeridos');return}more.forEach(t=>steps.push({t,d:false}));draw();toast('Passos sugeridos ✨')};
+  $('gsv').onclick=()=>{keep();const title=g.title.trim();if(!title){toast('Dê um nome pra meta');return}
+    const n={id:g.id||uid(),cat,title,now:g.now.trim(),want:g.want.trim(),due:g.due,steps,pct:g.pct||0,upd:Date.now()};
+    const i=S.goals.findIndex(x=>x.id===n.id);i>=0?S.goals[i]=n:S.goals.unshift(n);save();closeSheet();render();toast(steps.length?'Meta salva ✨':'Meta salva. Adicione passos pra barra subir')};};
+  draw();
 }
 
 function histSheet(cat){const c=QCAT.find(x=>x[0]===cat);
@@ -386,8 +455,8 @@ function cfgSheet(){
   const standalone=window.top===window;
   openSheet(`<div class="row"><h2 class="grow">PIN, backup e conta</h2><button class="ib" style="background:var(--sf)" id="sx" aria-label="Fechar">${ic('x')}</button></div>
   <div class="card" style="margin-top:14px;background:var(--sf)"><h3>Conta na nuvem</h3><p class="mut" style="margin:4px 0 12px">${CLOUD.user?'Conectado como '+esc(CLOUD.user.email)+'. Tudo fica salvo na nuvem e aparece em qualquer aparelho em que você entrar.':'Você está usando sem conta: os dados ficam só neste aparelho.'}</p><div class="row">${syncTag()}<span class="grow"></span>${CLOUD.user?'<button class="btn danger sm" id="sOut">Sair da conta</button>':(CLOUD.ok?'<button class="btn sm" id="sIn">Entrar</button>':'')}</div></div>
-  <div class="card" style="background:var(--sf)"><h3>PIN de acesso</h3><p class="mut" style="margin:4px 0 12px">${S.pin?'Seu app está protegido.':'Sem PIN: qualquer um com seu celular pode abrir.'}</p><div class="row"><button class="btn g-ind" id="sp">${S.pin?'Trocar PIN':'Criar PIN'}</button>${S.pin?'<button class="btn danger" id="sr">Remover</button>':''}</div></div>
-  <div class="card" style="background:var(--sf)"><h3>Backup</h3><p class="mut" style="margin:4px 0 12px">Seus dados ficam só neste aparelho. Faça backup antes de trocar de celular ou limpar o navegador.</p>
+  <div class="card" style="background:var(--sf)"><h3>PIN de emergência</h3><p class="mut" style="margin:4px 0 12px">O app pede sua senha toda vez que você abre. O PIN serve só pra entrar quando você estiver <b>sem internet</b>. ${S.pin?'Seu PIN está criado.':'Você ainda não criou um.'}</p><div class="row"><button class="btn g-ind" id="sp">${S.pin?'Trocar PIN':'Criar PIN'}</button>${S.pin?'<button class="btn danger" id="sr">Remover</button>':''}</div></div>
+  <div class="card" style="background:var(--sf)"><h3>Cópia extra (opcional)</h3><p class="mut" style="margin:4px 0 12px">Tudo já fica salvo na nuvem. Isso aqui é só uma cópia a mais, se você quiser guardar.</p>
   <div class="row">${standalone?'<button class="btn" id="se">Baixar backup</button>':''}<button class="btn soft" id="sc">Copiar backup</button></div>
   <label for="si">Restaurar de arquivo</label><input type="file" id="si" accept=".json,application/json">
   <label for="st">Ou cole o backup aqui</label><textarea id="st" style="min-height:70px"></textarea><button class="btn soft full" id="sb" style="margin-top:8px">Restaurar texto colado</button></div>`);
@@ -408,13 +477,15 @@ const dots=()=>$('pinDots').innerHTML=[0,1,2,3].map(i=>`<i class="${i<pb.length?
 $('pad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button data-k="${k}">${k}</button>`:'<span></span>').join('');
 $('pad').addEventListener('click',e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;if(k==='⌫'){pb=pb.slice(0,-1);dots();return}if(pb.length>=4)return;pb+=k;dots();if(pb.length===4)setTimeout(pinDone,160)});
 function pinDone(){const dd=$('pinDots');
-  if(pm==='open'){if(pb===S.pin){unlocked=true;$('lock').classList.remove('on')}else{$('lockS').textContent='PIN errado, tenta de novo';dd.classList.remove('shake');void dd.offsetWidth;dd.classList.add('shake');pb='';dots()}return}
+  if(pm==='open'){if(pb===S.pin){unlocked=true;setIn();$('gate').classList.remove('on');$('lock').classList.remove('on')}else{$('lockS').textContent='PIN errado, tenta de novo';dd.classList.remove('shake');void dd.offsetWidth;dd.classList.add('shake');pb='';dots()}return}
   if(!pf){pf=pb;pb='';$('lockT').textContent='Confirme o PIN';dots();return}
   if(pb===pf){S.pin=pb;save();$('lock').classList.remove('on');toast('PIN criado 🔒')}else{pf='';pb='';$('lockT').textContent='Não bateu. Crie de novo';dd.classList.add('shake');dots()}}
 
 function bind(){
   const v=$('view');
   $('menuBtn').onclick=openDrawer;
+  v.querySelectorAll('[data-hhide]').forEach(b=>b.onclick=()=>{HID[b.dataset.hhide]=1;try{localStorage.setItem('norte_help',JSON.stringify(HID))}catch(e){};render()});
+  v.querySelectorAll('[data-help]').forEach(b=>b.onclick=()=>{delete HID[b.dataset.help];try{localStorage.setItem('norte_help',JSON.stringify(HID))}catch(e){};render()});
   document.querySelectorAll('#view [data-go],#tabs [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   const fab=$('fab');if(fab)fab.onclick=()=>fab.dataset.fab==='write'?writeSheet():goalForm();
   if(scr==='inicio'){v.querySelectorAll('[data-qm]').forEach(b=>b.onclick=()=>writeSheet(+b.dataset.qm));$('tBreath').onclick=breathSheet}
@@ -440,19 +511,31 @@ const CLOUD={ok:typeof firebase!=='undefined',user:null,state:'local'};
 const syncTag=()=>`<span class="sync ${CLOUD.state==='on'?'on':''}"><i></i>${{local:'Só neste aparelho',wait:'Sincronizando…',on:'Salvo na nuvem',off:'Sem internet: salva quando voltar'}[CLOUD.state]}</span>`;
 const ADMIN='belarminokaique581@gmail.com';
 let unlocked=false;
-function gate(msg=''){
+/* Login toda vez que abrir (e depois de 1 minuto fora do app) */
+const isIn=()=>{try{return sessionStorage.getItem('norte_in')==='1'}catch(e){return false}};
+const setIn=()=>{try{sessionStorage.setItem('norte_in','1')}catch(e){}};
+const setOut=()=>{try{sessionStorage.removeItem('norte_in')}catch(e){}};
+function needLogin(){closeSheet();closeDrawer();if(CLOUD.ok)gate('',!!CLOUD.user);else offGate()}
+function offGate(){const g=$('gate');g.classList.add('on');
+  $('gin').innerHTML=`<svg width="54" height="54" viewBox="0 0 100 100"><path d="M50 4l9 37 37 9-37 9-9 37-9-37-37-9 37-9z" fill="#d4a24c"/></svg><h1>Sem internet</h1><p class="mut">Pra entrar, conecte à internet. ${S.pin?'Ou use seu PIN de emergência.':''}</p>${S.pin?'<button class="btn full g-ind" id="gpin">Entrar com PIN</button>':''}<button class="btn soft full" id="gre">Tentar de novo</button>`;
+  if($('gpin'))$('gpin').onclick=()=>lock('open');$('gre').onclick=()=>location.reload()}
+function gate(msg='',re=false){
   const g=$('gate');g.classList.add('on');
-  $('gin').innerHTML=`<svg width="54" height="54" viewBox="0 0 100 100"><path d="M50 4l9 37 37 9-37 9-9 37-9-37-37-9 37-9z" fill="#d4a24c"/></svg><h1>Entre no Norte</h1><p class="mut">Com sua conta, tudo fica salvo na nuvem. Se trocar de celular, é só entrar de novo. Use o mesmo e-mail e senha dos seus outros apps.</p>
-  <form id="gf" novalidate style="display:flex;flex-direction:column;gap:12px"><div><label for="ge">E-mail</label><input id="ge" type="email" autocomplete="email" value="${ADMIN}"></div><div><label for="gpw">Senha</label><input id="gpw" type="password" autocomplete="current-password"></div><p class="err" id="gx" role="alert">${esc(msg)}</p><button class="btn full g-tea" id="gb">Entrar</button></form>
-  <button class="lnk" id="gr">Esqueci a senha</button><button class="lnk" id="gl">Usar só neste aparelho</button>`;
+  $('gin').innerHTML=`<svg width="54" height="54" viewBox="0 0 100 100"><path d="M50 4l9 37 37 9-37 9-9 37-9-37-37-9 37-9z" fill="#d4a24c"/></svg><h1>${re?'Olá de novo, Kaique':'Entre no Norte'}</h1><p class="mut">${re?'Por privacidade, o Norte pede sua senha toda vez que você abre.':'Use o mesmo e-mail e senha dos seus outros apps. Tudo fica salvo na nuvem.'}</p>
+  <form id="gf" novalidate style="display:flex;flex-direction:column;gap:12px"><div ${re?'hidden':''}><label for="ge">E-mail</label><input id="ge" type="email" autocomplete="email" value="${ADMIN}"></div><div><label for="gpw">Senha</label><input id="gpw" type="password" autocomplete="current-password"></div><p class="err" id="gx" role="alert">${esc(msg)}</p><button class="btn full g-tea" id="gb">Entrar</button></form>
+  <button class="lnk" id="gr">Esqueci a senha</button>${S.pin?'<button class="lnk" id="gpin">Sem internet? Entrar com PIN</button>':''}${re?'<button class="lnk" id="go2">Sair da conta</button>':''}`;
+  if($('gpin'))$('gpin').onclick=()=>lock('open');if($('go2'))$('go2').onclick=()=>NORTE_out();
   const ERR={'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'Senha incorreta.','auth/user-not-found':'Conta não encontrada.','auth/too-many-requests':'Muitas tentativas. Espere alguns minutos.','auth/network-request-failed':'Sem internet.','auth/invalid-email':'E-mail inválido.'};
   $('gf').onsubmit=async e=>{e.preventDefault();const b=$('gb');b.disabled=true;b.textContent='Entrando…';
-    try{await firebase.auth().signInWithEmailAndPassword($('ge').value.trim(),$('gpw').value)}catch(er){$('gx').textContent=ERR[er.code]||'Não deu certo. Tente de novo.';b.disabled=false;b.textContent='Entrar'}};
+    const em=$('ge').value.trim(),pw=$('gpw').value;
+    try{const cu=firebase.auth().currentUser;
+      if(re&&cu){await cu.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(cu.email,pw))}else{setIn();await firebase.auth().signInWithEmailAndPassword(em,pw)}
+      setIn();g.classList.remove('on')}
+    catch(er){if(!re)setOut();$('gx').textContent=ERR[er.code]||'Não deu certo. Tente de novo.';b.disabled=false;b.textContent='Entrar'}};
   $('gr').onclick=async()=>{const em=$('ge').value.trim();try{await firebase.auth().sendPasswordResetEmail(em);$('gx').outerHTML=`<p class="okm">Link de nova senha enviado para ${esc(em)}. Veja o spam também.</p>`}catch(er){$('gx').textContent=ERR[er.code]||'Digite seu e-mail.'}};
-  $('gl').onclick=()=>{try{localStorage.setItem('norte_local','1')}catch(e){};g.classList.remove('on')};
 }
 // Divide os dados em partes: base + um documento por mês (cabe bem no limite do Firebase)
-const pack=o=>{const d={base:{pin:o.pin,cats:o.cats,goals:o.goals,custom:o.custom,points:o.points,missions:o.missions}};
+const pack=o=>{const d={base:{pin:o.pin,cc:o.cc,cats:o.cats,goals:o.goals,custom:o.custom,points:o.points,missions:o.missions}};
   const m=k=>(d['m'+k]=d['m'+k]||{entries:[],answers:{}});
   o.entries.forEach(e=>m(e.date.slice(0,7)).entries.push(e));
   Object.keys(o.answers).forEach(k=>m(k.slice(0,7)).answers[k]=o.answers[k]);
@@ -477,7 +560,7 @@ function startSync(uid){
       else{const r=unpack(docs),ids=new Set(r.entries.map(e=>e.id));
         r.entries=r.entries.concat(S.entries.filter(e=>!ids.has(e.id)));for(const k in S.answers)if(!r.answers[k])r.answers[k]=S.answers[k];
         if(!r.pin&&S.pin)r.pin=S.pin;S=r;sent=Object.assign({},docs);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){};NORTE_push()}
-      CLOUD.state='on';render();if(S.pin&&!unlocked&&!$('lock').classList.contains('on'))lock('open');return}
+      CLOUD.state='on';render();return}
     let changed=false;for(const k in docs)if(docs[k]!==sent[k]){changed=true;sent[k]=docs[k]}
     if(changed&&!$('sheet').classList.contains('on')){S=unpack(sent);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){};render()}
     CLOUD.state='on';
@@ -489,15 +572,17 @@ if(CLOUD.ok){
   firebase.auth().onAuthStateChanged(u=>{
     if(u&&String(u.email).toLowerCase()!==ADMIN){firebase.auth().signOut();gate('O Norte é pessoal: só a conta do Kaique entra.');return}
     CLOUD.user=u;
-    if(u){$('gate').classList.remove('on');try{localStorage.removeItem('norte_local')}catch(e){};startSync(u.uid)}
-    else{let local=false;try{local=localStorage.getItem('norte_local')==='1'}catch(e){};if(!local)gate()}
+    if(u){if(isIn())$('gate').classList.remove('on');else gate('',true);if(!col)startSync(u.uid)}
+    else{setOut();gate()}
   });}catch(e){CLOUD.ok=false}
 }
 addEventListener('online',()=>{if(col){CLOUD.state='wait';NORTE_push()}});
+let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return}if(hidAt&&Date.now()-hidAt>60000&&isIn()){setOut();needLogin()}hidAt=0});
+if(!isIn()){if(CLOUD.ok){$('gate').classList.add('on');$('gin').innerHTML='<p class="mut" style="text-align:center;margin-top:40vh">Carregando…</p>'}else offGate()}
 
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(SCR[t]&&t!==scr)go(t)});
 render();
-setTimeout(()=>{$('splash').classList.add('out');if(S.pin)lock('open')},matchMedia('(prefers-reduced-motion:reduce)').matches?300:2000);
+setTimeout(()=>{$('splash').classList.add('out')},matchMedia('(prefers-reduced-motion:reduce)').matches?300:2000);
 $('splash').onclick=()=>$('splash').classList.add('out');
 }
 </script>
