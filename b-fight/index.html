@@ -626,7 +626,7 @@ function carregaEvoNuvem(n){try{const u=window.firebase&&firebase.apps&&firebase
   if(!u){if((n||0)<40)setTimeout(()=>carregaEvoNuvem((n||0)+1),1500);return}
   firebase.firestore().collection("bfight").doc(u.uid).get().then(d=>{const v=d.exists&&d.data().evo;if(!v)return;let nv={};try{nv=JSON.parse(v)}catch(e){return}
     let mudou=false;Object.entries(nv).forEach(([k,x])=>{const l=evo[k];if(!l||x.fase>l.fase||(x.fase===l.fase&&x.treinos>l.treinos)){evo[k]=x;mudou=true}});
-    if(mudou){store.set(EVO_KEY,evo);if(art&&mode&&!running)openTrain()}}).catch(()=>{})}catch(e){}}
+    if(mudou){store.set(EVO_KEY,evo);if(art&&mode)rebuild()}}).catch(()=>{})}catch(e){}}
 setTimeout(carregaEvoNuvem,2500);
 const diasDesde=d=>Math.floor((Date.now()-new Date(d).getTime())/864e5);
 function evoRegistra(r,total){
@@ -637,7 +637,7 @@ function evoRegistra(r,total){
   evo[k]=e;salvaEvo();return subiu;
 }
 function evoMuda(d){const k=evoK(),e=Object.assign({},evoAtual()),max=MAXF[opt.level]||4;
-  e.fase=Math.max(0,Math.min(max,e.fase+d));e.desde=new Date().toISOString();e.treinos=0;e.rounds=0;e.total=0;evo[k]=e;salvaEvo();openTrain();
+  e.fase=Math.max(0,Math.min(max,e.fase+d));e.desde=new Date().toISOString();e.treinos=0;e.rounds=0;e.total=0;evo[k]=e;salvaEvo();rebuild();
   toast(d>0?"Fase "+(e.fase+1)+": sequências novas":"Voltou pra fase "+(e.fase+1))}
 function renderEvo(){
   const e=evoAtual(),max=MAXF[opt.level]||4,dias=diasDesde(e.desde);
@@ -748,7 +748,7 @@ function openCompleto(){
     listas.push([b,itens]);
   });
   while(segs.length&&segs[segs.length-1].type==="rest")segs.pop();
-  done=new Set(store.get(key(),[]));saved=false;
+  if(!manter){done=new Set(store.get(key(),[]));saved=false}
   // blocos (quadrados)
   const tot=id=>segs.filter(x=>x.bloco===id).reduce((a,x)=>a+x.dur,0)+(id==="cardio"||id==="core"?segs.filter((x,i)=>x.type==="rest"&&segs[i-1]&&segs[i-1].bloco===id).reduce((a,x)=>a+x.dur,0):0);
   $("blocosGrid").innerHTML=BLOCOS.map(b=>{const ligado=on[b.id]!==false;const m=Math.round(tot(b.id)/60);return `<button class="bloco${ligado?" on":""}" data-b="${b.id}"><span class="bico">${b.ico}</span><b>${b.nome}</b><small>${ligado?(m?"~"+m+" min":"—"):"Desligado"}</small></button>`}).join("");
@@ -770,12 +770,12 @@ function openCompleto(){
   $("legend").innerHTML=order.map(k=>`<div><dt>${k}</dt><dd>${LEG[k]}</dd></div>`).join("");
   $("legendPanel").hidden=!order.length;
   $("tips").innerHTML=["Bebe água nas trocas de bloco.","Na força, qualidade antes de velocidade: movimento completo.","No cardio, se cansar, diminui o ritmo mas não para.","Com o peso de 3 kg, soco curto e rápido. Nunca trava o cotovelo.",...a.tips.slice(0,2)].map(t=>`<li>${t}</li>`).join("");
-  renderEvo();resetTimer();show("vTrain");
+  renderEvo();if(!manter)resetTimer();show("vTrain");
 }
-$("soRounds").onclick=()=>{if(running)return;opt.blocos={};BLOCOS.forEach(b=>opt.blocos[b.id]=b.id==="rounds");saveOpt();openTrain()};
-$("tudo").onclick=()=>{if(running)return;opt.blocos={};saveOpt();openTrain()};
+$("soRounds").onclick=()=>{if(running)return;opt.blocos={};BLOCOS.forEach(b=>opt.blocos[b.id]=b.id==="rounds");saveOpt();rebuild()};
+$("tudo").onclick=()=>{if(running)return;opt.blocos={};saveOpt();rebuild()};
 $("blocosGrid").onclick=e=>{const b=e.target.closest("[data-b]");if(!b||running)return;opt.blocos=Object.assign({},opt.blocos||{});const id=b.dataset.b;opt.blocos[id]=opt.blocos[id]===false;
-  if(BLOCOS.every(x=>opt.blocos[x.id]===false))opt.blocos[id]=true;saveOpt();openTrain()};
+  if(BLOCOS.every(x=>opt.blocos[x.id]===false))opt.blocos[id]=true;saveOpt();rebuild()};
 
 /* Tela de artes */
 Object.entries(ARTS).forEach(([k,a])=>{
@@ -799,6 +799,23 @@ $("pickDupla").onclick=()=>{mode="dupla";completo=true;openTrain()};
 
 const tick='<svg viewBox="0 0 16 16" fill="none" stroke="#0E0E10" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
 const key=()=>"bf-done-"+art+"-"+mode;
+/* Muda um ajuste no meio do treino sem perder onde você está */
+let manter=false;
+function rebuild(){
+  const emAndamento=segs.length&&(running||idx>0||(segs[idx]&&left!==segs[idx].dur));
+  if(!emAndamento||idx>=segs.length)return openTrain();
+  const cur=segs[idx],gasto=cur.dur-left,eraRodando=running;
+  let antes=null;for(let i=idx-1;i>=0;i--)if(segs[i].id){antes=segs[i].id;break}
+  manter=true;try{openTrain()}finally{manter=false}
+  let ni=-1;
+  if(cur.id)ni=segs.findIndex(x=>x.id===cur.id);
+  else if(antes){const j=segs.findIndex(x=>x.id===antes);if(j>=0)ni=segs[j+1]&&segs[j+1].type===cur.type?j+1:j+1}
+  if(ni<0||ni>=segs.length)ni=Math.min(idx,segs.length-1);
+  idx=ni;const ns=segs[idx];
+  left=ns.type===cur.type?Math.max(1,ns.dur-gasto):ns.dur;
+  if(eraRodando){endAt=Date.now()+left*1000}
+  render();
+}
 function openTrain(){
   if(completo)return openCompleto();
   $("blocosSec").hidden=true;$("roundsHead").hidden=false;$("roundList").hidden=false;
@@ -812,7 +829,7 @@ function openTrain(){
   segs=[];
   stretches.forEach((s,i)=>segs.push({type:"stretch",id:"s"+i,label:s[0],note:s[1],dur:STR}));
   rounds.forEach((r,i)=>{segs.push({type:"work",id:"r"+i,n:i,label:r.t,r,dur:opt.round});if(i<rounds.length-1)segs.push({type:"rest",label:"Descanso",dur:opt.rest})});
-  done=new Set(store.get(key(),[]));saved=false;
+  if(!manter){done=new Set(store.get(key(),[]));saved=false}
   // alongamento
   const sl=$("stretchList");sl.innerHTML="";
   stretches.forEach((s,i)=>sl.appendChild(itemEl("s"+i,"",s[0],s[1],[],"30 s")));
@@ -824,7 +841,7 @@ function openTrain(){
   $("legend").innerHTML=order.map(k=>`<div><dt>${k}</dt><dd>${LEG[k]}</dd></div>`).join("");
   $("legendPanel").hidden=!order.length;
   $("tips").innerHTML=[...a.tips,`Round de ${fmtD(opt.round)} com ${fmtD(opt.rest)} de descanso.`,"Solta a combinação, se movimenta 2 a 3 segundos e repete.","Bebe água no descanso."].map(t=>`<li>${t}</li>`).join("");
-  renderEvo();resetTimer();show("vTrain");
+  renderEvo();if(!manter)resetTimer();show("vTrain");
 }
 function itemEl(id,num,title,note,combos,dur){
   const li=document.createElement("li");li.className="item";li.id="it-"+id;
@@ -997,11 +1014,11 @@ $("vName").onclick=()=>{opt.nums=false;saveOpt();say("jab, direto");render()};
 $("vTest").onclick=()=>say(opt.nums?"um, dois, três":"jab, direto, cruzado",true);
 Object.entries(GROUPS).forEach(([g,[k,list]])=>list.forEach(([v,l])=>{
   const b=document.createElement("button");b.className="chip";b.textContent=l;b.dataset.v=String(v);
-  b.onclick=()=>{if(opt[k]===v)return;opt[k]=v;saveOpt();if(k==="pace"){render();return}if(art&&mode)openTrain()};
+  b.onclick=()=>{if(opt[k]===v)return;opt[k]=v;saveOpt();if(k==="pace"){render();return}if(art&&mode)rebuild();if(running||idx>0)toast("Ajuste aplicado. Seu treino continua de onde parou.")};
   $(g).appendChild(b);
 }));
 EQUIP.forEach(([k,l])=>{const b=document.createElement("button");b.className="chip";b.textContent=l;b.dataset.eq=k;
-  b.onclick=()=>{opt.equip=Object.assign({},opt.equip||{});opt.equip[k]=!opt.equip[k];saveOpt();if(art&&mode)openTrain();else render()};$("gEquip").appendChild(b)});
+  b.onclick=()=>{opt.equip=Object.assign({},opt.equip||{});opt.equip[k]=!opt.equip[k];saveOpt();if(art&&mode)rebuild();else render()};$("gEquip").appendChild(b)});
 function closeFs(){$("fs").hidden=true;try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
 $("full").onclick=()=>{$("fs").hidden=false;render();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
 $("fExit").onclick=closeFs;
