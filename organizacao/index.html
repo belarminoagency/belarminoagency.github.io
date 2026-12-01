@@ -212,6 +212,9 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none;-we
 .dbar i{display:block;height:100%;background:var(--c);transition:width .3s}
 .dlista{list-style:none}
 .sitem{display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:10px}
+.sgrip{flex:none;width:22px;height:30px;border:0;background:none;color:var(--sub);cursor:grab;touch-action:none;font-size:16px;line-height:1;letter-spacing:-3px;padding:0;opacity:.55}
+.sgrip:hover{opacity:1}
+.sitem.movendo{background:var(--creme);box-shadow:0 8px 22px rgba(0,0,0,.14);position:relative;z-index:2;transform:scale(1.02)}
 .sitem:hover{background:var(--creme)}
 .scheck{width:20px;height:20px;border-radius:6px;border:2px solid var(--claro);background:#fff;cursor:pointer;flex:none;display:grid;place-items:center}
 .sitem.ok .scheck{background:var(--c);border-color:var(--c)}
@@ -649,7 +652,7 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
     <div class="dsec"><strong>☑ Checklist</strong><div class="dprog" id="detProg"></div></div>
     <ul class="dlista" id="detLista"></ul>
     <form id="detAdd" class="dadd"><input id="detNova" placeholder="+ Adicionar item" maxlength="200" autocomplete="off"><button class="btn" type="submit">Adicionar</button></form>
-    <div class="drodape"><span>Clique duas vezes num item para editar</span><button type="button" class="link" data-d="editar">✎ Editar tarefa</button></div>
+    <div class="drodape"><span>Arraste pelo ⋮⋮ para mudar a ordem · clique duas vezes para editar</span><button type="button" class="link" data-d="editar">✎ Editar tarefa</button></div>
   </div>
 </div>
 
@@ -1236,7 +1239,7 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
     $("#detEtqs").innerHTML = chipsEtq(new Set(t.etqs||[]),"d");
     $("#detProg").innerHTML = subs.length ? `<span>${pct}%</span><div class="dbar"><i style="width:${pct}%"></i></div>` : "";
     $("#detLista").innerHTML = subs.map(x=>`<li class="sitem ${x.ok?"ok":""}" data-s="${x.id}">
-      <button type="button" class="scheck" data-d="sub"></button><span class="stxt">${esc(x.txt)}</span><button type="button" class="sdel" data-d="sdel" title="Remover">×</button></li>`).join("")
+      <button type="button" class="sgrip" title="Arraste para mudar a ordem" aria-label="Arrastar item">⋮⋮</button><button type="button" class="scheck" data-d="sub"></button><span class="stxt">${esc(x.txt)}</span><button type="button" class="sdel" data-d="sdel" title="Remover">×</button></li>`).join("")
       || `<li class="svazio">Nenhum item ainda. Quebre essa tarefa em passos menores.</li>`;
   }
   $("#det").addEventListener("click", e=>{
@@ -1254,6 +1257,28 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
       else t.subs=t.subs.filter(y=>y.id!==sid);
     } else return;
     render(); gravar(t);
+  });
+  // arrastar itens do checklist para reordenar
+  $("#detLista").addEventListener("pointerdown", e=>{
+    const g=e.target.closest(".sgrip"); if(!g) return; e.preventDefault();
+    const li=g.closest(".sitem"), ul=$("#detLista"); li.classList.add("movendo"); document.body.classList.add("arrastando");
+    const mover=ev=>{
+      const irmaos=[...ul.querySelectorAll(".sitem")].filter(x=>x!==li);
+      const alvo=irmaos.find(x=>{ const r=x.getBoundingClientRect(); return ev.clientY < r.top + r.height/2; });
+      if(alvo){ if(alvo!==li.nextElementSibling) ul.insertBefore(li, alvo); } else if(ul.lastElementChild!==li) ul.appendChild(li);
+      const box=$("#detBox"), r=box.getBoundingClientRect();
+      if(ev.clientY < r.top+60) box.scrollTop-=12; else if(ev.clientY > r.bottom-60) box.scrollTop+=12;
+    };
+    const soltar=()=>{
+      window.removeEventListener("pointermove", mover); window.removeEventListener("pointerup", soltar); window.removeEventListener("pointercancel", soltar);
+      li.classList.remove("movendo"); document.body.classList.remove("arrastando");
+      const t=tarefas.find(x=>x.id===detId); if(!t) return;
+      const ordem=[...ul.querySelectorAll(".sitem")].map(x=>x.dataset.s), antes=(t.subs||[]).map(x=>x.id).join();
+      if(ordem.join()===antes) return;
+      const mapa=new Map((t.subs||[]).map(x=>[x.id,x])); t.subs=ordem.map(id=>mapa.get(id)).filter(Boolean);
+      render(); gravar(t);
+    };
+    window.addEventListener("pointermove", mover); window.addEventListener("pointerup", soltar); window.addEventListener("pointercancel", soltar);
   });
   $("#det").addEventListener("dblclick", e=>{
     const el=e.target.closest(".stxt"); if(!el) return;
