@@ -365,6 +365,7 @@ select.mover{font:500 11px Inter;color:var(--sub);background:var(--creme);border
   </form>
 </div>
 
+<script src="nuvem.js"></script>
 <script>
 (function(){
   const $ = s => document.querySelector(s);
@@ -973,7 +974,7 @@ select.mover{font:500 11px Inter;color:var(--sub);background:var(--creme);border
             if(!da && acesso){ try{ await col.doc("_acesso").set(acesso); }catch(e){} }
           })();
           if(da && da.data().eh===EMAIL_HASH){ const novo=da.data(); if(!acesso || novo.hash!==acesso.hash){ acesso={...novo}; if(liberado && !sessaoOk()) bloquear(); } }
-          if(!decidido || !liberado){ decidido=true; clearTimeout(esperaAcesso); if(!liberado){ if(acesso && sessaoOk()) liberar(); else telaAcesso(); } }
+          if(!decidido || !liberado){ decidido=true; clearTimeout(esperaAcesso); if(!liberado){ if((acesso && sessaoOk()) || window.KAIQUE_FB) liberar(); else telaAcesso(); } }
         } else {
           tarefas=remotas;
           if(dq) quadros=dq.data().lista;
