@@ -154,7 +154,17 @@ body[data-scr=inicio]{--ac:#d4a24c}body[data-scr=diario]{--ac:#6aa6ff}body[data-
 .qc{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}.qc::-webkit-scrollbar{display:none}
 .qc button{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:15px;color:var(--ink);font-weight:700}
 .qc button i{width:10px;height:10px;border-radius:50%}.qc button.on{border-color:var(--qc);background:color-mix(in srgb,var(--qc) 18%,var(--card))}
-.qcard{border-left:4px solid var(--qc)}.qq{font-size:19px;font-weight:700;line-height:1.35;margin:4px 0 12px}
+.qcard{border-left:4px solid var(--qc)}
+.per{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.per button{min-height:52px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:15px}
+.per button.on{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 20%,var(--card))}
+.faces{display:flex;justify-content:space-between;gap:6px;margin:6px 0 4px}.faces button{flex:1;aspect-ratio:1;max-width:60px;border-radius:50%;background:none;border:3px solid transparent;padding:2px;opacity:.55}
+.faces button.on{border-color:var(--pc);opacity:1;transform:scale(1.08)}.faces svg{width:100%;height:100%}
+.feel{display:flex;flex-wrap:wrap;gap:8px}.feel button{min-height:40px;padding:0 14px;border-radius:999px;background:var(--sf);border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:14px}
+.feel button.on{background:color-mix(in srgb,var(--pc) 24%,var(--card));border-color:var(--pc)}
+.tip{border-left:4px solid var(--pc)}.tip h3{margin:0 0 6px}.tip .fr{font-style:italic;font-size:17px;margin-top:10px;color:var(--pc)}
+.wk{display:grid;grid-template-columns:52px repeat(7,1fr);gap:4px;align-items:center;font-size:12px;text-align:center;color:var(--mut)}
+.wk i{display:block;width:22px;height:22px;border-radius:50%;margin:0 auto;background:var(--sf)}.wk b{text-align:left;color:var(--ink);font-size:12px}.qq{font-size:19px;font-weight:700;line-height:1.35;margin:4px 0 12px}
 .saved{font-size:13px;color:var(--mut);font-weight:600;margin-top:6px;min-height:18px}
 .bigw{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:18px;border-radius:22px;background:var(--ac);color:#0b1210;font-size:18px;margin-bottom:16px}
 .bigw svg{width:26px;height:26px}
@@ -259,6 +269,68 @@ const ic=(n,sw=2.2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 const SCR={inicio:1,diario:1,perguntas:1,metas:1,missoes:1};const OLD={desabafos:'diario',noite:'perguntas'};
 let scr=(location.hash||'').slice(1);scr=OLD[scr]||scr;if(!SCR[scr])scr='inicio';
 let qCat='onde';
+/* ---------- Check-in por período (manhã, tarde, noite) ---------- */
+const PER=[['manha','☀️ Manhã','#e8a25c'],['tarde','🌤 Tarde','#4fb3a5'],['noite','🌙 Noite','#a594ff']];
+const perNow=()=>{const h=new Date().getHours();return h>=5&&h<12?'manha':h>=12&&h<18?'tarde':'noite'};
+let pSel=null;
+const PQ={
+manha:['Como você dormiu e como acordou hoje?','O que você espera do seu dia?','Qual é a coisa mais importante que você precisa fazer hoje?','O que pode tirar a sua paz hoje? Como vai lidar com isso?','Pelo que você já é grato nesta manhã?','Como você quer tratar as pessoas hoje?','Que pensamento você quer levar pro dia?','O que te daria orgulho de ter feito até a noite?'],
+tarde:['Como está sendo o seu dia até agora?','Algo te irritou ou preocupou hoje? O quê?','Você está cuidando de você (água, comida, pausa)?','O que já deu certo hoje?','Como está sua energia agora? Por quê?','Tem algo que você precisa resolver antes do dia acabar?','Com quem você conversou hoje e como foi?','Do que você precisa agora pra terminar bem o dia?'],
+noite:['Como foi o seu dia, de verdade?','Qual foi o melhor momento de hoje?','O que pesou no seu coração hoje?','Você foi gentil consigo mesmo hoje?','O que você aprendeu hoje?','O que você quer deixar pra trás antes de dormir?','Pelo que você é grato hoje?','O que você faria diferente se pudesse repetir o dia?']};
+const FEEL=[['ansioso','Ansioso'],['cansado','Cansado'],['triste','Triste'],['irritado','Irritado'],['sobrecarregado','Sobrecarregado'],['sozinho','Sozinho'],['inseguro','Inseguro'],['tranquilo','Tranquilo'],['grato','Grato'],['motivado','Motivado'],['feliz','Feliz']];
+const TIP={
+ansioso:{d:['Faça 3 rodadas da respiração 4-4-6 (na aba Respira). O corpo acalma antes da mente.','Escreva o que está te preocupando e separe em duas listas: o que depende de você e o que não depende. Cuide só da primeira hoje.','Volte pro agora: diga 5 coisas que você vê, 4 que ouve e 3 que sente no corpo.'],f:['Um dia de cada vez. Hoje você só precisa dar conta de hoje.','A ansiedade fala do futuro. Você mora no presente.','Nem tudo o que você pensa é verdade.']},
+cansado:{d:['Faça uma pausa de 10 minutos sem tela. Descanso não é preguiça.','Beba água e coma algo. Muito cansaço é corpo pedindo cuidado.','Hoje, escolha só 1 tarefa importante. O resto pode esperar.'],f:['Descansar também faz parte do caminho.','Você não é uma máquina. Respeite seu ritmo.','Até o guerreiro precisa recuperar o fôlego entre os rounds.']},
+triste:{d:['Escreva no Diário o que está sentindo, sem filtro. Tirar de dentro já alivia.','Mande mensagem pra alguém de confiança. Você não precisa passar por isso sozinho.','Faça uma coisa pequena que te faz bem: uma música, um banho calmo, uma caminhada.'],f:['Sentir não é fraqueza. É ser humano.','Dias difíceis não duram pra sempre.','Você já passou por dias ruins antes e está aqui.']},
+irritado:{d:['Antes de responder alguém, espere 10 respirações. A raiva diminui se você der tempo.','Descarregue no corpo: faça uma série de flexões, sombra ou uma caminhada rápida.','Escreva o que te irritou e pergunte: daqui a uma semana isso vai importar?'],f:['Quem controla a raiva controla o próprio caminho.','Responder com calma é força, não fraqueza.','Nem toda batalha merece a sua energia.']},
+sobrecarregado:{d:['Liste tudo o que está na sua cabeça. Depois marque só 3 coisas pra hoje.','Peça ajuda em uma coisa. Você não precisa carregar tudo sozinho.','Faça a tarefa mais fácil primeiro, só pra destravar.'],f:['Você não precisa resolver tudo hoje.','Um passo de cada vez ainda é andar pra frente.','Feito é melhor que perfeito.']},
+sozinho:{d:['Mande uma mensagem simples pra alguém: "lembrei de você, como você está?".','Marque um tempo com alguém que você ama ainda esta semana.','Saia um pouco de casa, nem que seja pra uma volta no quarteirão.'],f:['Você é importante pra mais gente do que imagina.','Pedir companhia é coragem, não fraqueza.','Conexão começa com uma mensagem.']},
+inseguro:{d:['Escreva 3 coisas que você já conquistou. Você é mais capaz do que sente agora.','Troque "e se der errado?" por "e se der certo?".','Dê um passo pequeno na direção do que te dá medo. Coragem se treina.'],f:['Você não precisa se sentir pronto pra começar.','Você já venceu coisas que pareciam impossíveis.','Confiança vem depois da ação, não antes.']},
+tranquilo:{d:['Aproveite esse momento: anote no Diário o que te trouxe essa paz, pra repetir depois.','Use essa calma pra organizar algo que você vem adiando.'],f:['Paz também se constrói. Você está construindo.','Guarde esse sentimento. Ele mostra o caminho.']},
+grato:{d:['Diga pra alguém por que você é grato por ela. Gratidão dita multiplica.','Anote 3 motivos de gratidão. Isso treina a mente pra ver o bem.'],f:['Quem agradece enxerga mais bênçãos.','Gratidão transforma o que temos em suficiente.']},
+motivado:{d:['Aproveite a energia: comece agora aquela tarefa que você vem adiando.','Dê um passo numa das suas Metas hoje e marque ✅.'],f:['Disciplina é lembrar o que você quer.','A motivação te faz começar. O hábito te faz continuar.']},
+feliz:{d:['Registre no Diário o que te deixou feliz. Nos dias difíceis, releia.','Espalhe: faça algo gentil por alguém hoje.'],f:['Celebre as pequenas vitórias.','Alegria compartilhada é alegria em dobro.']}};
+const KW=[[/dorm|sono|insôn|insone/i,'Sobre o sono: tente largar o celular 30 minutos antes de deitar e dormir sempre no mesmo horário.'],
+[/brig|discut|namorad|relacion/i,'Sobre o relacionamento: converse com calma, comece falando como você se sentiu ("eu me senti...") em vez de acusar.'],
+[/dinheiro|conta|dívid|divid|grana|pagar/i,'Sobre dinheiro: anote seus gastos desta semana. Ver os números de frente diminui a ansiedade.'],
+[/trabalh|chefe|clt|serviço|empresa/i,'Sobre o trabalho: separe o que é urgente do que é importante e faça uma coisa de cada vez.'],
+[/família|familia|mãe|mae|pai|irm/i,'Sobre a família: um gesto pequeno (uma ligação, um abraço) pode mudar o clima de casa.'],
+[/deus|ora[çc]|fé|igreja/i,'Sobre a fé: tire 5 minutos agora pra conversar com Deus, do jeito que você está.'],
+[/treino|luta|academia|corpo/i,'Sobre o corpo: movimento ajuda a cabeça. Um treino leve hoje já conta.']];
+const MOODV=[1,2,3,4,5];
+const perData=(k=dk())=>(S.answers[k]&&S.answers[k].per)||{};
+function tipFor(c,k){
+  const bad=['ansioso','sobrecarregado','triste','irritado','sozinho','cansado','inseguro'],f=c.f||[];
+  let main=f.find(x=>bad.includes(x))||f[0]||(c.h<=2?'triste':c.h>=4?'feliz':'tranquilo');
+  const t=TIP[main],seedK=k+(c.p||'')+main,d=pick(t.d,1,seedK)[0],fr=pick(t.f,1,seedK+'f')[0];
+  const txt=(c.r||[]).map(x=>x.r||'').join(' '),extra=KW.filter(x=>x[0].test(txt)).slice(0,2).map(x=>x[1]);
+  return {main,d,fr,extra};
+}
+function weekView(){
+  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d});
+  const W=['D','S','T','Q','Q','S','S'];
+  const avg=ks=>{let s=0,n=0;ks.forEach(k=>{const p=perData(k);for(const x in p)if(p[x].h){s+=p[x].h;n++}});return n?s/n:0};
+  const ks=days.map(d=>dk(d)),prev=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);return dk(d)});
+  const a=avg(ks),b=avg(prev);
+  let msg=!a?'Faça seu primeiro check-in pra começar a ver sua evolução.':!b?`Sua média desta semana: <b>${a.toFixed(1)}</b> de 5.`:a>b+.2?`Sua média subiu de <b>${b.toFixed(1)}</b> pra <b>${a.toFixed(1)}</b>. Você está melhorando! 💪`:a<b-.2?`Sua média caiu de <b>${b.toFixed(1)}</b> pra <b>${a.toFixed(1)}</b>. Semana mais pesada. Cuide de você e não se cobre demais.`:`Sua média está estável: <b>${a.toFixed(1)}</b> de 5.`;
+  return `<div class="card in"><h3>Seus últimos 7 dias</h3><p class="meta-l" style="margin:4px 0 12px">${msg}</p><div class="wk"><span></span>${days.map(d=>`<span>${W[d.getDay()]}</span>`).join('')}
+  ${PER.map(p=>`<b>${p[1].split(' ')[1]}</b>${ks.map(k=>{const c=perData(k)[p[0]];return `<i title="${c&&c.h?c.h+'/5':''}" style="${c&&c.h?'background:'+MOODC[c.h-1]:''}"></i>`}).join('')}`).join('')}</div></div>`;
+}
+function checkinHTML(){
+  const p=pSel||perNow(),P=PER.find(x=>x[0]===p),k=dk(),c=perData(k)[p]||{},qs=pick(PQ[p],2,k+p);
+  const tabs=`<div class="per in">${PER.map(x=>`<button class="${x[0]===p?'on':''}" style="--pc:${x[2]}" data-per="${x[0]}">${x[1]}${perData(k)[x[0]]&&perData(k)[x[0]].s?' ✓':''}</button>`).join('')}</div>`;
+  let res='';
+  if(c.s){const t=tipFor(c,k),ord=PER.map(x=>x[0]),i=ord.indexOf(p),before=i>0?perData(k)[ord[i-1]]:null;
+    const cmp=before&&before.h&&c.h?(c.h>before.h?`Você está melhor que de ${ord[i-1]==='manha'?'manhã':'tarde'}. Boa! 🙌`:c.h<before.h?`Você estava melhor de ${ord[i-1]==='manha'?'manhã':'tarde'}. Respira, o dia ainda não acabou.`:''):'';
+    res=`<div class="card tip in" style="--pc:${P[2]}"><h3>💡 Dica pra agora</h3><p>${esc(t.d)}</p>${t.extra.map(x=>`<p style="margin-top:8px">${esc(x)}</p>`).join('')}${cmp?`<p class="meta-l" style="margin-top:8px">${cmp}</p>`:''}<p class="fr">“${esc(t.fr)}”</p></div>`}
+  return `<h2 class="in" style="margin:4px 0 10px">Check-in de agora</h2><p class="meta-l in" style="margin:-4px 0 12px">Responda de manhã, à tarde e à noite. O app te dá uma dica e mostra se você está melhorando.</p>${tabs}
+  <div class="card in" style="--pc:${P[2]}"><h3>Como você está agora?</h3><div class="faces">${MOODV.map(v=>`<button data-h="${v}" class="${c.h===v?'on':''}" aria-label="${v} de 5">${face(v-1)}</button>`).join('')}</div>
+  <p class="meta-l" style="display:flex;justify-content:space-between"><span>Muito mal</span><span>Muito bem</span></p>
+  <h3 style="margin-top:16px">O que você está sentindo?</h3><p class="meta-l" style="margin-bottom:8px">Pode marcar mais de um.</p><div class="feel">${FEEL.map(f=>`<button data-fe="${f[0]}" class="${(c.f||[]).includes(f[0])?'on':''}">${f[1]}</button>`).join('')}</div></div>
+  ${qs.map((q,i)=>`<div class="card qcard in" style="--qc:${P[2]}"><p class="qq">${esc(q)}</p><textarea data-pa="${i}" style="min-height:90px" placeholder="Escreva aqui...">${esc(c.r&&c.r[i]&&c.r[i].q===q?c.r[i].r:'')}</textarea></div>`).join('')}
+  <button class="btn full in" style="background:${P[2]};color:#10161d" id="perOk">${c.s?'Atualizar minha dica':'Ver minha dica'}</button>${res}${weekView()}
+  <h2 class="in" style="margin:26px 0 10px">Reflexões por tema</h2>`;
+}
 let fCat='Todas',qi=0,qdraft=null;
 
 const todayM=()=>{const k=dk();if(!S.missions[k]){S.missions[k]={list:pick(MS.concat(S.custom),3,k+'m'),done:[]};save()}return S.missions[k]};
@@ -301,8 +373,8 @@ function vMetas(){
 
 function vPerguntas(){
   const c=QCAT.find(x=>x[0]===qCat),qs=qsFor(qCat),a=dayA()[qCat]||[];
-  return cover('g-ind','Perguntas do dia','Olhe pra dentro',`Perguntas novas todo dia. Hoje: ${nDone()} de 12 respondidas.`)+
-  `<div class="body">${help('perguntas','Como funcionam as Perguntas',['Escolha um tema (cada um tem sua cor).','Responda as 2 perguntas do dia. Salva sozinho enquanto você escreve.','Amanhã aparecem perguntas novas.','Quer reler? Toque em <b>Ver respostas anteriores</b>.'])}<div class="qc in" ${d(1)}>${QCAT.map(x=>`<button class="${x[0]===qCat?'on':''}" style="--qc:${x[2]}" data-qc="${x[0]}"><i style="background:${x[2]}"></i>${x[1]}${isDone(x[0])?' ✓':''}</button>`).join('')}</div>
+  return cover('g-ind','Perguntas do dia','Olhe pra dentro',`Check-in de manhã, tarde e noite + reflexões por tema.`)+
+  `<div class="body">${help('perguntas2','Como funcionam as Perguntas',['<b>Check-in:</b> de manhã, à tarde e à noite, diga como está e o que está sentindo.','Responda as 2 perguntas daquele período e toque em <b>Ver minha dica</b>.','O app te dá uma dica e uma frase de acordo com o que você respondeu.','Em <b>Seus últimos 7 dias</b> você vê se está melhorando.','Lá embaixo continuam as <b>Reflexões por tema</b>.'])}${checkinHTML()}<div class="qc in" ${d(1)}>${QCAT.map(x=>`<button class="${x[0]===qCat?'on':''}" style="--qc:${x[2]}" data-qc="${x[0]}"><i style="background:${x[2]}"></i>${x[1]}${isDone(x[0])?' ✓':''}</button>`).join('')}</div>
   ${qs.map((q,i)=>`<div class="card qcard in" ${d(i+2)} style="--qc:${c[2]}"><p class="meta-l" style="color:${c[2]}">${c[1]}</p><p class="qq">${esc(q)}</p><textarea data-qa="${i}" style="min-height:110px" placeholder="Escreva aqui...">${esc(a[i]&&a[i].q===q?a[i].r:'')}</textarea><p class="saved" id="sv${i}"></p></div>`).join('')}
   <button class="btn soft full in" ${d(4)} id="qHist">Ver respostas anteriores de ${c[1]}</button></div>`;
 }
@@ -493,6 +565,16 @@ function bind(){
   if(scr==='metas')v.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>goalSheet(b.dataset.goal));
   if(scr==='perguntas'){
     v.querySelectorAll('[data-qc]').forEach(b=>b.onclick=()=>{qCat=b.dataset.qc;render()});
+    const pp=()=>pSel||perNow(),cur=()=>{const k=dk();if(!S.answers[k])S.answers[k]={cats:{}};const a=S.answers[k];a.per=a.per||{};return a.per[pp()]=a.per[pp()]||{}};
+    const keepText=()=>{const c=cur(),qs=pick(PQ[pp()],2,dk()+pp());c.r=[...v.querySelectorAll('[data-pa]')].map((t,i)=>({q:qs[i],r:t.value}))};
+    const keepY=()=>{const y=scrollY;render();scrollTo({top:y})};
+    v.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{pSel=b.dataset.per;render()});
+    v.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{keepText();cur().h=+b.dataset.h;cur().p=pp();save();keepY()});
+    v.querySelectorAll('[data-fe]').forEach(b=>b.onclick=()=>{keepText();const c=cur(),f=c.f=c.f||[],i=f.indexOf(b.dataset.fe);i>=0?f.splice(i,1):f.push(b.dataset.fe);save();keepY()});
+    let pt2;v.querySelectorAll('[data-pa]').forEach(t=>t.oninput=()=>{clearTimeout(pt2);pt2=setTimeout(()=>{keepText();save()},700)});
+    $('perOk').onclick=()=>{keepText();const c=cur();if(!c.h){toast('Toque numa carinha pra dizer como você está');return}
+      const first=!c.s;c.s=1;c.p=pp();c.t=Date.now();if(first)S.points+=5;save();keepY();toast(first?'Check-in feito · +5':'Dica atualizada');
+      setTimeout(()=>{const el=document.querySelector('.tip');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},120)};
     $('qHist').onclick=()=>histSheet(qCat);
     const qs=qsFor(qCat);let qt={};
     v.querySelectorAll('[data-qa]').forEach(t=>t.oninput=()=>{const i=+t.dataset.qa;clearTimeout(qt[i]);$('sv'+i).textContent='Salvando…';qt[i]=setTimeout(()=>{
