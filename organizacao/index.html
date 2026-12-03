@@ -633,6 +633,8 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
       <select id="tPrio" title="Prioridade"></select>
       <input type="date" id="tData" title="Data do prazo">
       <input type="time" id="tHora" title="Horário do prazo">
+      <select id="tRep" title="Repetir"><option value="">Não repete</option><option value="1d">🔁 Todo dia</option><option value="1s">🔁 Toda semana</option><option value="1m">🔁 Todo mês</option><option value="x">🔁 A cada X dias…</option></select>
+      <input type="number" id="tRepN" min="2" max="365" placeholder="Quantos dias?" title="Repetir a cada quantos dias" hidden>
       <input type="text" id="tCat" list="cats" placeholder="Categoria" maxlength="40" style="flex:1;min-width:130px">
       <datalist id="cats"></datalist>
       <div class="etqs" id="tEtqs"></div>
@@ -904,7 +906,7 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
   const fecharModal = ()=>{ $("#modal").classList.remove("on"); mAcao=null; if($("#tPrio").value==="__nova") renderPrio(); };
   $("#mCancelar").addEventListener("click", fecharModal);
   $("#modal").addEventListener("click", e=>{ if(e.target.id==="modal") fecharModal(); });
-  $("#mForm").addEventListener("submit", e=>{ e.preventDefault(); const a=mAcao; const v=$("#mCorpo input")?.value?.trim(); if(a) a(v); fecharModal(); });
+  $("#mForm").addEventListener("submit", e=>{ e.preventDefault(); const a=mAcao; const v=$("#mCorpo input")?.value?.trim(); if(a && a(v)===false) return; fecharModal(); });
 
   $("#quadros").addEventListener("click", e=>{
     const b=e.target.closest(".quadro"); if(!b) return;
@@ -967,7 +969,7 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
         <span class="prio" title="Prioridade ${esc(getP(t.prio).nome)}"></span>
         ${semCat&&!t.feito?`<span class="alca" title="Arraste para organizar">⋮⋮</span>`:""}<button class="check" data-a="toggle" aria-label="Concluir"></button>
         <div class="corpo"><div class="titulo" data-a="abrir" title="Abrir tarefa">${esc(t.titulo)}</div>
-        <div class="meta">${prioTag(t)}${etqHtml(t)}${(t.subs||[]).length?`<span class="tag subt ${t.subs.every(x=>x.ok)?"ok":""}" data-a="abrir">☑ ${t.subs.filter(x=>x.ok).length}/${t.subs.length}</span>`:""}<select class="mover" title="Mover para outro quadro">${opts(t.quadro)}</select>${t.cat&&!semCat?`<span class="tag cat" style="background:${cc}1f;color:${cc}">● ${esc(t.cat)}</span>`:""}${dt}</div></div>
+        <div class="meta">${prioTag(t)}${repTag(t)}${etqHtml(t)}${(t.subs||[]).length?`<span class="tag subt ${t.subs.every(x=>x.ok)?"ok":""}" data-a="abrir">☑ ${t.subs.filter(x=>x.ok).length}/${t.subs.length}</span>`:""}<select class="mover" title="Mover para outro quadro">${opts(t.quadro)}</select>${t.cat&&!semCat?`<span class="tag cat" style="background:${cc}1f;color:${cc}">● ${esc(t.cat)}</span>`:""}${dt}</div></div>
         <button class="ed" data-a="editar" title="Editar">✎</button><button class="del" data-a="del" title="Apagar">×</button></li>`;
     };
     const ul=$("#lista"), cols=$("#colunas");
@@ -1173,10 +1175,37 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
   async function gravar(t){ guardar(LS,tarefas); if(col){ try{ await col.doc(t.id).set(t); }catch(e){ setSync("salvo só neste navegador"); } } }
   async function apagar(id){ guardar(LS,tarefas); if(col){ try{ await col.doc(id).delete(); }catch(e){} } }
   const setSync=s=>$("#sync").textContent=s;
+  // ---------- tarefas recorrentes ----------
+  // t.rep = {n: número, u: "d" (dias) | "s" (semanas) | "m" (meses)}
+  const lerRep=(v,n)=>v==="1d"?{n:1,u:"d"}:v==="1s"?{n:1,u:"s"}:v==="1m"?{n:1,u:"m"}:v==="x"&&+n>=2?{n:Math.min(365,Math.round(+n)),u:"d"}:null;
+  const repVal=r=>!r?"":r.u==="d"&&r.n===1?"1d":r.u==="s"&&r.n===1?"1s":r.u==="m"&&r.n===1?"1m":"x";
+  const repNome=r=>!r?"":r.u==="d"?(r.n===1?"Todo dia":"A cada "+r.n+" dias"):r.u==="s"?(r.n===1?"Toda semana":"A cada "+r.n+" semanas"):(r.n===1?"Todo mês":"A cada "+r.n+" meses");
+  const repTag=t=>t.rep?`<span class="tag" title="Tarefa recorrente">🔁 ${repNome(t.rep)}</span>`:"";
+  const ymdL=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  function proxData(t){
+    const hoje=new Date(); hoje.setHours(0,0,0,0);
+    let d=t.data?new Date(...t.data.split("-").map((x,i)=>i===1?+x-1:+x)):new Date(hoje);
+    const soma=()=>{ if(t.rep.u==="d") d.setDate(d.getDate()+t.rep.n); else if(t.rep.u==="s") d.setDate(d.getDate()+7*t.rep.n); else d.setMonth(d.getMonth()+t.rep.n); };
+    soma(); let g=0; while(d<=hoje && g++<1000) soma();
+    return ymdL(d);
+  }
+  // quando conclui uma recorrente, cria a próxima (só uma vez)
+  function repetir(t){
+    if(!t.rep||!t.feito) return;
+    if(t.prox && tarefas.some(x=>x.id===t.prox)) return;
+    const n=Object.assign({}, t, {id:novoId("t"), feito:false, criado:Date.now(), data:proxData(t), subs:(t.subs||[]).map(x=>({...x, id:novoId("s"), ok:false}))});
+    delete n.prox; delete n.ordem;
+    t.prox=n.id; tarefas.push(n); gravar(n);
+    toast("🔁 Próxima: "+n.data.split("-").reverse().join("/"));
+  }
+  $("#tRep").addEventListener("change", ()=>{ $("#tRepN").hidden = $("#tRep").value!=="x"; if(!$("#tRepN").hidden) $("#tRepN").focus(); });
 
   $("#form").addEventListener("submit", e=>{
     e.preventDefault(); const titulo=$("#tTitulo").value.trim(); if(!titulo) return;
     const t={id:novoId("t"),titulo,prio:($("#tPrio").value==="__nova"?prioPadrao():$("#tPrio").value),data:$("#tData").value||"",hora:$("#tData").value?($("#tHora").value||""):"",cat:$("#tCat").value.trim(),quadro:$("#tQuadro").value,etqs:[...novasEtq],feito:false,criado:Date.now()};
+    const r=lerRep($("#tRep").value,$("#tRepN").value); if(r){ t.rep=r; if(!t.data) t.data=ymdL(new Date()); }
+    if($("#tRep").value==="x" && !r){ toast("Diga a cada quantos dias (2 ou mais)"); $("#tRepN").focus(); return; }
+    $("#tRep").value=""; $("#tRepN").value=""; $("#tRepN").hidden=true;
     novasEtq.clear();
     tarefas.push(t); render(); gravar(t); $("#tTitulo").value=""; $("#tData").value=""; $("#tHora").value=""; $("#tTitulo").focus();
   });
@@ -1189,17 +1218,24 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
         <div class="dois"><div><label>Prioridade</label><select id="ePrio">${po}</select></div>
         <div><label>Data</label><input type="date" id="eData" value="${t.data||""}"></div></div>
         <label>Horário (opcional)</label><input type="time" id="eHora" value="${t.hora||""}">
+        <label>Repetir</label><select id="eRep"><option value="">Não repete</option><option value="1d">🔁 Todo dia</option><option value="1s">🔁 Toda semana</option><option value="1m">🔁 Todo mês</option><option value="x">🔁 A cada X dias…</option></select>
+        <input type="number" id="eRepN" min="2" max="365" placeholder="A cada quantos dias?" value="${t.rep&&repVal(t.rep)==="x"?(t.rep.u==="d"?t.rep.n:t.rep.u==="s"?t.rep.n*7:t.rep.n*30):""}" ${t.rep&&repVal(t.rep)==="x"?"":"hidden"}>
         <label>Categoria</label><input id="eCat" list="cats" maxlength="40" value="${esc(t.cat||"")}"></div>`, "Salvar", ()=>{
+          const rv=$("#eRep").value, r=lerRep(rv,$("#eRepN").value); if(rv==="x"&&!r){ toast("Diga a cada quantos dias (2 ou mais)"); return false; }
+          if(r){ t.rep=r; } else delete t.rep;
           const nt=$("#eTitulo").value.trim(); if(nt) t.titulo=nt;
           t.quadro=$("#eQuadro").value; t.prio=$("#ePrio").value; t.data=$("#eData").value||""; t.hora=t.data?($("#eHora").value||""):""; t.cat=$("#eCat").value.trim();
+          if(t.rep && !t.data) t.data=ymdL(new Date());
           render(); gravar(t);
         });
+      $("#eRep").value=repVal(t.rep);
+      $("#eRep").addEventListener("change", ()=>{ $("#eRepN").hidden=$("#eRep").value!=="x"; });
   }
   $(".app").addEventListener("click", e=>{
     const a=e.target.closest("[data-a]"); if(!a) return;
     const id=a.closest(".item").dataset.id; const t=tarefas.find(x=>x.id===id); if(!t) return;
     if(a.dataset.a==="toggle"){
-      t.feito=!t.feito; gravar(t);
+      t.feito=!t.feito; gravar(t); repetir(t);
       const li=a.closest(".item"); li.classList.add(t.feito?"concluindo":"reabrindo"); li.classList.toggle("feito",t.feito);
       if(t.feito) fagulha(a);
       clearTimeout(render.tm); render.tm=setTimeout(render, 520);
@@ -1235,7 +1271,7 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
     $("#detBox").style.setProperty("--c", cor);
     $("#detTopo").innerHTML=`<button type="button" class="check grande ${t.feito?"on":""}" data-d="feito" title="Concluir tarefa"></button>
       <div><h3 class="${t.feito?"riscado":""}">${esc(t.titulo)}</h3>
-      <div class="meta">${t.cat?`<span class="tag" style="background:${cor}1f;color:${cor}">● ${esc(t.cat)}</span>`:""}${prioTag(t)}${etqHtml(t)}<span class="tag">${esc(nomeQuadro(t.quadro))}</span>${t.data?tagPrazo(t):""}</div></div>`;
+      <div class="meta">${t.cat?`<span class="tag" style="background:${cor}1f;color:${cor}">● ${esc(t.cat)}</span>`:""}${prioTag(t)}${repTag(t)}${etqHtml(t)}<span class="tag">${esc(nomeQuadro(t.quadro))}</span>${t.data?tagPrazo(t):""}</div></div>`;
     $("#detEtqs").innerHTML = chipsEtq(new Set(t.etqs||[]),"d");
     $("#detProg").innerHTML = subs.length ? `<span>${pct}%</span><div class="dbar"><i style="width:${pct}%"></i></div>` : "";
     $("#detLista").innerHTML = subs.map(x=>`<li class="sitem ${x.ok?"ok":""}" data-s="${x.id}">
@@ -1247,7 +1283,7 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
     const t=tarefas.find(x=>x.id===detId); if(!t) return;
     const b=e.target.closest("[data-d]"); if(!b) return;
     const d=b.dataset.d;
-    if(d==="feito"){ t.feito=!t.feito; }
+    if(d==="feito"){ t.feito=!t.feito; repetir(t); }
     else if(d==="etq"){ const id=b.dataset.eid; t.etqs=t.etqs||[]; t.etqs=t.etqs.includes(id)?t.etqs.filter(x=>x!==id):t.etqs.concat(id); }
     else if(d==="novaetq"){ novaEtiqueta(e=>{ t.etqs=(t.etqs||[]).concat(e.id); gravar(t); }); return; }
     else if(d==="editar"){ editar(t); return; }
