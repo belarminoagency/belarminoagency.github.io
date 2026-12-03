@@ -145,6 +145,9 @@ select.mover{font:500 11px Inter;color:var(--sub);background:var(--creme);border
 .navtit{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--sub);padding:6px 10px 8px}
 .catitem{display:flex;align-items:center;gap:10px;border:0;background:none;padding:10px;border-radius:10px;cursor:pointer;font:500 14px Inter;color:var(--texto);text-align:left;width:100%}
 .catitem i{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
+.cgrip{flex:none;width:16px;margin-left:-6px;color:var(--sub);opacity:.35;cursor:grab;touch-action:none;font-size:13px;letter-spacing:-3px;user-select:none}
+.catitem:hover .cgrip{opacity:.9}.catitem.on .cgrip{color:inherit}
+.catitem.movendo{background:var(--creme);box-shadow:0 8px 22px rgba(0,0,0,.14);position:relative;z-index:2}
 .catitem span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .catitem b{font-size:11px;font-weight:600;color:var(--sub);background:var(--creme);border-radius:999px;padding:1px 7px}
 .catitem b:empty{display:none}
@@ -989,7 +992,7 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
       if(!nomes.includes(catSel)) catSel = nomes[0] ?? null;
       const nav = nomes.map(nome=>{
         const cor=nome?corCat(nome):"#8a8f88"; const n=base.filter(t=>(t.cat||"")===nome && !t.feito).length;
-        return `<button type="button" class="catitem ${nome===catSel?"on":""}" data-ca="sel" data-cat="${esc(nome)}" style="--c:${cor}"><i></i><span>${nome?esc(nome):"Sem categoria"}</span><b>${n||""}</b></button>`;
+        return `<button type="button" class="catitem ${nome===catSel?"on":""}" data-ca="sel" data-cat="${esc(nome)}" style="--c:${cor}">${nome?`<span class="cgrip" title="Arraste para mudar a ordem">⋮⋮</span>`:""}<i></i><span>${nome?esc(nome):"Sem categoria"}</span><b>${n||""}</b></button>`;
       }).join("") + `<button type="button" class="catitem novo" data-ca="nova">+ Nova categoria</button>`;
       let painel = `<div class="cvaziog"><div>🗂️</div>Crie sua primeira categoria pra começar.</div>`;
       if(catSel!==null){
@@ -1175,6 +1178,7 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
   async function gravar(t){ guardar(LS,tarefas); if(col){ try{ await col.doc(t.id).set(t); }catch(e){ setSync("salvo só neste navegador"); } } }
   async function apagar(id){ guardar(LS,tarefas); if(col){ try{ await col.doc(id).delete(); }catch(e){} } }
   const setSync=s=>$("#sync").textContent=s;
+  let toastT; const toast=m=>{ const el=$("#toast"); if(!el) return; el.textContent=m; el.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("on"),2600); };
   // ---------- tarefas recorrentes ----------
   // t.rep = {n: número, u: "d" (dias) | "s" (semanas) | "m" (meses)}
   const lerRep=(v,n)=>v==="1d"?{n:1,u:"d"}:v==="1s"?{n:1,u:"s"}:v==="1m"?{n:1,u:"m"}:v==="x"&&+n>=2?{n:Math.min(365,Math.round(+n)),u:"d"}:null;
@@ -1357,7 +1361,29 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
     tarefas.push(t); render(); gravar(t);
     const cn=[...document.querySelectorAll(".coluna[data-cat]")].find(c=>c.dataset.cat===cat); if(cn) cn.querySelector(".cadd input").focus();
   });
+  // arrastar categorias para mudar a ordem (só muda a ordem, não apaga nada)
+  $("#colunas").addEventListener("pointerdown", e=>{
+    const g=e.target.closest(".cgrip"); if(!g) return; e.preventDefault(); e.stopPropagation();
+    const it=g.closest(".catitem"), box=it.parentElement; it.classList.add("movendo"); document.body.classList.add("arrastando");
+    const mover=ev=>{
+      const outros=[...box.querySelectorAll(".catitem[data-cat]")].filter(x=>x!==it&&x.dataset.cat);
+      const alvo=outros.find(x=>{ const r=x.getBoundingClientRect(); return ev.clientY < r.top + r.height/2; });
+      if(alvo){ if(alvo!==it.nextElementSibling) box.insertBefore(it, alvo); }
+      else { const ult=outros[outros.length-1]; if(ult && ult.nextElementSibling!==it) ult.after(it); }
+    };
+    const soltar=()=>{
+      window.removeEventListener("pointermove", mover); window.removeEventListener("pointerup", soltar); window.removeEventListener("pointercancel", soltar);
+      it.classList.remove("movendo"); document.body.classList.remove("arrastando");
+      const ordem=[...box.querySelectorAll(".catitem[data-cat]")].map(x=>x.dataset.cat).filter(Boolean);
+      if(ordem.join("|")===categorias.map(c=>c.nome).join("|")) return;
+      const mapa=new Map(categorias.map(c=>[c.nome,c]));
+      const nova=ordem.map(n=>mapa.get(n)).filter(Boolean); categorias.forEach(c=>{ if(!nova.includes(c)) nova.push(c); });
+      categorias=nova; salvarCategorias(); render(); toast("Ordem das categorias salva");
+    };
+    window.addEventListener("pointermove", mover); window.addEventListener("pointerup", soltar); window.addEventListener("pointercancel", soltar);
+  });
   $("#colunas").addEventListener("click", e=>{
+    if(e.target.closest(".cgrip")) return;
     const b=e.target.closest("[data-ca]"); if(!b) return;
     const acao=b.dataset.ca, nome=b.dataset.cat ?? b.closest(".coluna")?.dataset.cat;
     if(acao==="sel"){ catSel=nome; guardar("org-catsel",catSel); render(); return; }
