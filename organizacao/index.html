@@ -1395,13 +1395,15 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
     return mudou;
   }
   // ----- versão online: dados na nuvem (Firebase), por conta -----
+  // cópia das tarefas guardada neste aparelho ANTES de qualquer coisa (para recuperar se a nuvem perdeu algo)
+  const copiaLocal={tarefas:ler(LS,[]), quadros:ler(LSQ,null)};
   tarefas=[]; quadros=null; categorias=[]; etiquetas=[]; prioridades=PRIO_PADRAO.map(p=>({...p}));
   visao=ler(LSV,"colunas"); catSel=ler("org-catsel",null);
   ajustarQuadros();
   $("#acesso").classList.add("fora");
   setSync("carregando…");
   render();
-  let aplicando=false, ref=null, minhaRev=null, timerNuvem=null;
+  let aplicando=false, ref=null, minhaRev=null, timerNuvem=null, carregado=false;
   const estado=()=>({tarefas, quadros, categorias, etiquetas, prioridades});
   function aplicar(d){
     aplicando=true;
@@ -1422,11 +1424,27 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
     setSync("salvando…");
     ref.set({...dados, rev:minhaRev, atualizado:Date.now()}).then(()=>setSync("☁ salvo")).catch(()=>setSync("⚠ sem conexão — tentando de novo"));
   }
-  window.__nuvem=()=>{ if(aplicando||!ref) return; clearTimeout(timerNuvem); timerNuvem=setTimeout(salvarNuvem,700); };
+  // só salva na nuvem depois que os dados da conta carregaram (evita salvar lista vazia por cima)
+  window.__nuvem=()=>{ if(aplicando||!ref||!carregado) return; clearTimeout(timerNuvem); timerNuvem=setTimeout(salvarNuvem,700); };
   function lerAntigo(){ // tarefas da versão antiga (/kaique/) neste navegador
     const L=k=>{ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):null; }catch(e){ return null; } };
     const t=L("belarmino-tarefas"); if(!Array.isArray(t)||!t.length) return null;
     return {tarefas:t, quadros:L("kaique-quadros"), categorias:L("kaique-categorias")||[], etiquetas:L("kaique-etiquetas")||[], prioridades:L("kaique-prioridades")};
+  }
+  // Recupera tarefas que estão neste aparelho e sumiram da conta
+  function oferecerRecuperacao(uid){
+    const flag="org-recup-v1-"+uid; if(ler(flag,false)) return;
+    const ids=new Set(tarefas.map(t=>t.id));
+    const faltam=(Array.isArray(copiaLocal.tarefas)?copiaLocal.tarefas:[]).filter(t=>t&&t.id&&t.titulo&&!ids.has(t.id));
+    if(!faltam.length){ try{ localStorage.setItem(flag,"true"); }catch(e){} return; }
+    const amostra=faltam.slice(0,5).map(t=>"• "+esc(t.titulo)).join("<br>")+(faltam.length>5?"<br>…":"");
+    abrirModal("Recuperar tarefas?", `<p style="margin:0 0 10px">Encontrei <b>${faltam.length} tarefa${faltam.length>1?"s":""}</b> salva${faltam.length>1?"s":""} neste aparelho que não ${faltam.length>1?"estão":"está"} na sua conta:</p><p style="margin:0 0 10px;font-size:14px">${amostra}</p><p style="margin:0;font-size:13px;color:var(--sub)">Se forem suas, toque em Recuperar. Se não forem, feche esta janela.</p>`, "Recuperar", ()=>{
+      faltam.forEach(t=>tarefas.push({...t}));
+      if(Array.isArray(copiaLocal.quadros)) copiaLocal.quadros.forEach(q=>{ if(q&&q.id&&!quadros.some(x=>x.id===q.id)) quadros.push({...q}); });
+      ajustarQuadros(); ajustarCategorias(); render(); salvarNuvem();
+      try{ localStorage.setItem(flag,"true"); }catch(e){}
+      toast("✅ "+faltam.length+" tarefa"+(faltam.length>1?"s":"")+" recuperada"+(faltam.length>1?"s":""));
+    });
   }
   window.ORG_fn = { abrirDet, editarEtiqueta, novaEtiqueta, render };
   window.ORG = {
@@ -1442,11 +1460,14 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
           if(d.metadata.fromCache && !d.exists) return; // espera o servidor
           primeira=false;
           if(d.exists) aplicar(d.data());
-          else { const antigo = admin ? lerAntigo() : null; if(antigo) aplicar(antigo); salvarNuvem(); }
+          else { const antigo = admin ? lerAntigo() : null; if(antigo) aplicar(antigo); }
+          carregado=true;
+          if(!d.exists) salvarNuvem();
           setSync("☁ sincronizado");
           liberar();
+          oferecerRecuperacao(uid);
         } else if(d.exists && d.data().rev!==minhaRev){ aplicar(d.data()); setSync("☁ sincronizado"); }
-      }, ()=>{ setSync("⚠ erro ao carregar"); if(primeira){ primeira=false; liberar(); } });
+      }, ()=>{ setSync("⚠ erro ao carregar · atualize a página"); if(primeira){ primeira=false; liberar(); toast("Não consegui carregar suas tarefas. Atualize a página antes de mexer."); } });
     }
   };
   window.dispatchEvent(new Event("org-pronto"));
