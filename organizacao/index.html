@@ -636,8 +636,9 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
       <select id="tPrio" title="Prioridade"></select>
       <input type="date" id="tData" title="Data do prazo">
       <input type="time" id="tHora" title="Horário do prazo">
-      <select id="tRep" title="Repetir"><option value="">Não repete</option><option value="1d">🔁 Todo dia</option><option value="1s">🔁 Toda semana</option><option value="1m">🔁 Todo mês</option><option value="x">🔁 A cada X dias…</option></select>
+      <select id="tRep" title="Repetir"><option value="">Não repete</option><option value="1d">🔁 Todo dia</option><option value="1s">🔁 Toda semana</option><option value="u">🔁 Dias úteis (seg a sex)</option><option value="1m">🔁 Todo mês</option><option value="dm">🔁 Dias do mês… (ex.: dia 8)</option><option value="x">🔁 A cada X dias…</option></select>
       <input type="number" id="tRepN" min="2" max="365" placeholder="Quantos dias?" title="Repetir a cada quantos dias" hidden>
+      <input type="text" id="tRepD" inputmode="numeric" placeholder="Dia(s) do mês. Ex.: 8 ou 7, 21" title="Em quais dias do mês repetir" hidden>
       <input type="text" id="tCat" list="cats" placeholder="Categoria" maxlength="40" style="flex:1;min-width:130px">
       <datalist id="cats"></datalist>
       <div class="etqs" id="tEtqs"></div>
@@ -1182,18 +1183,31 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
   let toastT; const toast=m=>{ const el=$("#toast"); if(!el) return; el.textContent=m; el.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("on"),2600); };
   // ---------- tarefas recorrentes ----------
   // t.rep = {n: número, u: "d" (dias) | "s" (semanas) | "m" (meses)}
-  const lerRep=(v,n)=>v==="1d"?{n:1,u:"d"}:v==="1s"?{n:1,u:"s"}:v==="1m"?{n:1,u:"m"}:v==="x"&&+n>=2?{n:Math.min(365,Math.round(+n)),u:"d"}:null;
-  const repVal=r=>!r?"":r.u==="d"&&r.n===1?"1d":r.u==="s"&&r.n===1?"1s":r.u==="m"&&r.n===1?"1m":"x";
-  const repNome=r=>!r?"":r.u==="d"?(r.n===1?"Todo dia":"A cada "+r.n+" dias"):r.u==="s"?(r.n===1?"Toda semana":"A cada "+r.n+" semanas"):(r.n===1?"Todo mês":"A cada "+r.n+" meses");
+  const lerDias=txt=>[...new Set(String(txt||"").split(/[^0-9]+/).map(Number).filter(n=>n>=1&&n<=31))].sort((a,b)=>a-b);
+  const lerRep=(v,n,dm)=>v==="1d"?{n:1,u:"d"}:v==="1s"?{n:1,u:"s"}:v==="1m"?{n:1,u:"m"}:v==="u"?{n:1,u:"u"}:v==="dm"&&lerDias(dm).length?{n:1,u:"dm",dias:lerDias(dm)}:v==="x"&&+n>=2?{n:Math.min(365,Math.round(+n)),u:"d"}:null;
+  const repVal=r=>!r?"":r.u==="u"?"u":r.u==="dm"?"dm":r.u==="d"&&r.n===1?"1d":r.u==="s"&&r.n===1?"1s":r.u==="m"&&r.n===1?"1m":"x";
+  const repNome=r=>!r?"":r.u==="u"?"Dias úteis":r.u==="dm"?"Todo dia "+r.dias.join(", "):r.u==="d"?(r.n===1?"Todo dia":"A cada "+r.n+" dias"):r.u==="s"?(r.n===1?"Toda semana":"A cada "+r.n+" semanas"):(r.n===1?"Todo mês":"A cada "+r.n+" meses");
   const repTag=t=>t.rep?`<span class="tag" title="Tarefa recorrente">🔁 ${repNome(t.rep)}</span>`:"";
   const ymdL=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   function proxData(t){
     const hoje=new Date(); hoje.setHours(0,0,0,0);
     let d=t.data?new Date(...t.data.split("-").map((x,i)=>i===1?+x-1:+x)):new Date(hoje);
+    if(t.rep.u==="u"||t.rep.u==="dm"){
+      // próximo dia depois da data da tarefa (e não antes de amanhã) que caia em dia útil / num dos dias do mês
+      if(d<hoje) d=new Date(hoje);
+      const fim=n=>new Date(n.getFullYear(), n.getMonth()+1, 0).getDate();
+      const ok=n=>t.rep.u==="u" ? (n.getDay()>=1&&n.getDay()<=5) : t.rep.dias.some(x=>x===n.getDate()||(x>fim(n)&&n.getDate()===fim(n)));
+      for(let i=0;i<400;i++){ d.setDate(d.getDate()+1); if(d>hoje&&ok(d)) break; }
+      return ymdL(d);
+    }
     const soma=()=>{ if(t.rep.u==="d") d.setDate(d.getDate()+t.rep.n); else if(t.rep.u==="s") d.setDate(d.getDate()+7*t.rep.n); else d.setMonth(d.getMonth()+t.rep.n); };
     soma(); let g=0; while(d<=hoje && g++<1000) soma();
     return ymdL(d);
   }
+  // primeira data de uma tarefa nova: hoje, se hoje já serve; senão o próximo dia que serve
+  function primeiraData(r){ const h=new Date(); const fim=new Date(h.getFullYear(),h.getMonth()+1,0).getDate();
+    const ok = r.u==="u" ? (h.getDay()>=1&&h.getDay()<=5) : r.dias.some(x=>x===h.getDate()||(x>fim&&h.getDate()===fim));
+    if(ok) return ymdL(h); return proxData({data:ymdL(h), rep:r}); }
   // quando conclui uma recorrente, cria a próxima (só uma vez)
   function repetir(t){
     if(!t.rep||!t.feito) return;
@@ -1203,14 +1217,16 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
     t.prox=n.id; tarefas.push(n); gravar(n);
     toast("🔁 Próxima: "+n.data.split("-").reverse().join("/"));
   }
-  $("#tRep").addEventListener("change", ()=>{ $("#tRepN").hidden = $("#tRep").value!=="x"; if(!$("#tRepN").hidden) $("#tRepN").focus(); });
+  $("#tRep").addEventListener("change", ()=>{ const v=$("#tRep").value; $("#tRepN").hidden = v!=="x"; $("#tRepD").hidden = v!=="dm"; if(v==="x") $("#tRepN").focus(); if(v==="dm") $("#tRepD").focus(); });
 
   $("#form").addEventListener("submit", e=>{
     e.preventDefault(); const titulo=$("#tTitulo").value.trim(); if(!titulo) return;
     const t={id:novoId("t"),titulo,prio:($("#tPrio").value==="__nova"?prioPadrao():$("#tPrio").value),data:$("#tData").value||"",hora:$("#tData").value?($("#tHora").value||""):"",cat:$("#tCat").value.trim(),quadro:$("#tQuadro").value,etqs:[...novasEtq],feito:false,criado:Date.now()};
-    const r=lerRep($("#tRep").value,$("#tRepN").value); if(r){ t.rep=r; if(!t.data) t.data=ymdL(new Date()); }
+    const r=lerRep($("#tRep").value,$("#tRepN").value,$("#tRepD").value);
     if($("#tRep").value==="x" && !r){ toast("Diga a cada quantos dias (2 ou mais)"); $("#tRepN").focus(); return; }
-    $("#tRep").value=""; $("#tRepN").value=""; $("#tRepN").hidden=true;
+    if($("#tRep").value==="dm" && !r){ toast("Diga o dia do mês (ex.: 8 ou 7, 21)"); $("#tRepD").focus(); return; }
+    if(r){ t.rep=r; if(!t.data){ const ontem=new Date(); ontem.setDate(ontem.getDate()-1); t.data=(r.u==="u"||r.u==="dm") ? primeiraData(r) : ymdL(new Date()); } }
+    $("#tRep").value=""; $("#tRepN").value=""; $("#tRepN").hidden=true; $("#tRepD").value=""; $("#tRepD").hidden=true;
     novasEtq.clear();
     tarefas.push(t); render(); gravar(t); $("#tTitulo").value=""; $("#tData").value=""; $("#tHora").value=""; $("#tTitulo").focus();
   });
@@ -1223,10 +1239,11 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
         <div class="dois"><div><label>Prioridade</label><select id="ePrio">${po}</select></div>
         <div><label>Data</label><input type="date" id="eData" value="${t.data||""}"></div></div>
         <label>Horário (opcional)</label><input type="time" id="eHora" value="${t.hora||""}">
-        <label>Repetir</label><select id="eRep"><option value="">Não repete</option><option value="1d">🔁 Todo dia</option><option value="1s">🔁 Toda semana</option><option value="1m">🔁 Todo mês</option><option value="x">🔁 A cada X dias…</option></select>
+        <label>Repetir</label><select id="eRep"><option value="">Não repete</option><option value="1d">🔁 Todo dia</option><option value="1s">🔁 Toda semana</option><option value="u">🔁 Dias úteis (seg a sex)</option><option value="1m">🔁 Todo mês</option><option value="dm">🔁 Dias do mês… (ex.: dia 8)</option><option value="x">🔁 A cada X dias…</option></select>
         <input type="number" id="eRepN" min="2" max="365" placeholder="A cada quantos dias?" value="${t.rep&&repVal(t.rep)==="x"?(t.rep.u==="d"?t.rep.n:t.rep.u==="s"?t.rep.n*7:t.rep.n*30):""}" ${t.rep&&repVal(t.rep)==="x"?"":"hidden"}>
+        <input type="text" id="eRepD" inputmode="numeric" placeholder="Dia(s) do mês. Ex.: 8 ou 7, 21" value="${t.rep&&t.rep.u==="dm"?t.rep.dias.join(", "):""}" ${t.rep&&t.rep.u==="dm"?"":"hidden"}>
         <label>Categoria</label><input id="eCat" list="cats" maxlength="40" value="${esc(t.cat||"")}"></div>`, "Salvar", ()=>{
-          const rv=$("#eRep").value, r=lerRep(rv,$("#eRepN").value); if(rv==="x"&&!r){ toast("Diga a cada quantos dias (2 ou mais)"); return false; }
+          const rv=$("#eRep").value, r=lerRep(rv,$("#eRepN").value,$("#eRepD").value); if(rv==="x"&&!r){ toast("Diga a cada quantos dias (2 ou mais)"); return false; } if(rv==="dm"&&!r){ toast("Diga o dia do mês (ex.: 8 ou 7, 21)"); return false; }
           if(r){ t.rep=r; } else delete t.rep;
           const nt=$("#eTitulo").value.trim(); if(nt) t.titulo=nt;
           t.quadro=$("#eQuadro").value; t.prio=$("#ePrio").value; t.data=$("#eData").value||""; t.hora=t.data?($("#eHora").value||""):""; t.cat=$("#eCat").value.trim();
@@ -1234,7 +1251,7 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
           render(); gravar(t);
         });
       $("#eRep").value=repVal(t.rep);
-      $("#eRep").addEventListener("change", ()=>{ $("#eRepN").hidden=$("#eRep").value!=="x"; });
+      $("#eRep").addEventListener("change", ()=>{ const v=$("#eRep").value; $("#eRepN").hidden=v!=="x"; $("#eRepD").hidden=v!=="dm"; });
   }
   $(".app").addEventListener("click", e=>{
     const a=e.target.closest("[data-a]"); if(!a) return;
