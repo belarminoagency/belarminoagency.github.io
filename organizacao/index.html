@@ -683,6 +683,7 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
   let liberado = false;
   let filtro = "pendentes", busca = "", quadroSel = "todos";
   let col = null;
+  let apagadas = [];   // ids de tarefas apagadas (para não voltarem pelo outro aparelho)
   const LSC = "org-categorias", LSV = "org-visao";
   let categorias = [];           // [{nome,cor}]
   let visao = "colunas";
@@ -1175,8 +1176,8 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
   }
   setInterval(checarPrazos, 30000);
   // ---------- persistência ----------
-  async function gravar(t){ guardar(LS,tarefas); if(col){ try{ await col.doc(t.id).set(t); }catch(e){ setSync("salvo só neste navegador"); } } }
-  async function apagar(id){ guardar(LS,tarefas); if(col){ try{ await col.doc(id).delete(); }catch(e){} } }
+  async function gravar(t){ if(t) t.upd=Date.now(); guardar(LS,tarefas); if(col){ try{ await col.doc(t.id).set(t); }catch(e){ setSync("salvo só neste navegador"); } } }
+  async function apagar(id){ apagadas.push({id, em:Date.now()}); guardar(LS,tarefas); if(col){ try{ await col.doc(id).delete(); }catch(e){} } }
   const setSync=s=>$("#sync").textContent=s;
   let toastT; const toast=m=>{ const el=$("#toast"); if(!el) return; el.textContent=m; el.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("on"),2600); };
   // ---------- tarefas recorrentes ----------
@@ -1343,7 +1344,7 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
   $("#limpar").addEventListener("click", ()=>{
     const feitas=tarefas.filter(t=>t.feito); if(!feitas.length) return; const b=$("#limpar");
     if(!confirmando){ confirmando=true; b.textContent=`Confirmar: apagar ${feitas.length}?`; setTimeout(()=>{confirmando=false;b.textContent="Apagar concluídas";},4000); return; }
-    confirmando=false; b.textContent="Apagar concluídas"; tarefas=tarefas.filter(t=>!t.feito); render();
+    confirmando=false; b.textContent="Apagar concluídas"; feitas.forEach(t=>apagadas.push({id:t.id, em:Date.now()})); tarefas=tarefas.filter(t=>!t.feito); render();
     (async()=>{ guardar(LS,tarefas); if(col) for(const t of feitas){ try{ await col.doc(t.id).delete(); }catch(e){} } })();
   });
 
@@ -1429,11 +1430,26 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
   $("#acesso").classList.add("fora");
   setSync("carregando…");
   render();
-  let aplicando=false, ref=null, minhaRev=null, timerNuvem=null, carregado=false;
-  const estado=()=>({tarefas, quadros, categorias, etiquetas, prioridades});
+  let aplicando=false, ref=null, minhaRev=null, timerNuvem=null, carregado=false, ultimaRev=null, salvando=false;
+  const estado=()=>({tarefas, quadros, categorias, etiquetas, prioridades, apagadas:apagadas.slice(-400)});
+  // Junta o que está na nuvem com o que está aqui, tarefa por tarefa (fica a versão mais recente de cada uma)
+  function mesclar(d){
+    const mortas=new Map(); [...(d.apagadas||[]), ...apagadas].forEach(x=>{ if(x&&x.id) mortas.set(x.id, Math.max(mortas.get(x.id)||0, x.em||0)); });
+    apagadas=[...mortas].map(([id,em])=>({id,em}));
+    const viva=t=>!mortas.has(t.id) || (t.upd||0) > mortas.get(t.id);
+    const mapa=new Map(tarefas.map(t=>[t.id,t]));
+    (Array.isArray(d.tarefas)?d.tarefas:[]).forEach(r=>{ const l=mapa.get(r.id); if(!l || (r.upd||0) > (l.upd||0)) mapa.set(r.id, {...r}); });
+    tarefas=[...mapa.values()].filter(viva);
+    const uniao=(loc,rem,k)=>{ const m=new Map((loc||[]).map(x=>[x[k],x])); (rem||[]).forEach(x=>{ if(x&&!m.has(x[k])) m.set(x[k],{...x}); }); return [...m.values()]; };
+    categorias=uniao(categorias, d.categorias, "nome");
+    etiquetas=uniao(etiquetas, d.etiquetas, "id");
+    if(Array.isArray(d.quadros)&&d.quadros.length) quadros=uniao(quadros||[], d.quadros, "id");
+    ajustarQuadros(); ajustarCategorias();
+  }
   function aplicar(d){
     aplicando=true;
     try{
+      ultimaRev=d.rev||null; apagadas=Array.isArray(d.apagadas)?d.apagadas.slice():[];
       tarefas=Array.isArray(d.tarefas)?d.tarefas.map(x=>({...x})):[];
       quadros=Array.isArray(d.quadros)&&d.quadros.length?d.quadros.map(x=>({...x})):null;
       categorias=Array.isArray(d.categorias)?d.categorias.map(x=>({...x})):[];
@@ -1443,15 +1459,30 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
       render();
     } finally { aplicando=false; }
   }
-  function salvarNuvem(){
+  async function salvarNuvem(){
     if(!ref) return;
-    minhaRev=novoId("r");
-    const dados=JSON.parse(JSON.stringify(estado()));
-    setSync("salvando…");
-    ref.set({...dados, rev:minhaRev, atualizado:Date.now()}).then(()=>setSync("☁ salvo")).catch(()=>setSync("⚠ sem conexão — tentando de novo"));
+    if(salvando){ clearTimeout(timerNuvem); timerNuvem=setTimeout(salvarNuvem,500); return; }
+    salvando=true; timerNuvem=null; setSync("salvando…");
+    try{
+      // antes de salvar, confere se outro aparelho mudou algo e junta
+      try{ const srv=await ref.get({source:"server"}); if(srv.exists && srv.data().rev && srv.data().rev!==ultimaRev){ mesclar(srv.data()); aplicando=true; try{ render(); }finally{ aplicando=false; } } }catch(e){}
+      minhaRev=novoId("r");
+      const dados=JSON.parse(JSON.stringify(estado()));
+      await ref.set({...dados, rev:minhaRev, atualizado:Date.now()});
+      ultimaRev=minhaRev; guardar(LS,tarefas); setSync("☁ salvo");
+    }catch(e){ setSync("⚠ sem conexão — tentando de novo"); clearTimeout(timerNuvem); timerNuvem=setTimeout(salvarNuvem,5000); }
+    finally{ salvando=false; }
   }
   // só salva na nuvem depois que os dados da conta carregaram (evita salvar lista vazia por cima)
   window.__nuvem=()=>{ if(aplicando||!ref||!carregado) return; clearTimeout(timerNuvem); timerNuvem=setTimeout(salvarNuvem,700); };
+  // busca novidades da nuvem (a cada 30 s e quando volta pra aba)
+  async function atualizarDaNuvem(){
+    if(!ref||!carregado||salvando||timerNuvem||document.hidden) return;
+    try{ const srv=await ref.get({source:"server"}); if(srv.exists && srv.data().rev && srv.data().rev!==ultimaRev && srv.data().rev!==minhaRev && !timerNuvem && !salvando){ aplicar(srv.data()); setSync("☁ sincronizado"); } }catch(e){}
+  }
+  setInterval(atualizarDaNuvem, 30000);
+  document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) atualizarDaNuvem(); });
+  addEventListener("focus", atualizarDaNuvem);
   function lerAntigo(){ // tarefas da versão antiga (/kaique/) neste navegador
     const L=k=>{ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):null; }catch(e){ return null; } };
     const t=L("belarmino-tarefas"); if(!Array.isArray(t)||!t.length) return null;
@@ -1459,7 +1490,7 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
   }
   // Recupera tarefas que estão neste aparelho e sumiram da conta
   function oferecerRecuperacao(uid){
-    const flag="org-recup-v1-"+uid; if(ler(flag,false)) return;
+    const flag="org-recup-v2-"+uid; if(ler(flag,false)) return;
     const ids=new Set(tarefas.map(t=>t.id));
     const faltam=(Array.isArray(copiaLocal.tarefas)?copiaLocal.tarefas:[]).filter(t=>t&&t.id&&t.titulo&&!ids.has(t.id));
     if(!faltam.length){ try{ localStorage.setItem(flag,"true"); }catch(e){} return; }
@@ -1492,7 +1523,11 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
           setSync("☁ sincronizado");
           liberar();
           oferecerRecuperacao(uid);
-        } else if(d.exists && d.data().rev!==minhaRev){ aplicar(d.data()); setSync("☁ sincronizado"); }
+        } else if(d.exists && d.data().rev!==minhaRev && d.data().rev!==ultimaRev){
+          // se tem mudança daqui ainda não salva, junta em vez de substituir
+          if(timerNuvem||salvando){ mesclar(d.data()); ultimaRev=d.data().rev; aplicando=true; try{ render(); }finally{ aplicando=false; } }
+          else { aplicar(d.data()); setSync("☁ sincronizado"); }
+        }
       }, ()=>{ setSync("⚠ erro ao carregar · atualize a página"); if(primeira){ primeira=false; liberar(); toast("Não consegui carregar suas tarefas. Atualize a página antes de mexer."); } });
     }
   };
