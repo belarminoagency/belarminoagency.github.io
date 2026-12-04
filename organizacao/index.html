@@ -1451,6 +1451,10 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
   const estado=()=>({tarefas, quadros, categorias, etiquetas, prioridades, apagadas:apagadas.slice(-400)});
   // Junta o que está na nuvem com o que está aqui, tarefa por tarefa (fica a versão mais recente de cada uma)
   function mesclar(d){
+    const antes=aplicando; aplicando=true;
+    try{ mesclarDados(d); } finally { aplicando=antes; }
+  }
+  function mesclarDados(d){
     const mortas=new Map(); [...(d.apagadas||[]), ...apagadas].forEach(x=>{ if(x&&x.id) mortas.set(x.id, Math.max(mortas.get(x.id)||0, x.em||0)); });
     apagadas=[...mortas].map(([id,em])=>({id,em}));
     const viva=t=>!mortas.has(t.id) || (t.upd||0) > mortas.get(t.id);
@@ -1486,12 +1490,13 @@ setTimeout(function(){sp.classList.add("sai");setTimeout(function(){sp.remove()}
       minhaRev=novoId("r");
       const dados=JSON.parse(JSON.stringify(estado()));
       await ref.set({...dados, rev:minhaRev, atualizado:Date.now()});
-      ultimaRev=minhaRev; guardar(LS,tarefas); setSync("☁ salvo");
+      ultimaRev=minhaRev; try{ localStorage.setItem(LS, JSON.stringify(tarefas)); }catch(e){} setSync("☁ salvo");
     }catch(e){ setSync("⚠ sem conexão — tentando de novo"); clearTimeout(timerNuvem); timerNuvem=setTimeout(salvarNuvem,5000); }
     finally{ salvando=false; }
   }
   // só salva na nuvem depois que os dados da conta carregaram (evita salvar lista vazia por cima)
-  window.__nuvem=()=>{ if(aplicando||!ref||!carregado) return; clearTimeout(timerNuvem); timerNuvem=setTimeout(salvarNuvem,700); };
+  let ultimoSalvar=0;
+  window.__nuvem=()=>{ if(aplicando||!ref||!carregado) return; clearTimeout(timerNuvem); const espera=Math.max(700, 2000-(Date.now()-ultimoSalvar)); timerNuvem=setTimeout(()=>{ ultimoSalvar=Date.now(); salvarNuvem(); }, espera); };
   // busca novidades da nuvem (a cada 30 s e quando volta pra aba)
   async function atualizarDaNuvem(){
     if(!ref||!carregado||salvando||timerNuvem||document.hidden) return;
