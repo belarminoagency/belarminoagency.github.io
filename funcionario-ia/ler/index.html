@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seu Primeiro Funcionário é uma IA</title>
+<meta name="claude:search" content="Ebook interativo em português sobre como ganhar dinheiro usando Muse, Claude e ChatGPT como funcionários. Tem capa, sumário e dez capítulos em páginas separadas, com leitura em voz alta, prompts para copiar, testes rápidos e desafios para marcar. Visual de livro em preto, branco e verde neon, parecido com um leitor de ebook ou uma Bíblia online com opção de ouvir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: mentor direto, livro de negócios com energia de treino
+   IDEA: um livro de verdade em páginas: capa, sumário, abertura de capítulo preta, miolo branco
+   PICTURE: fotos do autor com filtro de filme, em sangria nas aberturas
+   COLOUR and TYPE: preto #0A0A0A, branco #FFFFFF, verde neon #2BFF7A; Archivo 900 nos títulos, Source Serif 4 no texto
+   LAYOUT: uma página por vez, coluna de 680px, navegação anterior/próxima e player de áudio fixo */
+:root{color-scheme:light;--k:#0A0A0A;--k2:#161616;--w:#FFFFFF;--g:#2BFF7A;--gd:#0B8F3F;--mut:#5C5C5C;--line:#E4E4E4}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--w);color:var(--k);font:18.5px/1.72 "Source Serif 4",Georgia,serif;overflow-x:clip;padding-bottom:120px}
+h1,h2,h3,h4,.ui{font-family:Archivo,system-ui,sans-serif}
+h1,h2,h3{line-height:1.05;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer}
+a{color:var(--gd)}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bfCover" style="position:fixed;inset:0;background:#0A0A0A;z-index:9998"></div>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--k);color:var(--w)}
+.topin{display:flex;align-items:center;gap:8px;max-width:1100px;margin:auto;padding:8px max(3vw,12px)}
+.brand{flex:1;font:900 15px Archivo;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand b{color:var(--g)}
+.tb{min-height:44px;padding:0 14px;border:1px solid #333;background:var(--k2);color:var(--w);font:600 14px Archivo}
+.tb.g{background:var(--g);color:var(--k);border-color:var(--g)}
+.bar{height:4px;background:#222}.bar i{display:block;height:100%;width:0;background:var(--g);transition:width .3s}
+</style>
+<header class="top">
+  <div class="topin">
+    <div class="brand">Seu Primeiro Funcionário <b>é uma IA</b></div>
+    <button class="tb" id="bToc">Sumário</button>
+    <button class="tb g" id="bListen">Ouvir</button>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+</header>
+
+<style>
+.pg{display:none}.pg.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.cover{background:var(--k);color:var(--w);min-height:calc(100vh - 52px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+.cv-t{padding:clamp(32px,6vw,80px) max(5vw,20px);display:flex;flex-direction:column;justify-content:center}
+.cv-t .ed{font:700 14px Archivo;color:var(--g);margin-bottom:22px}
+.cover h1{font:900 clamp(46px,7.4vw,96px)/.95 Archivo;letter-spacing:-.035em}
+.cover h1 span{color:var(--g);display:block}
+.cv-t .sub{font-size:clamp(19px,2.2vw,24px);color:#CFCFCF;margin:22px 0 30px;max-width:26ch}
+.cv-t .au{font:700 17px Archivo;border-top:2px solid var(--g);padding-top:14px;max-width:320px}
+.cv-t .au small{display:block;font:500 14px Archivo;color:#9A9A9A}
+.cv-i{position:relative;overflow:hidden}
+.cv-i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cv-i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--k) 0,transparent 30%)}
+.go{display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 26px;background:var(--g);color:var(--k);border:0;font:900 16px Archivo;margin-top:30px;align-self:flex-start}
+@media(max-width:760px){.cover{grid-template-columns:1fr}.cv-i{height:58vh;order:-1}.cv-i::after{background:linear-gradient(0deg,var(--k) 0,transparent 40%)}}
+</style>
+<section class="pg" id="capa" data-t="Capa">
+  <div class="cover">
+    <div class="cv-t">
+      <div class="ed">Ebook · Edição 2026</div>
+      <h1>Seu Primeiro Funcionário <span>é uma IA</span></h1>
+      <p class="sub">Como começar a ganhar dinheiro sem contratar ninguém, usando Muse, Claude e ChatGPT.</p>
+      <div class="au">Kaique Belarmino<small>Empresário, ex-lutador de MMA e dono de agência de marketing</small></div>
+      <button class="go" data-go="sumario">Abrir o ebook →</button>
+    </div>
+    <div class="cv-i"><img src="img/capa.jpg" alt="Kaique Belarmino em um píer"></div>
+  </div>
+</section>
+
+<style>
+.toc{max-width:900px;margin:auto;padding:clamp(36px,6vw,72px) max(5vw,20px)}
+.toc h2{font:900 clamp(40px,6vw,64px) Archivo;letter-spacing:-.03em}
+.toc .p{font:600 15px Archivo;color:var(--mut);margin:10px 0 8px}
+.pr{height:10px;background:var(--line);margin-bottom:34px}.pr i{display:block;height:100%;background:var(--g);width:0}
+.tl{list-style:none;padding:0;margin:0}
+.tl a{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:16px;align-items:start;padding:20px 0;border-top:2px solid var(--k);color:var(--k);text-decoration:none}
+.tl a:hover .tn{background:var(--g)}
+.tn{font:900 30px/1 Archivo;padding:8px 0 8px 6px}
+.tt{font:900 21px/1.15 Archivo}
+.td{font-size:16px;color:var(--mut);margin-top:4px;line-height:1.5}
+.ts{font:700 13px Archivo;white-space:nowrap;padding-top:6px}
+.ts.ok{color:var(--gd)}
+@media(max-width:560px){.tl a{grid-template-columns:52px minmax(0,1fr)}.ts{grid-column:2}.tn{font-size:24px}}
+</style>
+<section class="pg" id="sumario" data-t="Sumário">
+  <div class="toc">
+    <h2>Sumário</h2>
+    <div class="p" id="ptxt">0 de 10 capítulos concluídos</div>
+    <div class="pr"><i id="pbar"></i></div>
+    <ol class="tl" id="tl"></ol>
+  </div>
+</section>
+
+<style>
+.op{background:var(--k);color:var(--w);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);min-height:min(78vh,640px)}
+.op-t{padding:clamp(32px,6vw,72px) max(5vw,20px);display:flex;flex-direction:column;justify-content:flex-end}
+.num{font:900 clamp(90px,14vw,180px)/.8 Archivo;color:var(--g);letter-spacing:-.05em}
+.op h2{font:900 clamp(36px,5.4vw,62px)/1 Archivo;letter-spacing:-.03em;margin-top:18px}
+.op .lead{font-size:clamp(18px,2vw,21px);color:#CFCFCF;margin:18px 0 0;max-width:34ch}
+.op-i{position:relative;overflow:hidden}.op-i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.op.noimg{grid-template-columns:1fr;min-height:0}.op.noimg .op-t{padding-top:clamp(48px,8vw,110px)}
+.lis{display:inline-flex;gap:8px;align-items:center;margin-top:26px;min-height:46px;padding:0 18px;border:1px solid var(--g);background:transparent;color:var(--g);font:700 14px Archivo;align-self:flex-start}
+@media(max-width:760px){.op{grid-template-columns:1fr}.op-i{height:46vh;order:-1}}
+.body{max-width:700px;margin:auto;padding:clamp(36px,5vw,64px) max(5vw,20px) 20px}
+.body h3{font:900 clamp(24px,3vw,30px) Archivo;letter-spacing:-.02em;margin:46px 0 14px;padding-top:16px;border-top:3px solid var(--k)}
+.body h4{font:700 19px Archivo;margin:28px 0 8px}
+.body p{margin:0 0 18px}
+.body ul,.body ol{padding-left:24px;margin:0 0 20px}.body li{margin:8px 0}
+mark{background:var(--g);color:var(--k);padding:0 3px}
+.dc::first-letter{float:left;font:900 74px/.8 Archivo;margin:8px 10px 0 0;color:var(--k)}
+.ph{margin:34px 0}.ph img{width:100%;display:block}
+.ph figcaption{font:500 14px Archivo;color:var(--mut);padding-top:8px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.duo img{height:380px;object-fit:cover}
+@media(max-width:560px){.duo img{height:230px}}
+.q{font:900 clamp(26px,3.6vw,36px)/1.12 Archivo;letter-spacing:-.02em;margin:38px 0;padding:24px 0;border-top:3px solid var(--g);border-bottom:3px solid var(--g)}
+.speak{background:#D9FFE6;box-shadow:0 0 0 6px #D9FFE6}
+</style>
+
+<style>
+.box{background:var(--k);color:var(--w);padding:22px 24px;margin:28px 0}
+.box .lb{font:900 13px Archivo;color:var(--g);display:block;margin-bottom:8px}
+.box p:last-child,.box ul:last-child{margin-bottom:0}
+.box.lt{background:#F3F3F3;color:var(--k);border-left:6px solid var(--g)}
+.box.lt .lb{color:var(--gd)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:24px 0}
+.cmp>div{padding:18px;font-size:16px;line-height:1.55}
+.cmp .bad{background:#F3F3F3}.cmp .good{background:var(--k);color:var(--w)}
+.cmp b{display:block;font:900 14px Archivo;margin-bottom:6px}.cmp .good b{color:var(--g)}
+@media(max-width:600px){.cmp{grid-template-columns:1fr}}
+.st{list-style:none;padding:0!important;counter-reset:s}
+.st>li{counter-increment:s;position:relative;padding:0 0 10px 64px;margin:0 0 18px!important}
+.st>li::before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:0;font:900 34px/1 Archivo;color:var(--k);background:var(--g);padding:6px 6px 4px}
+.st>li>b{display:block;font:900 20px/1.2 Archivo;margin-bottom:4px}
+.pm{background:var(--k);color:#EDEDED;padding:18px 20px;margin:22px 0;font:15.5px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;border-left:6px solid var(--g)}
+.pm .pl{display:block;font:900 13px Archivo;color:var(--g);margin-bottom:10px;white-space:normal}
+.cp{float:right;min-height:40px;padding:0 14px;background:var(--g);color:var(--k);border:0;font:900 13px Archivo;margin:-4px -6px 10px 12px}
+table{width:100%;border-collapse:collapse;font:15.5px/1.45 Archivo;margin:20px 0}
+th{background:var(--k);color:var(--w);text-align:left;padding:11px 12px;font-weight:700}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-weight:900}
+.note{font:500 14px Archivo;color:var(--mut)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:2px solid var(--k)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-weight:700}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<style>
+.dz{background:var(--k);color:var(--w);padding:26px 24px;margin:44px 0 26px}
+.dz h4{font:900 clamp(24px,3vw,30px)/1.1 Archivo;margin:0 0 6px}
+.dz h4 span{color:var(--g)}
+.dz>p{color:#BDBDBD;margin:0 0 14px;font-size:16.5px}
+.dz label{display:flex;gap:14px;align-items:flex-start;padding:13px 0;border-top:1px solid #2A2A2A;cursor:pointer;font-size:17px;line-height:1.5}
+.dz input{appearance:none;width:26px;height:26px;border:2px solid var(--g);flex:none;margin:1px 0 0;display:grid;place-items:center;background:transparent}
+.dz input:checked{background:var(--g)}.dz input:checked::after{content:"✓";color:var(--k);font:900 16px Archivo}
+.dz label.done span{color:#8A8A8A;text-decoration:line-through}
+.qz{border:3px solid var(--k);padding:20px;margin:30px 0}
+.qz h4{font:900 14px Archivo;margin:0 0 6px;color:var(--gd)}
+.qz p{font:700 19px/1.35 Archivo;margin:0 0 12px}
+.qz button{display:block;width:100%;text-align:left;min-height:50px;padding:10px 14px;margin:8px 0;border:1px solid var(--k);background:var(--w);color:var(--k);font:500 16px Archivo}
+.qz button.r{background:var(--g);border-color:var(--g)}
+.qz button.x{background:#FFE1E1;border-color:#E05252}
+.fb{min-height:24px;font:600 15px Archivo}
+.nav{max-width:700px;margin:10px auto 0;padding:0 max(5vw,20px) 40px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nav button{min-height:64px;padding:10px 16px;border:2px solid var(--k);background:var(--w);color:var(--k);font:900 15px Archivo;text-align:left}
+.nav button small{display:block;font:500 13px Archivo;color:var(--mut)}
+.nav .nx{background:var(--k);color:var(--w);text-align:right}.nav .nx small{color:var(--g)}
+.nav button:disabled{visibility:hidden}
+.dn{display:block;width:100%;min-height:54px;border:2px solid var(--k);background:var(--w);font:900 16px Archivo;margin-top:10px}
+.dn.ok{background:var(--g);border-color:var(--g)}
+</style>
+
+<!-- ============ COMO USAR ============ -->
+<section class="pg" id="intro" data-t="Como usar este ebook" data-d="Leia, ouça, copie e treine. O jeito certo de aproveitar cada página.">
+  <div class="op noimg"><div class="op-t"><div class="num">00</div><h2>Como usar este ebook</h2><p class="lead">Este não é um livro pra ler uma vez e esquecer na gaveta. É um manual de treino.</p><button class="lis" data-ls>Ouvir este capítulo</button></div></div>
+  <div class="body">
+    <p class="dc">Você está prestes a aprender a usar três inteligências artificiais como se fossem funcionários de verdade. Mas, antes de começar, eu quero te explicar como este ebook foi pensado, porque ele funciona diferente de um livro comum.</p>
+    <p>Cada capítulo foi feito pra você <mark>ler, entender e executar</mark>. Não adianta só passar o olho. A transformação acontece quando você fecha o ebook e faz o que foi ensinado.</p>
+    <h3>O que você vai encontrar em cada capítulo</h3>
+    <ul>
+      <li><b>Explicação completa:</b> o que é, pra que serve e por que funciona. Tudo explicado de um jeito simples, sem palavras difíceis.</li>
+      <li><b>Passo a passo numerado:</b> a ordem exata do que fazer, do primeiro clique até o resultado.</li>
+      <li><b>Prompts prontos:</b> os textos que você copia e cola na IA. É só tocar no botão "Copiar" e trocar o que está entre colchetes pelas suas informações.</li>
+      <li><b>Erros comuns:</b> o que faz a maioria das pessoas desistir, pra você não cair nas mesmas armadilhas.</li>
+      <li><b>Teste rápido:</b> uma pergunta pra conferir se você entendeu o principal.</li>
+      <li><b>Desafio do capítulo:</b> as tarefas práticas. Marque cada uma quando terminar. O ebook guarda o seu progresso neste aparelho.</li>
+    </ul>
+    <h3>Prefere ouvir?</h3>
+    <p>Toque em "Ouvir" no topo da tela ou no botão de cada capítulo. O ebook lê o texto em voz alta, e você pode ouvir enquanto trabalha, treina ou anda na rua. Dá pra pausar, pular trechos e mudar a velocidade. Quando você voltar, ele continua de onde parou.</p>
+    <p>A voz é a do seu próprio celular ou computador. Em alguns aparelhos ela soa mais natural, em outros um pouco mais robótica. Se quiser uma voz melhor, procure nas configurações de "texto para fala" do seu aparelho e baixe a voz em português do Brasil.</p>
+    <h3>Os colchetes nos prompts</h3>
+    <p>Sempre que você vir algo como [SUA CIDADE] ou [NOME DO NEGÓCIO] dentro de um prompt, troque pelo que vale pra você. Exemplo: "barbearias em [SUA CIDADE]" vira "barbearias em Petrópolis".</p>
+    <div class="box"><span class="lb">Minha recomendação</span><p>Leia um capítulo por dia e faça o desafio no mesmo dia. Em menos de duas semanas você termina o ebook com clientes em conversa, e não só com anotações.</p></div>
+    <div class="dz" data-id="d0"><h4>Desafio <span>00</span></h4><p>Prepare o terreno antes de começar.</p>
+      <label><input type="checkbox"><span>Salve este ebook na tela inicial do seu celular ou nos favoritos do navegador.</span></label>
+      <label><input type="checkbox"><span>Toque em "Ouvir" e teste a leitura em voz alta por alguns segundos.</span></label>
+      <label><input type="checkbox"><span>Separe um caderno ou um bloco de notas só para os desafios deste ebook.</span></label>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CAP 1 ============ -->
+<section class="pg" id="cap1" data-t="Prazer, Kaique Belarmino" data-d="Do Exército ao tatame, do tatame à agência. A história por trás deste ebook.">
+  <div class="op"><div class="op-t"><div class="num">01</div><h2>Prazer, Kaique Belarmino</h2><p class="lead">Antes de falar de inteligência artificial, deixa eu te contar de onde eu vim.</p><button class="lis" data-ls>Ouvir este capítulo</button></div><div class="op-i"><img src="img/palestra.jpg" alt="Kaique palestrando com microfone" loading="lazy"></div></div>
+  <div class="body">
+    <p class="dc">Eu poderia começar este ebook falando de ferramentas. Mas ferramenta qualquer um tem. O que separa quem ganha dinheiro de quem só fica testando é outra coisa: a cabeça. E a minha foi construída em lugares bem diferentes de um escritório.</p>
+    <h3>O Exército</h3>
+    <figure class="ph"><img src="img/exercito.jpg" alt="Kaique fardado no Exército" loading="lazy"><figcaption>Meus tempos de Exército.</figcaption></figure>
+    <p>Eu servi ao Exército. E lá eu aprendi a lição mais importante da minha vida: <mark>disciplina não é talento, é escolha</mark>.</p>
+    <p>No quartel ninguém pergunta se você está com vontade. Você acorda no horário. Você cumpre a missão. Você termina o que começou, mesmo cansado, mesmo com frio, mesmo sem ninguém olhando. Quem depende de motivação não dura uma semana lá dentro.</p>
+    <p>E é exatamente isso que eu vejo hoje em quem tenta ganhar dinheiro na internet. A pessoa começa empolgada, faz três dias e para. Não porque o método não funciona, mas porque ela estava esperando ter vontade. A vontade não vem. O hábito vem.</p>
+    <h3>O tatame</h3>
+    <figure class="ph duo"><img src="img/pesagem.jpg" alt="Kaique na pesagem de um evento de luta" loading="lazy"><img src="img/treino.jpg" alt="Kaique treinando na manopla" loading="lazy"></figure>
+    <p>Depois do Exército, eu fui pra luta. Virei lutador de MMA e cheguei a ser campeão estadual. E a luta me ensinou a segunda grande lição: <mark>ninguém ganha no dia da luta</mark>.</p>
+    <p>O dia da luta é só o dia em que o resultado aparece. A vitória foi construída meses antes, em cada treino repetindo o mesmo golpe, em cada corte de peso, em cada manhã em que você foi treinar sem ninguém aplaudindo.</p>
+    <p>Com dinheiro é igual. Aquele cliente que fecha "do nada" não veio do nada. Veio das vinte mensagens que você mandou antes, dos vídeos que você postou sem ninguém ver, do portfólio que você montou quando ainda não tinha cliente nenhum.</p>
+    <p class="q">Ninguém ganha no dia da luta. Você ganha nos treinos que ninguém vê.</p>
+    <h3>2020: o começo</h3>
+    <figure class="ph"><img src="img/notebook.jpg" alt="Kaique trabalhando no notebook" loading="lazy"><figcaption>Um celular, um computador e vontade.</figcaption></figure>
+    <p>Em 2020 o mundo parou com a pandemia. Muita gente ficou esperando as coisas voltarem ao normal. Eu decidi começar.</p>
+    <p>Sem investidor, sem escritório, sem ninguém me ensinando o caminho. Só com um celular, um computador e a mesma disciplina que eu trouxe do quartel e do tatame. Assim nasceu a minha primeira agência de marketing.</p>
+    <p>E eu errei. Muito. Cobrei barato demais. Aceitei cliente que não valia a pena. Refiz projeto de madrugada. Perdi cliente por falta de organização. Cada erro desses doeu, mas cada um me ensinou alguma coisa que eu vou te passar neste ebook, pra você não precisar errar igual.</p>
+    <h3>Hoje</h3>
+    <p>Aquele começo virou a <b>belarmino agency</b>, uma agência de marketing completa em Petrópolis, no Rio de Janeiro. Hoje são <mark>8 pessoas e 3 inteligências artificiais</mark> no time, atendendo empresas de vários ramos.</p>
+    <p>E é aqui que entra o motivo deste ebook. Uma parte do meu time não pede aumento, não tira férias e trabalha a qualquer hora do dia. É de inteligência artificial. E cada uma tem uma função clara, igual a um funcionário:</p>
+    <ul>
+      <li><b>Muse:</b> prospecta, analisa e gerencia.</li>
+      <li><b>Claude:</b> edita, cria e configura.</li>
+      <li><b>ChatGPT:</b> gera ideias e escreve roteiros.</li>
+    </ul>
+    <p>Nas próximas páginas eu vou te apresentar cada uma delas a fundo. Como funciona, como você coloca pra trabalhar e, principalmente, como transformar isso em dinheiro de verdade.</p>
+    <div class="box"><span class="lb">Um aviso honesto</span><p>Este ebook não é mágica e eu não vou te prometer valor nenhum. O que eu te prometo é método. Quem fizer os desafios vai sair daqui com resultado. Quem só ler vai sair com informação. A escolha é sua.</p></div>
+    <div class="dz" data-id="d1"><h4>Desafio <span>01</span>: seu compromisso</h4><p>Faça antes de virar a página.</p>
+      <label><input type="checkbox"><span>Escreva no caderno quanto você quer ganhar por mês com IA nos próximos 90 dias.</span></label>
+      <label><input type="checkbox"><span>Defina um horário fixo do seu dia, mesmo que seja 1 hora, só para este projeto.</span></label>
+      <label><input type="checkbox"><span>Escreva o motivo: por que você quer esse dinheiro? Quanto mais concreto, melhor.</span></label>
+      <label><input type="checkbox"><span>Poste nos stories um print desta página com a frase "começou o treino".</span></label>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CAP 2 ============ -->
+<section class="pg" id="cap2" data-t="A nova regra do jogo" data-d="Por que a IA abriu uma oportunidade agora, e os mitos que travam a maioria.">
+  <div class="op noimg"><div class="op-t"><div class="num">02</div><h2>A nova regra do jogo</h2><p class="lead">Por que agora é o melhor momento pra ganhar dinheiro com inteligência artificial.</p><button class="lis" data-ls>Ouvir este capítulo</button></div></div>
+  <div class="body">
+    <p class="dc">Toda grande mudança cria dois tipos de pessoa: quem reclama dela e quem aprende a usar. Com a internet foi assim. Com o Instagram foi assim. Com a inteligência artificial está sendo igual, só que muito mais rápido.</p>
+    <h3>O problema que todo negócio pequeno tem</h3>
+    <p>Pensa na padaria do seu bairro. Na barbearia. Na loja de roupa. Na clínica de estética. O dono desses negócios sabe que precisa estar no digital. Ele sabe que precisa postar, responder rápido, ter um site, aparecer no Google.</p>
+    <p>Mas ele tem três problemas:</p>
+    <ol>
+      <li><b>Falta de tempo:</b> ele está atendendo, comprando mercadoria, pagando conta. Não sobra tempo pra pensar em post.</li>
+      <li><b>Falta de conhecimento:</b> ele não sabe o que postar, como escrever, como montar um site.</li>
+      <li><b>Falta de dinheiro:</b> uma agência grande cobra caro, e contratar um funcionário de marketing pesa na folha.</li>
+    </ol>
+    <p>É aqui que você entra. Com as IAs certas, <mark>você consegue entregar trabalho de qualidade, rápido e por um preço que o pequeno negócio consegue pagar</mark>. E ainda ganhar bem, porque o seu custo de produção caiu muito.</p>
+    <h3>O que mudou de verdade</h3>
+    <p>Antes, pra entregar um pacote de conteúdo pra um cliente, você precisava de horas pensando em ideias, escrevendo roteiro, revisando texto, montando apresentação. Hoje, uma boa parte desse trabalho pesado a IA faz em minutos. Você entra com o que ela não tem: o olhar, o gosto, o relacionamento com o cliente e a responsabilidade pelo resultado.</p>
+    <div class="cmp">
+      <div class="bad"><b>Antes</b>Uma tarde inteira pra criar 8 ideias de vídeo e escrever os roteiros. Cansaço, bloqueio criativo, entrega atrasada.</div>
+      <div class="good"><b>Com IA</b>30 ideias em minutos, você escolhe as 8 melhores, ajusta os roteiros e entrega no mesmo dia. Sobra tempo pra atender mais clientes.</div>
+    </div>
+    <h3>Os 4 mitos que travam a maioria</h3>
+    <h4>Mito 1: "A IA vai fazer tudo sozinha"</h4>
+    <p>Não vai. A IA é um funcionário muito capaz, mas que precisa de um chefe. Ela erra, inventa informação e não conhece o seu cliente. Quem acha que vai apertar um botão e o dinheiro cai na conta vai se frustrar. Quem aprende a comandar, revisar e entregar com qualidade vai se destacar.</p>
+    <h4>Mito 2: "Precisa ser expert em tecnologia"</h4>
+    <p>Você precisa saber escrever uma mensagem clara. Só isso para começar. Se você consegue explicar pra um amigo o que quer, consegue explicar pra uma IA. O resto você aprende neste ebook.</p>
+    <h4>Mito 3: "Todo mundo já está fazendo, o mercado saturou"</h4>
+    <p>Olha pros negócios da sua rua. Quantos têm Instagram bem cuidado, site e atendimento organizado? Pouquíssimos. O mercado de pequenos negócios precisando de ajuda é enorme. O que falta é gente que entregue com qualidade e consistência.</p>
+    <h4>Mito 4: "Isso é coisa de golpe"</h4>
+    <p>Golpe é prometer dinheiro fácil sem trabalho. O que eu te ensino aqui é prestar serviço de verdade, pra negócio de verdade, cobrando um preço justo. Isso tem nome: empreender.</p>
+    <p class="q">A IA não substitui quem trabalha. Ela substitui quem se recusa a aprender.</p>
+    <h3>A ética do jogo</h3>
+    <p>Antes de seguir, três compromissos que eu exijo de quem aprende comigo:</p>
+    <ul>
+      <li><b>Nunca invente resultado.</b> Não crie depoimento falso, número falso ou prêmio que o cliente não tem.</li>
+      <li><b>Nunca prometa o que não controla.</b> Você não pode garantir que o cliente vai vender o dobro. Você pode garantir a qualidade e a frequência da sua entrega.</li>
+      <li><b>Sempre revise.</b> O que sai com o seu nome é responsabilidade sua, não da IA.</li>
+    </ul>
+    <div class="qz" data-a="1"><h4>Teste rápido</h4><p>Qual é o papel de quem trabalha com IA?</p><button>Apertar o botão e deixar a IA fazer tudo</button><button>Comandar, revisar e cuidar do cliente</button><button>Só copiar o que a IA responde</button><div class="fb" aria-live="polite"></div></div>
+    <div class="dz" data-id="d2"><h4>Desafio <span>02</span>: olhe ao redor</h4><p>Faça um reconhecimento de campo.</p>
+      <label><input type="checkbox"><span>Anote 10 negócios da sua cidade que você conhece ou frequenta.</span></label>
+      <label><input type="checkbox"><span>Abra o Instagram de cada um e escreva ao lado: posta sempre, posta pouco ou não posta.</span></label>
+      <label><input type="checkbox"><span>Marque os 3 que mais precisam de ajuda. Eles serão seus primeiros alvos.</span></label>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CAP 3 ============ -->
+<section class="pg" id="cap3" data-t="Aprenda a ser o chefe" data-d="Como uma IA pensa, a fórmula C.A.F.É. e as técnicas que fazem ela trabalhar bem.">
+  <div class="op noimg"><div class="op-t"><div class="num">03</div><h2>Aprenda a ser o chefe</h2><p class="lead">IA boa com chefe ruim entrega trabalho ruim. Este é o capítulo mais importante do ebook.</p><button class="lis" data-ls>Ouvir este capítulo</button></div></div>
+  <div class="body">
+    <p class="dc">Imagina que você contratou um estagiário que leu quase tudo o que existe na internet. Ele escreve rápido, pesquisa, resume, dá ideia, organiza. Nunca reclama e nunca cansa. Mas ele tem três defeitos: não conhece o seu cliente, não sabe o que você quer e, quando não sabe uma resposta, às vezes inventa com toda a confiança do mundo.</p>
+    <p>É exatamente assim que funciona uma inteligência artificial. E entender isso muda tudo, porque você para de esperar milagre e começa a gerenciar.</p>
+    <h3>Cinco palavras que você precisa conhecer</h3>
+    <ul>
+      <li><b>Prompt:</b> é a mensagem que você manda pra IA. O seu pedido.</li>
+      <li><b>Contexto:</b> são as informações que a IA tem naquela conversa. Quanto mais contexto bom, melhor a resposta.</li>
+      <li><b>Conversa:</b> cada conversa é como uma reunião separada. O que você falou numa conversa geralmente não vale na outra. Por isso, mantenha uma conversa fixa para cada cliente.</li>
+      <li><b>Alucinação:</b> é quando a IA inventa uma informação que parece verdade mas não é. Acontece mais com números, datas, nomes e leis.</li>
+      <li><b>Iteração:</b> é o vai e volta. Pedir, ver o resultado, pedir ajuste, ver de novo. É assim que se chega no trabalho bom.</li>
+    </ul>
+    <h3>A fórmula C.A.F.É.</h3>
+    <p>Pra nunca mais mandar um prompt fraco, use a fórmula do café. Cada letra é uma parte do pedido:</p>
+    <ul>
+      <li><b>C de Cargo:</b> diga quem a IA é naquela tarefa. "Você é um social media especialista em negócios locais."</li>
+      <li><b>A de Ação:</b> diga exatamente o que ela tem que fazer. "Crie 5 ideias de Reels."</li>
+      <li><b>F de Fundo:</b> dê o contexto. "É uma doceria pequena, o público são mulheres de 25 a 40 anos, o produto mais vendido é o brownie."</li>
+      <li><b>E de Entrega:</b> diga o formato. "Em lista, com título, gancho e legenda curta."</li>
+    </ul>
+    <div class="cmp">
+      <div class="bad"><b>Prompt fraco</b>"Faz um post pra uma doceria."</div>
+      <div class="good"><b>Prompt C.A.F.É.</b>"Você é um social media especialista em negócios locais. Crie 5 ideias de Reels para uma doceria pequena. O público são mulheres de 25 a 40 anos e o produto mais vendido é o brownie. Entregue em lista, com título, gancho dos 3 primeiros segundos e legenda curta."</div>
+    </div>
+    <p>A diferença na resposta é enorme. Faça o teste e veja com os próprios olhos.</p>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt modelo C.A.F.É.</span>Você é [CARGO, ex.: um social media especialista em negócios locais].
+Sua tarefa é [AÇÃO, ex.: criar 5 ideias de Reels].
+Contexto: [FUNDO, ex.: tipo de negócio, cidade, público, produto principal, tom de voz].
+Entregue [ENTREGA, ex.: em lista, cada item com título, gancho e legenda curta].</div>
+    <h3>5 técnicas de quem usa todo dia</h3>
+    <h4>1. Peça pra IA te fazer perguntas</h4>
+    <p>Quando você não sabe todas as informações, termine o prompt com: "Antes de responder, me faça as perguntas que você precisa para fazer um trabalho excelente." A IA vai te entrevistar, e a resposta final fica muito melhor.</p>
+    <h4>2. Dê exemplos</h4>
+    <p>Se você tem um post que deu certo, uma legenda que você gosta ou um site de referência, cole na conversa e diga: "Faça no mesmo estilo." Exemplo vale mais que mil explicações.</p>
+    <h4>3. Peça várias versões</h4>
+    <p>Em vez de "escreva um gancho", peça "escreva 5 ganchos diferentes". Você escolhe o melhor. Quem escolhe entre opções sempre entrega melhor do que quem aceita a primeira.</p>
+    <h4>4. Peça uma crítica</h4>
+    <p>Depois que a IA entregar algo, mande: "Agora critique esse texto como se você fosse um cliente exigente. O que está fraco?" Em seguida: "Reescreva corrigindo esses pontos."</p>
+    <h4>5. Ajuste com comandos curtos</h4>
+    <p>Você não precisa reescrever o pedido inteiro. Use comandos como: "mais curto", "mais informal", "tira as palavras difíceis", "deixa mais vendedor", "troca o final".</p>
+    <h3>As 4 regras do chefe</h3>
+    <ol class="st">
+      <li><b>Você revisa tudo</b>Nada vai pro cliente sem você ler. O seu nome está em jogo, não o da IA.</li>
+      <li><b>Peça, ajuste, peça de novo</b>A primeira resposta quase nunca é a melhor. Trate como uma conversa.</li>
+      <li><b>Confira fatos e números</b>Preço, data, lei, estatística: sempre confira numa fonte oficial.</li>
+      <li><b>Proteja dados</b>Não cole senha, documento ou dado pessoal sensível de cliente em nenhuma IA.</li>
+    </ol>
+    <div class="box"><span class="lb">Erros comuns</span><ul><li>Desistir da IA porque a primeira resposta foi ruim.</li><li>Começar uma conversa nova toda hora e perder o contexto.</li><li>Mandar pro cliente o texto do jeito que a IA entregou, com cara de robô.</li></ul></div>
+    <div class="qz" data-a="1"><h4>Teste rápido</h4><p>O que significa o "F" da fórmula C.A.F.É.?</p><button>Formato da resposta</button><button>Fundo: o contexto do pedido</button><button>Foco no cliente</button><div class="fb" aria-live="polite"></div></div>
+    <div class="dz" data-id="d3"><h4>Desafio <span>03</span>: primeiro dia de chefe</h4><p>Abra qualquer IA gratuita e faça estes testes.</p>
+      <label><input type="checkbox"><span>Mande um prompt fraco ("faz um post de padaria") e salve a resposta.</span></label>
+      <label><input type="checkbox"><span>Mande o mesmo pedido usando a fórmula C.A.F.É. e compare as duas respostas.</span></label>
+      <label><input type="checkbox"><span>Peça pra IA te fazer perguntas antes de responder e veja a diferença.</span></label>
+      <label><input type="checkbox"><span>Peça uma crítica da resposta e depois a versão corrigida.</span></label>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CAP 4 ============ -->
+<section class="pg" id="cap4" data-t="Muse: prospecta, analisa e gerencia" data-d="A funcionária comercial: encontra clientes, estuda cada negócio, manda mensagens e organiza os retornos.">
+  <div class="op noimg"><div class="op-t"><div class="num">04</div><h2>Muse: prospecta, analisa e gerencia</h2><p class="lead">A funcionária comercial do time. Ela vai atrás de cliente, estuda cada um, manda mensagem por você e não deixa ninguém ser esquecido.</p><button class="lis" data-ls>Ouvir este capítulo</button></div></div>
+  <div class="body">
+    <p class="dc">A maioria das pessoas que quer ganhar dinheiro com marketing sabe fazer alguma coisa. Sabe criar post, editar vídeo, escrever legenda. Mas trava num ponto: não sabe achar quem pague. É por isso que eu começo o time pela Muse. Sem cliente, não tem dinheiro. E encontrar, conversar e acompanhar cliente é a especialidade dela.</p>
+
+    <h3>O que é a Muse</h3>
+    <p>A Muse é o agente pessoal de inteligência artificial da Meta, a mesma empresa dona do Instagram, do Facebook e do WhatsApp. Ela chegou ao Brasil em dezembro de 2026, fala português e funciona no aplicativo para Android e iPhone, no site muse.ai e também dentro do WhatsApp. Só pode usar quem tem 18 anos ou mais.</p>
+    <p>Pra entender a diferença entre a Muse e um chat comum, pensa assim:</p>
+    <div class="cmp">
+      <div class="bad"><b>Um chat comum</b>Você pergunta "quais barbearias existem na minha cidade?" e ele te dá uma resposta. Fim. O resto do trabalho é seu.</div>
+      <div class="good"><b>Um agente como a Muse</b>Você pede "encontre barbearias, analise o Instagram de cada uma, escreva uma mensagem pra cada dona e me lembre de cobrar resposta". Ela executa as etapas, uma depois da outra.</div>
+    </div>
+    <p>Esse é o ponto: <mark>a Muse não só responde, ela executa tarefas</mark>. Ela pesquisa, compara, organiza, escreve e envia. E pode continuar trabalhando mesmo depois que você fecha o aplicativo, voltando pra te avisar quando termina ou quando precisa de uma autorização.</p>
+
+    <h3>Quanto custa</h3>
+    <p>A Muse tem um plano gratuito com limite de uso por semana e planos pagos para quem usa muito. Para começar a prospectar, o gratuito é suficiente. Só pense em pagar quando a Muse estiver te trazendo cliente e o limite começar a atrapalhar.</p>
+
+    <h3>As peças da Muse que você precisa conhecer</h3>
+    <h4>Memória</h4>
+    <p>A Muse guarda o que você conta pra ela: quem você é, o que vende, como gosta de escrever. Isso faz com que cada tarefa nova já comece sabendo o contexto, sem você precisar repetir tudo.</p>
+    <h4>Conectores</h4>
+    <p>Conector é uma "ponte" entre a Muse e outro serviço que você usa, como o seu e-mail, a sua agenda ou o seu Instagram. Quando você conecta, a Muse passa a conseguir ler e agir nesse serviço. É como dar a chave de uma sala pra um funcionário: você escolhe quais salas ele pode abrir.</p>
+    <h4>Permissões</h4>
+    <p>Pra cada conector, você decide o que a Muse pode fazer. No e-mail, por exemplo, você pode deixar ela só ler as mensagens, ou também enviar em seu nome. E você pode mudar isso ou desconectar a qualquer momento.</p>
+    <h4>Aprovação</h4>
+    <p>Antes de uma ação importante, como enviar um e-mail ou fazer uma compra, a Muse para e pede a sua aprovação. Você vê exatamente o que ela vai fazer e só então aperta "aprovar". Isso te protege de mensagem errada indo pro cliente.</p>
+
+    <h3>Passo a passo: configurando a sua Muse</h3>
+    <ol class="st">
+      <li><b>Baixe e crie a conta</b>Procure "Muse" na loja de aplicativos do seu celular ou entre em muse.ai pelo navegador. Entre com a sua conta e siga as instruções da tela.</li>
+      <li><b>Personalize o agente</b>Você pode escolher nome, aparência e jeito de falar. Escolha algo profissional, porque você vai usar ela pra trabalho e, às vezes, ela vai assinar mensagens.</li>
+      <li><b>Apresente o seu negócio</b>Use o prompt de apresentação abaixo. Ele vira a memória base da sua Muse.</li>
+      <li><b>Conecte o e-mail e a agenda</b>Comece pelo e-mail e pela agenda, que são os mais úteis para prospecção. No começo, libere o e-mail só para leitura e rascunho. Quando ganhar confiança, libere o envio.</li>
+      <li><b>Salve a Muse no WhatsApp</b>Assim você manda tarefas pra ela de qualquer lugar, como manda mensagem pra um amigo. Saiu de uma reunião? Manda um áudio ou texto pra Muse: "anota que a barbearia do João quer proposta até sexta".</li>
+    </ol>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt de apresentação (primeira conversa)</span>Quero que você seja minha assistente comercial. Eu trabalho com [SEU SERVIÇO, ex.: criação de conteúdo e sites] para pequenos negócios em [SUA CIDADE]. Meus clientes ideais são [NICHOS, ex.: barbearias, docerias e clínicas de estética]. Meu objetivo é conseguir [META, ex.: 3 clientes fixos] nos próximos 60 dias. Meu jeito de escrever é [ex.: direto, educado e próximo, sem palavras difíceis]. Guarde essas informações e use em todas as tarefas que eu te pedir.</div>
+
+    <h3>Função 1: Prospectar</h3>
+    <p>Prospectar é procurar clientes em potencial. Em vez de você passar horas rolando o Instagram atrás de negócios, a Muse pesquisa pra você e entrega uma lista organizada.</p>
+    <h4>Escolha um nicho antes de tudo</h4>
+    <p>Não tente atender todo mundo de uma vez. Quando você escolhe um nicho, como barbearia, tudo fica mais fácil: você aprende a língua do cliente, cria exemplos que servem pra todos e vira "o cara das barbearias" na cidade. Depois de dominar um nicho, você abre o segundo.</p>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt de prospecção</span>Pesquise 20 [NICHO, ex.: barbearias] em [SUA CIDADE] que tenham Instagram. Para cada uma, me traga: nome, @ do Instagram, bairro, quantidade aproximada de seguidores, data aproximada do último post, se tem link de WhatsApp na bio e se tem site. Organize em uma tabela e marque com um asterisco as que parecem estar precisando mais de ajuda com o digital.</div>
+    <div class="box lt"><span class="lb">Confira sempre</span><p>A lista pode ter erro: um negócio que fechou, um @ errado, um número de seguidores desatualizado. Antes de abordar, abra o perfil e confira com os seus olhos. Leva um minuto e evita vergonha.</p></div>
+
+    <h3>Função 2: Analisar</h3>
+    <p>Com a lista em mãos, a Muse estuda cada negócio. É essa análise que vai fazer a sua mensagem ser diferente das dezenas de mensagens genéricas que o dono recebe todo mês. Quando você mostra que olhou de verdade pro negócio dele, ele presta atenção.</p>
+    <p>O que observar num perfil:</p>
+    <ul>
+      <li><b>Foto e bio:</b> dá pra entender em 3 segundos o que o negócio faz e onde fica?</li>
+      <li><b>Link:</b> tem botão de WhatsApp ou link para agendar e pedir?</li>
+      <li><b>Frequência:</b> posta toda semana ou o último post é de meses atrás?</li>
+      <li><b>Qualidade:</b> as fotos e vídeos valorizam o produto?</li>
+      <li><b>Chamada para ação:</b> os posts dizem o que a pessoa deve fazer?</li>
+      <li><b>Destaques:</b> tem cardápio, preços, depoimentos e localização organizados?</li>
+    </ul>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt de análise de perfil</span>Analise o Instagram [@DO NEGÓCIO] como um especialista em marketing para negócios locais. Avalie: foto de perfil, bio, destaques, frequência de postagem, qualidade das fotos e vídeos e chamadas para ação. Me entregue: 3 pontos fortes, 3 pontos que estão fazendo o negócio perder clientes e 3 melhorias rápidas que eu poderia oferecer como serviço. Seja específico, citando posts ou detalhes reais do perfil.</div>
+
+    <h3>Função 3: Mandar mensagem por você</h3>
+    <p>Essa é a parte que muita gente não sabe: <mark>a Muse também envia mensagens</mark>. Ela pode escrever e mandar e-mails de prospecção, respostas e cobranças de retorno, sempre pedindo a sua aprovação antes de enviar.</p>
+    <h4>Os dois jeitos de enviar e-mail</h4>
+    <ul>
+      <li><b>Pelo endereço da própria Muse:</b> a sua Muse pode ter um e-mail próprio, terminado em @muse.ai. Você pode mudar o nome de remetente que aparece pro destinatário.</li>
+      <li><b>Pelo seu e-mail:</b> se você conectar o seu Gmail ou Outlook e der permissão de envio, a Muse pode mandar a mensagem saindo da sua própria conta. Para prospecção, eu prefiro esse jeito, porque o cliente vê o seu nome e o seu endereço.</li>
+    </ul>
+    <h4>E o WhatsApp?</h4>
+    <p>Pelo WhatsApp, você <b>conversa com a Muse</b> e dá ordens pra ela. Para falar com o cliente no WhatsApp, use a Muse para escrever a mensagem perfeita e envie você mesmo, do seu número. Isso mantém o contato humano, que é o que fecha negócio, e protege o seu número de ser bloqueado por parecer robô.</p>
+    <h4>Passo a passo de um envio</h4>
+    <ol class="st">
+      <li><b>Peça o rascunho</b>"Escreva um e-mail para a barbearia X com base na análise que você fez."</li>
+      <li><b>Revise</b>Leia. Está natural? Cita algo real do negócio? Ajuste o que precisar.</li>
+      <li><b>Peça o envio</b>"Pode enviar pelo meu Gmail."</li>
+      <li><b>Aprove</b>A Muse mostra o e-mail final e espera o seu "aprovar". Só então ele sai.</li>
+    </ol>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt de abordagem (WhatsApp ou e-mail)</span>Com base na análise do [NEGÓCIO], escreva duas versões de primeira mensagem para o dono: uma para WhatsApp (no máximo 5 linhas) e uma para e-mail (com assunto curto). Regras: tom educado e natural, sem parecer robô. Comece com um elogio verdadeiro sobre algo do perfil, cite UMA melhoria específica e ofereça um diagnóstico gratuito de 10 minutos. Não use palavras como "alavancar", "escalar" ou "potencializar".</div>
+    <div class="box"><span class="lb">Regras de ouro do envio</span><ul><li>Uma mensagem personalizada por negócio. Nada de texto copiado pra todo mundo.</li><li>Só contatos comerciais públicos, como o e-mail ou WhatsApp que o negócio divulga.</li><li>Nada de disparo em massa. Queima o seu nome e o seu número.</li><li>Se alguém pedir para não receber mais mensagens, respeite e tire da lista na hora.</li></ul></div>
+
+    <h3>Função 4: Gerenciar</h3>
+    <p>A maioria das vendas não acontece na primeira mensagem. Acontece no segundo ou terceiro contato. E é exatamente aí que quase todo mundo falha: esquece de voltar. A Muse resolve isso.</p>
+    <ul>
+      <li><b>Controle de prospecção:</b> quem foi abordado, quando, quem respondeu.</li>
+      <li><b>Lembretes de retorno:</b> avisa o dia certo de fazer o segundo e o terceiro contato.</li>
+      <li><b>Agenda:</b> marca as reuniões de diagnóstico direto no seu calendário.</li>
+      <li><b>Resumo semanal:</b> toda segunda, um relatório de como está o seu funil.</li>
+      <li><b>Prazos de clientes:</b> quando você fechar, ela lembra das entregas e cobranças.</li>
+    </ul>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt de gestão dos retornos</span>Crie um controle dos negócios que eu abordei hoje: [LISTA DE NOMES]. Para cada um, registre a data do primeiro contato. Me lembre de fazer o segundo contato em 3 dias e o terceiro em 7 dias, caso não respondam. Quando eu te avisar que alguém respondeu, mude o status. Toda segunda-feira de manhã, me mande um resumo: quem respondeu, quem está em negociação, quem precisa de retorno e quem eu devo tirar da lista.</div>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt de segundo contato</span>Escreva uma mensagem curta de segundo contato para o [NEGÓCIO], que não respondeu minha primeira mensagem há 3 dias. Tom leve, sem cobrança, sem parecer insistente. Traga um detalhe novo e útil, por exemplo uma ideia de post pra eles, e termine com uma pergunta simples de sim ou não.</div>
+
+    <h3>Um serviço que você já pode vender</h3>
+    <p>A análise que a Muse faz pode virar produto: o <b>Diagnóstico de Instagram</b>. Você entrega ao dono do negócio um documento simples com o que está bom, o que está ruim e um plano de ação. Muitos donos pagam por isso, e quem compra o diagnóstico tende a querer contratar a solução depois. Ele é a sua porta de entrada.</p>
+
+    <h3>Um dia de trabalho com a Muse</h3>
+    <table class="stack">
+      <thead><tr><th>Horário</th><th>O que você pede</th><th>O que a Muse entrega</th></tr></thead>
+      <tbody>
+        <tr><td>Manhã</td><td>"Lista de 20 barbearias do centro"</td><td>Tabela com perfis e quem precisa de ajuda</td></tr>
+        <tr><td>Almoço</td><td>"Analise as 5 marcadas"</td><td>Pontos fortes, fracos e melhorias de cada uma</td></tr>
+        <tr><td>Tarde</td><td>"Rascunhe as mensagens"</td><td>5 abordagens personalizadas para você revisar</td></tr>
+        <tr><td>Noite</td><td>"Me lembre dos retornos"</td><td>Lembretes agendados para daqui 3 e 7 dias</td></tr>
+      </tbody>
+    </table>
+
+    <div class="box lt"><span class="lb">Erros comuns</span><ul><li>Liberar o envio de e-mail no primeiro dia, sem revisar nada.</li><li>Mandar a mesma mensagem copiada para todo mundo.</li><li>Desistir depois do primeiro "não respondeu".</li><li>Confiar na lista sem abrir os perfis.</li><li>Deixar a Muse conversar com o cliente no seu lugar. Ela prepara, você se relaciona.</li></ul></div>
+    <div class="qz" data-a="2"><h4>Teste rápido</h4><p>Antes de enviar um e-mail em seu nome, o que a Muse faz?</p><button>Envia direto, sem avisar</button><button>Manda só se o cliente pedir</button><button>Mostra a mensagem e pede a sua aprovação</button><div class="fb" aria-live="polite"></div></div>
+    <div class="dz" data-id="d4"><h4>Desafio <span>04</span>: lista de 20</h4><p>Hoje você vira caçador de cliente.</p>
+      <label><input type="checkbox"><span>Crie sua conta na Muse e use o prompt de apresentação.</span></label>
+      <label><input type="checkbox"><span>Conecte o seu e-mail e a sua agenda, com envio desligado por enquanto.</span></label>
+      <label><input type="checkbox"><span>Escolha um nicho e peça uma lista com 20 negócios da sua cidade.</span></label>
+      <label><input type="checkbox"><span>Faça a análise completa de 5 deles.</span></label>
+      <label><input type="checkbox"><span>Crie e envie a abordagem personalizada para pelo menos 3.</span></label>
+      <label><input type="checkbox"><span>Peça para a Muse agendar os seus retornos e o resumo de segunda.</span></label>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CAP 5 ============ -->
+<section class="pg" id="cap5" data-t="Claude: edita, cria e configura" data-d="O braço técnico: revisa textos, cria sites, edita vídeos com repositório e organiza o negócio.">
+  <div class="op"><div class="op-t"><div class="num">05</div><h2>Claude: edita, cria e configura</h2><p class="lead">O braço técnico do time. Quando o trabalho precisa ficar bem feito, organizado e com cara de profissional, é com ele.</p><button class="lis" data-ls>Ouvir este capítulo</button></div><div class="op-i"><img src="img/notebook.jpg" alt="Kaique trabalhando no notebook" loading="lazy"></div></div>
+  <div class="body">
+    <p class="dc">Encontrar cliente é metade do jogo. A outra metade é entregar um trabalho tão bem feito que o cliente fique, indique e pague mais. É aí que entra o Claude. Ele é o funcionário que pega uma ideia solta e transforma em entrega profissional: texto revisado, site no ar, vídeo editado, negócio organizado.</p>
+
+    <h3>O que é o Claude</h3>
+    <p>O Claude é a inteligência artificial da Anthropic. Ele se destaca em escrever bem, revisar textos longos, seguir instruções detalhadas e criar coisas prontas para usar, como páginas de site, documentos e planilhas. Tem um plano gratuito, e os planos pagos liberam mais uso e mais ferramentas.</p>
+    <p>Para criar a conta, entre em claude.ai ou baixe o aplicativo Claude no celular ou no computador e faça o cadastro com seu e-mail.</p>
+
+    <h3>Os dois jeitos de usar o Claude</h3>
+    <p>Isso é importante e quase ninguém explica. O Claude tem dois "modos" de trabalho, e cada um serve pra uma coisa:</p>
+    <div class="cmp">
+      <div class="bad"><b>O chat</b>A conversa normal, no site, no celular ou no computador. Serve pra escrever, revisar, criar páginas, planilhas, propostas e tirar dúvidas. É onde você vai passar a maior parte do tempo.</div>
+      <div class="good"><b>O Claude Code</b>A aba "Code" do aplicativo de computador. Aqui o Claude trabalha com arquivos de verdade no seu computador e pode usar ferramentas instaladas, como as de edição de vídeo. É o modo "oficina".</div>
+    </div>
+    <p>O Claude Code normalmente faz parte dos planos pagos. Antes de assinar, confira o que cada plano inclui no site oficial.</p>
+
+    <h3>As funções do Claude</h3>
+    <table class="stack">
+      <thead><tr><th>Função</th><th>Serviço que você vende</th><th>Exemplos</th></tr></thead>
+      <tbody>
+        <tr><td><b>Edita textos</b></td><td>Revisão e reescrita</td><td>Bio, cardápio, apresentação comercial, descrição de produtos</td></tr>
+        <tr><td><b>Edita vídeos</b></td><td>Edição de Reels e cortes</td><td>Cortar silêncios, legendar, montar cortes curtos de vídeos longos</td></tr>
+        <tr><td><b>Cria</b></td><td>Site de uma página</td><td>Página com serviços, fotos, mapa e botão de WhatsApp</td></tr>
+        <tr><td><b>Configura</b></td><td>Organização do negócio</td><td>Planilha de clientes, tabela de preços, roteiro de atendimento</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Função 1: Editar textos</h3>
+    <p>Muito dono de negócio escreve do jeito que fala: com erro de digitação, frase confusa e sem chamada para ação. Uma bio ruim faz o visitante sair sem seguir. Um cardápio confuso faz o cliente desistir. Você pode cobrar para arrumar isso, e o Claude faz o trabalho pesado.</p>
+    <ol class="st">
+      <li><b>Junte os textos do cliente</b>Bio, descrição dos serviços, cardápio, mensagens automáticas. Copie tudo num lugar só.</li>
+      <li><b>Explique o tom</b>O negócio é descontraído ou sério? Fala com jovens ou com famílias? Isso muda tudo.</li>
+      <li><b>Peça a revisão comentada</b>Use o prompt abaixo. Ele pede a versão nova e a explicação do que mudou, que você pode mostrar ao cliente para valorizar o seu trabalho.</li>
+      <li><b>Leia em voz alta</b>Se soar como robô, peça: "deixa mais natural, do jeito que o dono falaria".</li>
+    </ol>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt de edição de texto</span>Você é um redator profissional especializado em pequenos negócios. Revise o texto abaixo: corrija erros, deixe mais claro e mais persuasivo, mas mantenha o jeito de falar do dono. O tom do negócio é [TOM, ex.: descontraído e próximo]. Me mostre a versão nova e, embaixo, uma lista curta do que você mudou e por quê.
+
+[COLE O TEXTO]</div>
+
+    <h3>Função 2: Editar vídeos</h3>
+    <p>Aqui está uma das funções que mais surpreendem. O Claude consegue editar vídeo: cortar as partes paradas, tirar os "éé" e "ãão", colocar legenda, montar um Reels a partir de uma gravação longa. Mas tem um detalhe que quase ninguém explica: <mark>no chat comum ele não faz isso sozinho</mark>. Pra editar vídeo, ele precisa de duas coisas: o Claude Code e um repositório com uma ferramenta de edição.</p>
+
+    <h4>O que é um repositório</h4>
+    <p>Pensa num repositório como uma <b>pasta guardada na internet</b>. Dentro dela ficam arquivos: instruções, códigos e ferramentas. A maioria dos repositórios fica num site chamado GitHub, que é tipo um "Google Drive dos programadores".</p>
+    <p>Duas coisas deixam o repositório especial:</p>
+    <ul>
+      <li><b>Ele guarda o histórico:</b> toda mudança fica registrada, como um caderno que lembra cada página que foi reescrita.</li>
+      <li><b>Ele pode ser compartilhado:</b> quando alguém cria uma ferramenta boa e deixa o repositório público, qualquer pessoa pode copiar e usar.</li>
+    </ul>
+    <p>Lembra do capítulo sobre sites, em que você vai publicar a página do cliente no GitHub? Aquilo também é um repositório. Uma pasta na internet com os arquivos do site.</p>
+
+    <h4>O que é uma skill</h4>
+    <p>Skill, que em português quer dizer "habilidade", é um <b>manual de instruções que ensina o Claude a fazer uma tarefa nova</b>. É como dar um curso rápido pro seu funcionário. Muitas ferramentas de edição de vídeo para o Claude são distribuídas como skills dentro de um repositório no GitHub.</p>
+
+    <h4>Como as peças se encaixam</h4>
+    <ol class="st">
+      <li><b>O repositório</b>A pasta na internet onde mora a ferramenta de edição.</li>
+      <li><b>A instalação</b>O Claude Code copia essa pasta pro seu computador. Esse "copiar" tem nome: clonar.</li>
+      <li><b>A skill</b>Depois de instalada, o Claude lê o manual e aprende a editar.</li>
+      <li><b>O seu vídeo</b>Você coloca o vídeo bruto numa pasta e pede a edição conversando, em português.</li>
+    </ol>
+
+    <h4>Exemplos de repositórios de edição</h4>
+    <p>Existem vários repositórios gratuitos feitos pra isso. Dois exemplos conhecidos:</p>
+    <ul>
+      <li><b>ContentSkills</b> (github.com/blotato/contentskills): um pacote de skills de conteúdo. A instalação pode ser feita pedindo pro próprio Claude Code.</li>
+      <li><b>video-use</b> (github.com/browser-use/video-use): uma skill de código aberto para editar vídeos conversando com o Claude Code. Ela usa uma ferramenta chamada FFmpeg para mexer no vídeo e pode usar um serviço de transcrição de voz, que pede uma chave de acesso própria.</li>
+    </ul>
+    <p>Ferramentas assim mudam rápido. Antes de instalar, abra a página do repositório e leia as instruções de instalação, que ficam num arquivo chamado README, logo na primeira página.</p>
+
+    <h4>Passo a passo: sua primeira edição com o Claude</h4>
+    <ol class="st">
+      <li><b>Instale o app no computador</b>Baixe o aplicativo Claude para computador e entre na sua conta.</li>
+      <li><b>Crie uma pasta de trabalho</b>No seu computador, crie uma pasta vazia, por exemplo "edicoes". Coloque dentro o vídeo bruto.</li>
+      <li><b>Abra a aba Code nessa pasta</b>No aplicativo, abra a aba "Code" e escolha a pasta que você criou.</li>
+      <li><b>Peça a instalação do repositório</b>Escreva, por exemplo: "setup https://github.com/blotato/contentskills". O Claude lê as instruções e instala. Se ele pedir permissão para rodar comandos, leia o que ele vai fazer e aprove.</li>
+      <li><b>Peça a edição em português</b>Descreva o vídeo que você quer, como faria pra um editor humano. Use o prompt abaixo.</li>
+      <li><b>Revise e peça ajustes</b>Assista ao resultado. Peça: "corta os 3 primeiros segundos", "legenda maior", "tira a música".</li>
+    </ol>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt de edição de vídeo</span>Edite o vídeo [NOME DO ARQUIVO] que está nesta pasta e transforme em um Reels vertical de no máximo 40 segundos. Remova silêncios, repetições e vícios de fala como "éé" e "tipo". Mantenha o gancho dos primeiros 3 segundos. Coloque legendas grandes, centralizadas, com no máximo 4 palavras por vez. Exporte como [NOME]-final.mp4 e me diga o que você cortou.</div>
+    <div class="box"><span class="lb">Atenção</span><ul><li>Só edite vídeos que você ou o seu cliente gravaram, ou que vocês têm direito de usar.</li><li>Só instale repositórios conhecidos e com boa reputação. Tudo o que você instala roda no seu computador.</li><li>Quando o Claude Code pedir permissão para uma ação, leia antes de aprovar.</li></ul></div>
+
+    <h3>Função 3: Criar (o site de uma página)</h3>
+    <p>Muitos negócios vivem só do Instagram e perdem clientes que procuram no Google ou querem ver tudo num lugar só. Um site de uma página, também chamado de landing page, resolve isso. E com o Claude <mark>você entrega em horas o que antes levava dias</mark>.</p>
+    <ol class="st">
+      <li><b>Faça o briefing</b>Pergunte ao cliente: nome, serviços, preços, endereço, horário, WhatsApp, Instagram, cores da marca e de 5 a 10 fotos boas. Anote tudo num texto só.</li>
+      <li><b>Peça a estrutura primeiro</b>Cole o briefing e peça só a estrutura e os textos de cada seção. Ajuste até ficar bom antes de partir pro visual.</li>
+      <li><b>Peça a página pronta</b>Com o texto aprovado, peça a página completa em um único arquivo HTML, pensada primeiro para celular.</li>
+      <li><b>Teste no celular</b>Abra no celular. Toque em todos os botões, veja se as fotos carregam e se dá pra ler. Peça os ajustes.</li>
+      <li><b>Publique</b>Siga o passo a passo de publicação abaixo.</li>
+      <li><b>Entregue com apresentação</b>Mande o link com um vídeo curto mostrando a página no celular. Cliente compra o que vê funcionando.</li>
+    </ol>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt de estrutura do site</span>Você é um especialista em sites para pequenos negócios. Com base no briefing abaixo, crie a estrutura de uma página única focada em fazer o visitante chamar no WhatsApp. Liste as seções na ordem e escreva o texto final de cada uma, em linguagem simples e direta.
+
+BRIEFING:
+[COLE AQUI AS INFORMAÇÕES DO CLIENTE]</div>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt da página pronta</span>Agora transforme esse texto em uma página completa, em um único arquivo HTML com o CSS dentro do próprio arquivo. Regras: pensada primeiro para celular, carregamento rápido, cores [CORES DA MARCA], botão de WhatsApp fixo no canto da tela apontando para [NÚMERO COM DDD], seção de fotos e endereço com link para o Google Maps. Use os textos exatamente como aprovamos.</div>
+    <h4>Como publicar o site de graça (GitHub Pages)</h4>
+    <p>Aqui você vai usar um repositório na prática. Você cria uma pasta na internet, coloca os arquivos do site dentro e liga uma opção que transforma essa pasta num site no ar.</p>
+    <ol>
+      <li>Crie uma conta gratuita em github.com.</li>
+      <li>Clique em "New repository", dê um nome (por exemplo, barbearia-do-joao) e marque como público.</li>
+      <li>Clique em "Add file" e depois em "Upload files". Envie o arquivo do site com o nome index.html e as fotos.</li>
+      <li>Vá em "Settings", depois em "Pages". Em "Branch", escolha "main" e clique em "Save".</li>
+      <li>Em alguns minutos o site fica no ar num endereço como seunome.github.io/barbearia-do-joao.</li>
+    </ol>
+    <p>Se o cliente quiser um endereço próprio, como barbeariadojoao.com.br, ele compra o domínio e você conecta nas configurações. Isso pode virar uma cobrança extra.</p>
+
+    <h3>Função 4: Configurar</h3>
+    <p>Muitos negócios funcionam na bagunça: cliente anotado no caderno, preço na cabeça do dono, resposta de WhatsApp diferente cada dia. Você pode vender organização. O Claude monta:</p>
+    <ul>
+      <li>Planilha de controle de clientes e pedidos.</li>
+      <li>Tabela de preços clara e bonita.</li>
+      <li>Roteiro de atendimento no WhatsApp com respostas prontas.</li>
+      <li>Proposta comercial e contrato simples.</li>
+    </ul>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt de roteiro de atendimento</span>Crie um roteiro de atendimento pelo WhatsApp para [NEGÓCIO]. Inclua respostas prontas para: boas-vindas, pergunta sobre preço, horário de funcionamento, como agendar ou pedir, formas de pagamento, cliente reclamando e mensagem pós-venda pedindo avaliação. Tom [TOM]. Cada resposta com no máximo 4 linhas.</div>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt de planilha de clientes</span>Crie a estrutura de uma planilha de controle de clientes para [NEGÓCIO]. Colunas: nome, WhatsApp, data da primeira compra, última compra, produto preferido, total gasto e observações. Explique como usar filtros para descobrir quem não compra há mais de 30 dias e sugira uma mensagem para reativar esses clientes.</div>
+
+    <h3>Dica: um projeto por cliente</h3>
+    <p>No Claude você pode criar <b>Projetos</b>: um espaço onde ficam as conversas e os arquivos de um mesmo assunto, com instruções fixas. Crie um projeto para cada cliente, coloque o briefing, as cores e o tom de voz nas instruções, e todas as conversas daquele cliente já começam sabendo tudo.</p>
+    <div class="box"><span class="lb">Regra de ouro</span><p>Nunca invente depoimento, número de clientes, prêmio ou certificado no material de ninguém. Use só informação real que o cliente te passou. A sua credibilidade é o seu produto.</p></div>
+    <div class="box lt"><span class="lb">Erros comuns</span><ul><li>Tentar editar vídeo no chat comum. Para vídeo, use o Claude Code com um repositório de edição.</li><li>Instalar qualquer repositório sem ler a página dele.</li><li>Pedir o site pronto sem briefing. O resultado fica genérico.</li><li>Não testar no celular.</li><li>Não combinar quantas alterações estão incluídas.</li></ul></div>
+    <div class="qz" data-a="1"><h4>Teste rápido</h4><p>O que é um repositório?</p><button>Um plano pago do Claude</button><button>Uma pasta guardada na internet, com arquivos e histórico de mudanças</button><button>Um aplicativo de edição de vídeo</button><div class="fb" aria-live="polite"></div></div>
+    <div class="dz" data-id="d5"><h4>Desafio <span>05</span>: demonstração completa</h4><p>Escolha um negócio da sua lista e prepare uma demonstração.</p>
+      <label><input type="checkbox"><span>Reescreva a bio do Instagram do negócio usando o prompt de edição.</span></label>
+      <label><input type="checkbox"><span>Crie a estrutura e depois a página completa com o Claude.</span></label>
+      <label><input type="checkbox"><span>Crie sua conta no GitHub, publique a página e teste no celular.</span></label>
+      <label><input type="checkbox"><span>Instale um repositório de edição no Claude Code e edite um vídeo seu de até 40 segundos.</span></label>
+      <label><input type="checkbox"><span>Grave um vídeo de 30 segundos mostrando o site e envie para o dono do negócio.</span></label>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CAP 6 ============ -->
+<section class="pg" id="cap6" data-t="ChatGPT: ideias e roteiros" data-d="O criativo: destrava ideias, escreve roteiros, legendas, calendários e cria imagens de apoio.">
+  <div class="op"><div class="op-t"><div class="num">06</div><h2>ChatGPT: ideias e roteiros</h2><p class="lead">O criativo do time. Quando ninguém sabe o que postar, é ele que destrava.</p><button class="lis" data-ls>Ouvir este capítulo</button></div><div class="op-i"><img src="img/cristo.jpg" alt="Kaique no Cristo Redentor" loading="lazy"></div></div>
+  <div class="body">
+    <p class="dc">Todo negócio precisa postar. E quase todo dono de negócio odeia pensar no que postar. Ele abre o Instagram, olha pra tela, não sabe o que fazer e fecha. Semana que vem, mesma coisa. Esse ciclo é uma oportunidade enorme pra você, e o ChatGPT é a ferramenta pra quebrar esse bloqueio.</p>
+
+    <h3>O que é o ChatGPT</h3>
+    <p>O ChatGPT é a inteligência artificial da OpenAI e provavelmente a mais conhecida do mundo. Ele é ótimo para gerar muitas ideias rápido, escrever roteiros e legendas, testar formatos diferentes e também criar imagens. Tem versão gratuita e planos pagos. Para criar a conta, entre em chatgpt.com ou baixe o aplicativo.</p>
+    <p>Por que eu uso o ChatGPT pra criatividade e o Claude pra entrega? Não é uma regra fixa. É divisão de trabalho, como numa equipe de verdade. Um fica com o volume de ideias, o outro com o acabamento. Com o tempo, você vai descobrir as preferências do seu próprio time.</p>
+
+    <h3>Prepare o terreno: instruções e projetos</h3>
+    <p>Antes de pedir qualquer coisa, configure o ChatGPT para trabalhar do seu jeito:</p>
+    <ul>
+      <li><b>Instruções personalizadas:</b> nas configurações, você pode contar quem você é e como quer as respostas. Ele leva isso em conta em todas as conversas.</li>
+      <li><b>Projetos:</b> crie um projeto para cada cliente. Coloque ali as informações do negócio e mantenha todas as conversas dele num lugar só.</li>
+    </ul>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Texto para as instruções personalizadas</span>Eu crio conteúdo para pequenos negócios locais no Brasil. Prefiro respostas em português simples, diretas e organizadas em listas. Quando eu pedir ideias, me dê muitas opções. Quando eu pedir roteiro, inclua gancho, cenas, fala e chamada para ação. Evite palavras como "alavancar", "potencializar" e "jornada".</div>
+
+    <h3>Os 4 tipos de conteúdo que todo negócio precisa</h3>
+    <p>Conteúdo bom tem objetivo. Eu divido em quatro tipos, e um bom calendário mistura todos:</p>
+    <table class="stack">
+      <thead><tr><th>Tipo</th><th>Pra que serve</th><th>Exemplo</th></tr></thead>
+      <tbody>
+        <tr><td><b>Ensinar</b></td><td>Mostra que o negócio entende do assunto</td><td>"3 erros que estragam o seu corte de cabelo"</td></tr>
+        <tr><td><b>Bastidores</b></td><td>Gera confiança e proximidade</td><td>"Como é feito o nosso brownie"</td></tr>
+        <tr><td><b>Quebrar objeção</b></td><td>Responde o que impede a compra</td><td>"Por que o nosso preço é esse"</td></tr>
+        <tr><td><b>Vender</b></td><td>Oferta direta com chamada para ação</td><td>"Promoção de sexta: chama no WhatsApp"</td></tr>
+      </tbody>
+    </table>
+    <p>Uma boa proporção para começar: a cada 4 posts, 1 de cada tipo. Quem só posta venda cansa o seguidor. Quem nunca posta venda não vende.</p>
+
+    <h3>Função 1: Ideias</h3>
+    <p>O segredo para ter boas ideias com o ChatGPT é <mark>dar matéria-prima de verdade</mark>. Ideia genérica nasce de pedido genérico. Antes de pedir, entreviste o cliente.</p>
+    <h4>A entrevista de 15 minutos</h4>
+    <ul>
+      <li>Qual é o produto ou serviço que mais vende?</li>
+      <li>Quais perguntas os clientes sempre fazem?</li>
+      <li>O que faz as pessoas desistirem de comprar?</li>
+      <li>O que vocês fazem diferente da concorrência?</li>
+      <li>Como o negócio começou? Tem alguma história marcante?</li>
+      <li>Quem grava os vídeos, e com quanta vergonha?</li>
+    </ul>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt de ideias</span>Você é um estrategista de conteúdo para pequenos negócios. Crie 30 ideias de Reels para [NEGÓCIO], que vende [PRODUTO OU SERVIÇO] em [CIDADE]. Informações da entrevista com o dono: [RESPOSTAS]. Divida em 4 grupos: ensinar, bastidores, quebrar objeções e vender. Cada ideia em uma linha, com título curto. Priorize ideias fáceis de gravar com celular.</div>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt de datas comemorativas</span>Liste as datas comemorativas e sazonais dos próximos 3 meses que fazem sentido para [NEGÓCIO] no Brasil. Para cada data, sugira uma ideia de promoção e uma ideia de Reels.</div>
+
+    <h3>Função 2: Roteiros</h3>
+    <p>Ideia sem roteiro vira vídeo enrolado. O roteiro é o que transforma uma boa ideia num vídeo que prende do começo ao fim.</p>
+    <h4>A anatomia de um roteiro que prende</h4>
+    <ol class="st">
+      <li><b>Gancho (0 a 3 segundos)</b>A frase que faz a pessoa parar de rolar a tela. Sem gancho, o resto não importa.</li>
+      <li><b>Desenvolvimento (3 a 30 segundos)</b>A entrega do que o gancho prometeu. Curto, direto, com cortes rápidos.</li>
+      <li><b>Chamada para ação (final)</b>O que a pessoa deve fazer agora: comentar, salvar, chamar no WhatsApp.</li>
+    </ol>
+    <h4>5 modelos de gancho que funcionam</h4>
+    <ul>
+      <li><b>O alerta:</b> "Se você faz isso no seu cabelo, para agora."</li>
+      <li><b>O segredo:</b> "Ninguém te conta isso sobre brownie."</li>
+      <li><b>O erro:</b> "O erro que faz a sua pele envelhecer mais rápido."</li>
+      <li><b>O teste:</b> "Eu testei e o resultado me surpreendeu."</li>
+      <li><b>A pergunta:</b> "Você sabe por que o seu bolo afunda no meio?"</li>
+    </ul>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt de roteiro</span>Transforme as ideias [NÚMEROS ESCOLHIDOS] em roteiros de Reels de até 40 segundos. Para cada roteiro entregue: 5 opções de gancho para os 3 primeiros segundos, texto que aparece na tela, o que mostrar em cada cena, fala completa e chamada para ação final. Linguagem simples, do jeito que o dono do negócio falaria. Pense que quem vai gravar é o próprio dono, com o celular.</div>
+
+    <h3>Função 3: Legendas e calendário</h3>
+    <p>O roteiro faz a pessoa assistir. A legenda faz a pessoa agir. E o calendário garante que o negócio não suma por semanas.</p>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt de legendas</span>Escreva uma legenda para cada roteiro acima. Regras: no máximo 4 linhas, primeira linha que desperte curiosidade, chamada para ação clara no final e no máximo 5 hashtags relevantes para [CIDADE] e [NICHO].</div>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt de calendário do mês</span>Monte um calendário de conteúdo para [NEGÓCIO] no mês de [MÊS], com [NÚMERO] posts por semana. Use os roteiros que criamos e complete com posts de foto e stories. Entregue em tabela: data, dia da semana, tipo de conteúdo, formato, título e o que gravar ou fotografar.</div>
+
+    <h3>Função 4: Imagens de apoio</h3>
+    <p>O ChatGPT também cria imagens. Use isso pra <b>apoio</b>: fundos para stories, ilustrações para posts de dica, artes para promoções. Para mostrar o produto, use sempre foto real. Cliente que compra brownie quer ver o brownie de verdade, não um desenho perfeito demais.</p>
+
+    <h3>Passo a passo: 8 roteiros em uma tarde</h3>
+    <ol class="st">
+      <li><b>Entreviste o cliente</b>15 minutos com as perguntas acima.</li>
+      <li><b>Gere 30 ideias</b>Use o prompt de ideias.</li>
+      <li><b>Escolha as 8 melhores</b>As que têm mais a cara do cliente e são fáceis de gravar.</li>
+      <li><b>Transforme em roteiro</b>Com 5 opções de gancho em cada.</li>
+      <li><b>Escreva as legendas</b>Uma por roteiro.</li>
+      <li><b>Monte o calendário</b>Duas ou três postagens por semana já é um ótimo começo.</li>
+      <li><b>Entregue organizado</b>Tabela com data, roteiro, o que gravar e legenda. Cliente organizado renova contrato.</li>
+    </ol>
+    <div class="box"><span class="lb">Dica de quem usa todo dia</span><p>O gancho é a parte mais importante do vídeo. Sempre peça várias opções e escolha a mais forte. Se nos 3 primeiros segundos a pessoa não parar, o resto não importa.</p></div>
+    <div class="box lt"><span class="lb">Erros comuns</span><ul><li>Pedir ideias sem entrevistar o cliente.</li><li>Só postar conteúdo de venda.</li><li>Entregar roteiro difícil de gravar.</li><li>Usar imagem gerada por IA no lugar da foto real do produto.</li><li>Copiar a legenda sem ler: sempre ajuste pro jeito do cliente falar.</li></ul></div>
+    <div class="qz" data-a="1"><h4>Teste rápido</h4><p>Onde deve ficar o gancho de um Reels?</p><button>No final, junto com a chamada para ação</button><button>Nos 3 primeiros segundos</button><button>Só na legenda</button><div class="fb" aria-live="polite"></div></div>
+    <div class="dz" data-id="d6"><h4>Desafio <span>06</span>: prove em você</h4><p>Antes de vender roteiro, mostre que funciona no seu próprio perfil.</p>
+      <label><input type="checkbox"><span>Configure as instruções personalizadas do ChatGPT.</span></label>
+      <label><input type="checkbox"><span>Responda você mesmo a entrevista de 15 minutos sobre o seu serviço.</span></label>
+      <label><input type="checkbox"><span>Gere 30 ideias de vídeo e escolha as 3 melhores.</span></label>
+      <label><input type="checkbox"><span>Transforme as 3 em roteiro, com 5 opções de gancho cada.</span></label>
+      <label><input type="checkbox"><span>Grave, edite com o Claude e poste 1 vídeo no seu Instagram.</span></label>
+      <label><input type="checkbox"><span>Monte um calendário de 2 semanas para o seu perfil.</span></label>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CAP 7 ============ -->
+<section class="pg" id="cap7" data-t="O time trabalhando junto" data-d="Um cliente do primeiro contato à entrega, com as três IAs em cada etapa.">
+  <div class="op noimg"><div class="op-t"><div class="num">07</div><h2>O time trabalhando junto</h2><p class="lead">Um funcionário sozinho ajuda. Um time inteiro muda o seu negócio.</p><button class="lis" data-ls>Ouvir este capítulo</button></div></div>
+  <div class="body">
+    <p class="dc">Agora que você conhece a Muse, o Claude e o ChatGPT, vou te mostrar como eles trabalham juntos num caso completo, do primeiro contato até a entrega do mês. Vamos usar como exemplo uma doceria de bairro.</p>
+    <h3>Semana 1: encontrar e conquistar</h3>
+    <ol class="st">
+      <li><b>Muse encontra e analisa</b>A Muse monta a lista de docerias da cidade e analisa o perfil de cada uma. Ela descobre uma doceria com brownie lindo, mas que posta pouco e não tem link de WhatsApp na bio.</li>
+      <li><b>Muse prepara a abordagem</b>Ela escreve uma mensagem elogiando o brownie e citando a melhoria do link. Você envia. A dona responde e aceita o diagnóstico gratuito.</li>
+      <li><b>ChatGPT prepara a reunião</b>Antes da conversa, o ChatGPT cria 10 ideias de Reels só para essa doceria. Você chega na reunião já trabalhando. A dona fica impressionada.</li>
+      <li><b>Claude monta a proposta</b>O Claude organiza uma proposta clara com o que está incluso, prazo e valor. A dona fecha o pacote.</li>
+    </ol>
+    <h3>Semana 2: produzir</h3>
+    <ol class="st">
+      <li><b>ChatGPT cria o conteúdo</b>30 ideias, 8 roteiros, legendas e o calendário do mês.</li>
+      <li><b>Claude cria e edita</b>A página com cardápio, fotos e botão de WhatsApp, a bio revisada, o roteiro de atendimento e a edição dos vídeos gravados.</li>
+      <li><b>Você revisa e grava</b>Você confere tudo, ajusta o que soou artificial e grava ou orienta a gravação dos vídeos.</li>
+    </ol>
+    <h3>Semanas 3 e 4: entregar e manter</h3>
+    <ol class="st">
+      <li><b>Entrega</b>Você entrega o pacote organizado e publica o site.</li>
+      <li><b>Muse gerencia</b>A Muse lembra você das datas de postagem, da cobrança e do dia de mandar o resumo do mês.</li>
+      <li><b>Renovação</b>No fim do mês, você manda um resumo do que foi feito e propõe o próximo mês.</li>
+    </ol>
+    <table class="stack">
+      <thead><tr><th>Etapa</th><th>Quem faz</th><th>Seu papel</th></tr></thead>
+      <tbody>
+        <tr><td>Achar cliente</td><td>Muse</td><td>Escolher o nicho e enviar as mensagens</td></tr>
+        <tr><td>Analisar o negócio</td><td>Muse</td><td>Conferir e complementar</td></tr>
+        <tr><td>Ideias e roteiros</td><td>ChatGPT</td><td>Escolher as melhores e adaptar</td></tr>
+        <tr><td>Textos, site e proposta</td><td>Claude</td><td>Revisar e entregar</td></tr>
+        <tr><td>Agenda e retornos</td><td>Muse</td><td>Cumprir os prazos</td></tr>
+        <tr><td>Relacionamento</td><td>Você</td><td>Tudo: é aqui que você ganha o cliente</td></tr>
+      </tbody>
+    </table>
+    <p class="q">Você não é o funcionário que faz tudo. Você é o chefe que coordena o time.</p>
+    <p>Repare numa coisa: em nenhum momento a IA conversou com a cliente no seu lugar. Quem cria a relação é você. A IA faz o trabalho pesado nos bastidores para sobrar tempo para o que só você faz: entender pessoas e cuidar delas.</p>
+    <div class="qz" data-a="2"><h4>Teste rápido</h4><p>No exemplo da doceria, quem cria a relação com a cliente?</p><button>A Muse, pelo WhatsApp</button><button>O Claude, pela proposta</button><button>Você, com o time de IA nos bastidores</button><div class="fb" aria-live="polite"></div></div>
+    <div class="dz" data-id="d7"><h4>Desafio <span>07</span>: monte o seu fluxo</h4><p>Desenhe o seu próprio processo, do contato à entrega.</p>
+      <label><input type="checkbox"><span>Escolha 1 serviço principal para vender, como pacote de roteiros ou site.</span></label>
+      <label><input type="checkbox"><span>Escreva no caderno qual IA faz cada etapa desse serviço.</span></label>
+      <label><input type="checkbox"><span>Crie uma conversa fixa em cada IA com as instruções base desse serviço.</span></label>
+      <label><input type="checkbox"><span>Faça uma entrega de teste completa usando o seu próprio perfil como cliente.</span></label>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CAP 8 ============ -->
+<section class="pg" id="cap8" data-t="Abordagem e objeções" data-d="Como conversar com o dono do negócio e responder o 'tá caro' e o 'vou pensar'.">
+  <div class="op"><div class="op-t"><div class="num">08</div><h2>Abordagem e objeções</h2><p class="lead">Vender não é empurrar. É mostrar que você entendeu o problema melhor que ninguém.</p><button class="lis" data-ls>Ouvir este capítulo</button></div><div class="op-i"><img src="img/restaurante.jpg" alt="Kaique em um restaurante" loading="lazy"></div></div>
+  <div class="body">
+    <p class="dc">A parte que mais assusta quem está começando é a conversa com o cliente. Medo de incomodar, medo de ouvir não, medo de não saber responder. Neste capítulo eu te dou as frases e o caminho, pra você entrar na conversa preparado.</p>
+    <h3>O caminho de uma boa conversa</h3>
+    <ol class="st">
+      <li><b>Primeiro contato</b>Mensagem curta, personalizada, com um elogio verdadeiro e uma melhoria específica. O objetivo não é vender: é conseguir uma conversa.</li>
+      <li><b>Diagnóstico</b>Uma conversa de 10 minutos, por ligação ou vídeo. Você pergunta mais do que fala. Quer entender o problema do dono.</li>
+      <li><b>Demonstração</b>Mostre algo pronto: ideias, um site de exemplo, uma bio reescrita. Quem vê o trabalho entende o valor.</li>
+      <li><b>Proposta</b>Duas opções, preço claro, prazo e o que está incluso.</li>
+      <li><b>Acompanhamento</b>Se não respondeu, retome em 3 dias e depois em 7 dias. Com educação e sem pressão.</li>
+    </ol>
+    <h3>As perguntas do diagnóstico</h3>
+    <ul>
+      <li>"Hoje, de onde vem a maioria dos seus clientes?"</li>
+      <li>"O que você mais gostaria de melhorar no seu Instagram?"</li>
+      <li>"Quanto tempo por semana você consegue dedicar às redes sociais?"</li>
+      <li>"Se o seu digital estivesse funcionando do jeito que você quer, o que mudaria no seu negócio?"</li>
+    </ul>
+    <p>Anote as respostas. Elas viram o contexto que você vai passar para as IAs, e também os argumentos da sua proposta.</p>
+    <h3>As 4 objeções mais comuns e como responder</h3>
+    <h4>"Tá caro."</h4>
+    <p>Não discuta o preço, mostre o valor. "Entendo. Quanto custa pra você um cliente que deixa de chamar porque não achou o seu WhatsApp? Se esse trabalho trouxer dois ou três clientes a mais por mês, ele já se paga." Se ainda assim não couber, ofereça o pacote menor, nunca o mesmo pacote mais barato.</p>
+    <h4>"Meu sobrinho faz isso pra mim."</h4>
+    <p>"Que bom que você já tem ajuda. A diferença é que eu trabalho com método, calendário e entrega garantida todo mês. Se quiser, posso deixar um diagnóstico gratuito pra vocês dois usarem."</p>
+    <h4>"Vou pensar."</h4>
+    <p>"Claro. Pra te ajudar a pensar, qual é a sua maior dúvida hoje: o valor, o prazo ou se vai dar resultado?" Muitas vezes, o "vou pensar" esconde uma dúvida específica que você consegue responder ali mesmo.</p>
+    <h4>"Já tentei e não deu certo."</h4>
+    <p>"Faz sentido ficar com o pé atrás. O que foi feito daquela vez?" Ouça com atenção. Depois mostre o que você faria de diferente, com base no que ele contou.</p>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt para treinar objeções</span>Faça o papel de um dono de [NICHO] desconfiado que está recebendo a minha proposta de [SERVIÇO] por [VALOR]. Coloque objeções reais, uma de cada vez, e espere a minha resposta. No final, me dê uma nota de 0 a 10 para cada resposta e diga como eu poderia melhorar.</div>
+    <div class="box"><span class="lb">Postura</span><p>Você não está pedindo favor. Você está oferecendo uma solução para um problema real. Fale com a calma de quem sabe o que está fazendo, porque depois deste ebook você vai saber.</p></div>
+    <div class="qz" data-a="0"><h4>Teste rápido</h4><p>Qual é o objetivo da primeira mensagem?</p><button>Conseguir uma conversa, não vender</button><button>Mandar a tabela de preços</button><button>Fechar o contrato na hora</button><div class="fb" aria-live="polite"></div></div>
+    <div class="dz" data-id="d8"><h4>Desafio <span>08</span>: treino de conversa</h4><p>Treine antes da luta de verdade.</p>
+      <label><input type="checkbox"><span>Use o prompt de objeções e treine com a IA até tirar nota 8 ou mais.</span></label>
+      <label><input type="checkbox"><span>Escreva no caderno a sua resposta para cada uma das 4 objeções, com as suas palavras.</span></label>
+      <label><input type="checkbox"><span>Marque pelo menos 1 conversa de diagnóstico com um negócio da sua lista.</span></label>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CAP 9 ============ -->
+<section class="pg" id="cap9" data-t="Quanto cobrar e como receber" data-d="Tabela de preços, proposta, contrato simples, cobrança e como transformar cliente em mensalidade.">
+  <div class="op noimg"><div class="op-t"><div class="num">09</div><h2>Quanto cobrar e como receber</h2><p class="lead">O cliente paga pelo resultado, não pelas horas que você trabalhou.</p><button class="lis" data-ls>Ouvir este capítulo</button></div></div>
+  <div class="body">
+    <p class="dc">O erro número um de quem começa é cobrar pouco demais porque "foi a IA que fez". Errado. O cliente não está pagando pelas suas horas. Ele está pagando por um problema resolvido. Se o trabalho tem qualidade, o preço precisa refletir isso.</p>
+    <h3>Tabela de preços para começar</h3>
+    <table class="stack">
+      <thead><tr><th>Serviço</th><th>O que entrega</th><th style="text-align:right">Faixa sugerida</th></tr></thead>
+      <tbody>
+        <tr><td>Diagnóstico de Instagram</td><td>Análise completa com melhorias</td><td class="n">R$ 80 a 150</td></tr>
+        <tr><td>Revisão de textos</td><td>Bio, cardápio, apresentação</td><td class="n">R$ 100 a 250</td></tr>
+        <tr><td>Roteiro de atendimento</td><td>Respostas prontas de WhatsApp</td><td class="n">R$ 150 a 300</td></tr>
+        <tr><td>Edição de Reels</td><td>Cortes, legendas e ajustes</td><td class="n">R$ 25 a 60/vídeo</td></tr>
+        <tr><td>Pacote de roteiros</td><td>8 roteiros de Reels por mês</td><td class="n">R$ 200 a 400/mês</td></tr>
+        <tr><td>Calendário + legendas</td><td>Planejamento e textos do mês</td><td class="n">R$ 250 a 500/mês</td></tr>
+        <tr><td>Site de uma página</td><td>Landing page publicada</td><td class="n">R$ 500 a 1.200</td></tr>
+        <tr><td>Pacote completo</td><td>Roteiros, legendas e página</td><td class="n">R$ 600 a 1.500/mês</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Valores sugeridos para quem está começando. Ajuste ao tamanho da sua cidade e do cliente, e suba conforme ganhar experiência e resultados para mostrar.</p>
+    <h3>Venda serviço avulso, construa mensalidade</h3>
+    <p>Serviço avulso paga as contas do mês. <mark>Mensalidade constrói renda</mark>. Use os serviços avulsos, como o diagnóstico e o site, como porta de entrada. Depois ofereça um plano mensal de conteúdo. Cinco clientes pagando todo mês valem mais do que vinte serviços soltos, porque você não precisa recomeçar do zero todo mês.</p>
+    <h3>Como montar a proposta</h3>
+    <ol class="st">
+      <li><b>O problema</b>O que você identificou no diagnóstico, com as palavras do próprio cliente.</li>
+      <li><b>A solução</b>O que você vai entregar, em itens claros.</li>
+      <li><b>Duas opções</b>Um pacote básico e um completo. Quando a pessoa tem opção, ela pensa em "qual" e não em "se".</li>
+      <li><b>Prazo e alterações</b>Quando entrega e quantas alterações estão incluídas.</li>
+      <li><b>Pagamento</b>50% para começar e 50% na entrega. Em plano mensal, pagamento antecipado todo mês.</li>
+    </ol>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt de proposta</span>Crie uma proposta comercial curta e profissional para [NEGÓCIO]. Problema identificado: [O QUE VOCÊ NOTOU]. Opção 1: [PACOTE BÁSICO] por [VALOR]. Opção 2: [PACOTE COMPLETO] por [VALOR]. Inclua: o que está incluso em cada opção, prazo de entrega, [NÚMERO] alterações incluídas, pagamento com 50% de entrada e 50% na entrega, e os próximos passos. Tom próximo, sem palavras difíceis.</div>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt de contrato simples</span>Escreva um contrato simples de prestação de serviços de marketing entre [SEU NOME] e [CLIENTE]. Serviço: [SERVIÇO]. Valor: [VALOR]. Forma de pagamento: [FORMA]. Prazo: [PRAZO]. Inclua: o que está e o que não está incluso, número de alterações, prazo para o cliente enviar materiais, cancelamento com aviso de 30 dias e uso das imagens no meu portfólio. Linguagem clara.</div>
+    <div class="box lt"><span class="lb">Importante</span><p>Um contrato gerado por IA é um ponto de partida, não substitui a orientação de um advogado. Para contratos maiores, vale uma revisão profissional. Se você vai faturar com frequência, pesquise também como se formalizar como MEI.</p></div>
+    <h3>Como subir o preço</h3>
+    <p>Comece na faixa mais baixa enquanto monta portfólio. A cada três clientes satisfeitos, suba um degrau. Clientes novos já entram no preço novo. Clientes antigos recebem aviso com 30 dias de antecedência. Quem entrega bem e com constância sempre consegue cobrar mais.</p>
+    <div class="qz" data-a="0"><h4>Teste rápido</h4><p>Qual é a forma mais segura de receber por um serviço avulso?</p><button>50% para começar e 50% na entrega</button><button>Tudo depois da entrega</button><button>Fazer de graça e torcer pro cliente pagar</button><div class="fb" aria-live="polite"></div></div>
+    <div class="dz" data-id="d9"><h4>Desafio <span>09</span>: sua tabela</h4><p>Saia deste capítulo com o seu produto pronto para vender.</p>
+      <label><input type="checkbox"><span>Defina os 2 pacotes que você vai vender e o preço de cada um.</span></label>
+      <label><input type="checkbox"><span>Crie o seu modelo de proposta com o Claude.</span></label>
+      <label><input type="checkbox"><span>Crie o seu modelo de contrato simples.</span></label>
+      <label><input type="checkbox"><span>Envie uma proposta real para um negócio da sua lista.</span></label>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CAP 10 ============ -->
+<section class="pg" id="cap10" data-t="Plano de 7 dias e próximos passos" data-d="O treino final: uma missão por dia até a primeira proposta, e o que fazer depois.">
+  <div class="op"><div class="op-t"><div class="num">10</div><h2>Plano de 7 dias e próximos passos</h2><p class="lead">Chega de teoria. Agora é treino de verdade.</p><button class="lis" data-ls>Ouvir este capítulo</button></div><div class="op-i"><img src="img/por-do-sol.jpg" alt="Kaique em um campo ao pôr do sol" loading="lazy"></div></div>
+  <div class="body">
+    <p class="dc">Você conheceu o time, aprendeu a comandar cada funcionário, viu como eles trabalham juntos, treinou a conversa e montou a sua tabela de preços. Agora vem a parte que separa quem lê de quem fatura: a execução. Sete dias, uma missão por dia, uma hora por dia.</p>
+    <div class="dz" data-id="d10"><h4>Desafio <span>final</span>: 7 dias</h4><p>Uma missão por dia. Sem pular.</p>
+      <label><input type="checkbox"><span><b>Dia 1:</b> escolha o seu nicho e o seu serviço principal.</span></label>
+      <label><input type="checkbox"><span><b>Dia 2:</b> monte a sua lista de 20 negócios com a Muse.</span></label>
+      <label><input type="checkbox"><span><b>Dia 3:</b> analise 5 perfis e prepare as abordagens.</span></label>
+      <label><input type="checkbox"><span><b>Dia 4:</b> envie as mensagens e poste 1 vídeo seu feito com o ChatGPT.</span></label>
+      <label><input type="checkbox"><span><b>Dia 5:</b> crie 1 demonstração com o Claude: um site ou uma bio reescrita.</span></label>
+      <label><input type="checkbox"><span><b>Dia 6:</b> faça o segundo contato com quem não respondeu.</span></label>
+      <label><input type="checkbox"><span><b>Dia 7:</b> envie pelo menos 1 proposta com preço.</span></label>
+    </div>
+    <h3>E se no sétimo dia ninguém fechou?</h3>
+    <p>Tudo bem. Lutador não desiste no primeiro round. O primeiro cliente é o mais difícil, porque você ainda não tem portfólio nem confiança. Repita o ciclo com uma lista nova. O que traz o primeiro "sim" é o número de conversas, e o primeiro "sim" muda tudo.</p>
+    <h3>Os próximos 30 dias</h3>
+    <ul>
+      <li><b>Semana 1:</b> o plano de 7 dias acima.</li>
+      <li><b>Semana 2:</b> mais 20 negócios na lista e 10 novas abordagens.</li>
+      <li><b>Semana 3:</b> primeira entrega impecável. Peça um depoimento real ao cliente.</li>
+      <li><b>Semana 4:</b> transforme o primeiro trabalho em portfólio e use como prova nas próximas abordagens.</li>
+    </ul>
+    <figure class="ph duo"><img src="img/cristo.jpg" alt="Kaique no Cristo Redentor" loading="lazy"><img src="img/restaurante.jpg" alt="Kaique em um restaurante ao ar livre" loading="lazy"></figure>
+    <h3>Onde isso pode te levar</h3>
+    <p>Eu comecei sem nada, com um celular, no meio de uma pandemia. Hoje tenho uma agência, um time de pessoas e um time de inteligência artificial trabalhando comigo. Não foi sorte. Foi treino, todo dia, um pouco.</p>
+    <p>Você agora tem o mesmo time que eu uso. A Muse para achar cliente. O Claude para criar com qualidade. O ChatGPT para nunca faltar ideia. O que falta é o chefe tomar a decisão de começar.</p>
+    <p class="q">Seu primeiro funcionário já está contratado. Agora vai trabalhar.</p>
+    <p>Me conta como foi o seu desafio. Me chama no Instagram: <a href="https://instagram.com/eukaiquebelarmino">@eukaiquebelarmino</a>. Eu leio as mensagens.</p>
+    <p>Um abraço, e bom treino.<br><b>Kaique Belarmino</b></p>
+  </div>
+</section>
+
+<nav class="nav" id="nav" aria-label="Navegação entre páginas"><button id="nPrev"><small>Anterior</small><span></span></button><button class="nx" id="nNext"><small>Próximo</small><span></span></button></nav>
+<div style="max-width:700px;margin:0 auto;padding:0 max(5vw,20px) 30px"><button class="dn" id="bDone">Marcar capítulo como concluído</button></div>
+
+<style>
+.player{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--k);color:var(--w);border-top:3px solid var(--g);transform:translateY(110%);transition:transform .25s}
+.player.on{transform:none}
+.pin{max-width:900px;margin:auto;display:flex;align-items:center;gap:8px;padding:10px max(3vw,12px)}
+.pinfo{flex:1;font:500 13px/1.3 Archivo}.pinfo b{display:block;font:900 15px Archivo;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pinfo span{color:#9A9A9A}
+.pb{width:44px;height:44px;border:1px solid #333;background:var(--k2);color:var(--w);font-size:16px;flex:none}
+.pb.m{background:var(--g);color:var(--k);border:0;width:52px;height:52px;font-size:19px}
+.sp{width:auto;min-width:56px;padding:0 8px;font:900 14px Archivo}
+@media(max-width:480px){.pinfo span{display:none}}
+</style>
+<div class="player" id="player" aria-label="Player de áudio">
+  <div class="pin">
+    <button class="pb" id="pPrev" aria-label="Trecho anterior">⏮</button>
+    <button class="pb m" id="pPlay" aria-label="Tocar ou pausar">▶</button>
+    <button class="pb" id="pNext" aria-label="Próximo trecho">⏭</button>
+    <div class="pinfo"><b id="pT">Ouvir o ebook</b><span id="pS">Leitura em voz alta</span></div>
+    <button class="pb sp" id="pSpd" aria-label="Velocidade">1x</button>
+    <button class="pb" id="pX" aria-label="Fechar player">✕</button>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const S={get(k,d){try{const v=localStorage.getItem('fia2:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('fia2:'+k,JSON.stringify(v))}catch(e){}}};
+const pages=$$('section.pg'),order=pages.map(p=>p.id),chs=pages.filter(p=>p.dataset.d);
+let cur=null,done=S.get('done',{});
+
+/* sumário */
+const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toc=()=>{const list=pages.filter(p=>p.dataset.d);
+  $('#tl').innerHTML=list.map(p=>{const n=p.id==='intro'?'00':String(p.id.slice(3)).padStart(2,'0');const ok=done[p.id];
+    return `<li><a href="#${p.id}"><span class="tn">${n}</span><span><span class="tt">${esc(p.dataset.t)}</span><span class="td" style="display:block">${esc(p.dataset.d)}</span></span><span class="ts ${ok?'ok':''}">${ok?'✓ Concluído':'Ler'}</span></a></li>`}).join('');
+  const n=chs.filter(c=>done[c.id]).length;$('#ptxt').textContent=`${n} de ${chs.length} capítulos concluídos`;$('#pbar').style.width=(n/chs.length*100)+'%'};
+
+/* páginas */
+const nav=$('#nav'),bDone=$('#bDone');
+const show=id=>{if(!order.includes(id))id='capa';
+  pages.forEach(p=>p.classList.toggle('on',p.id===id));cur=id;const i=order.indexOf(id);
+  const pv=pages[i-1],nx=pages[i+1];
+  $('#nPrev').disabled=!pv;$('#nNext').disabled=!nx;
+  $('#nPrev span').textContent=pv?pv.dataset.t:'';$('#nNext span').textContent=nx?nx.dataset.t:'';
+  nav.style.display=id==='capa'?'none':'';
+  const isCh=!!pages[i].dataset.d;bDone.parentElement.style.display=isCh?'':'none';
+  bDone.classList.toggle('ok',!!done[id]);bDone.textContent=done[id]?'✓ Capítulo concluído':'Marcar capítulo como concluído';
+  $('#bar').style.width=(i/(order.length-1)*100)+'%';
+  if(id==='sumario')toc();
+  S.set('page',id);scrollTo(0,0);buildItems()};
+const go=id=>{if(location.hash.slice(1)===id)show(id);else location.hash=id};
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+$('#nPrev').onclick=()=>go(order[order.indexOf(cur)-1]);
+$('#nNext').onclick=()=>go(order[order.indexOf(cur)+1]);
+$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('#bToc').onclick=()=>go('sumario');
+bDone.onclick=()=>{done[cur]=!done[cur];S.set('done',done);show(cur)};
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'&&!$('#nNext').disabled)$('#nNext').click();if(e.key==='ArrowLeft'&&!$('#nPrev').disabled)$('#nPrev').click()});
+
+/* desafios */
+let dz=S.get('dz',{});
+$$('.dz').forEach(b=>$$('label',b).forEach((l,i)=>{const c=l.querySelector('input'),k=b.dataset.id+'-'+i;c.checked=!!dz[k];l.classList.toggle('done',c.checked);c.addEventListener('change',()=>{dz[k]=c.checked;S.set('dz',dz);l.classList.toggle('done',c.checked)})}));
+
+/* testes */
+$$('.qz').forEach(q=>{const a=+q.dataset.a,bs=$$('button',q),fb=q.querySelector('.fb');bs.forEach((b,i)=>b.onclick=()=>{bs.forEach(x=>x.classList.remove('r','x'));b.classList.add(i===a?'r':'x');fb.textContent=i===a?'Correto.':'Ainda não. Releia o capítulo e tente de novo.'})});
+
+/* copiar */
+$$('.pm .cp').forEach(b=>b.onclick=async()=>{const box=b.parentElement,t=[...box.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
+  try{await navigator.clipboard.writeText(t);b.textContent='Copiado ✓'}catch(e){const r=document.createRange();r.selectNodeContents(box);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selecionado'}setTimeout(()=>b.textContent='Copiar',2000)});
+
+/* áudio */
+const syn=window.speechSynthesis,player=$('#player'),pPlay=$('#pPlay');
+let items=[],idx=0,playing=false,rate=S.get('rate',1),voice=null,utt=null;$('#pSpd').textContent=rate+'x';
+const pick=()=>{if(!syn)return;const v=syn.getVoices();voice=v.find(x=>/pt[-_]BR/i.test(x.lang)&&/google|natural|online|luciana|francisca/i.test(x.name))||v.find(x=>/pt[-_]BR/i.test(x.lang))||v.find(x=>/^pt/i.test(x.lang))||null};
+if(syn){pick();syn.onvoiceschanged=pick}
+function buildItems(){const p=document.getElementById(cur);items=p?$$(':is(h2,h3,h4,p,li)',p).filter(e=>!e.closest('.dz,.qz,.pm,.lis,.cover,.toc')&&!e.querySelector('li')&&e.textContent.trim()):[];
+  const pos=S.get('pos',{});idx=pos.p===cur?Math.min(pos.i,items.length-1):0;if(idx<0)idx=0;if(playing)speak();else{items.forEach(e=>e.classList.remove('speak'));info()}}
+const info=()=>{const p=document.getElementById(cur);$('#pT').textContent=p?p.dataset.t:'';$('#pS').textContent=items.length?`Trecho ${idx+1} de ${items.length}`:'Nada para ler nesta página'};
+function speak(){if(!syn){$('#pS').textContent='Seu navegador não tem leitura em voz alta';return}
+  syn.cancel();items.forEach(e=>e.classList.remove('speak'));const el=items[idx];
+  if(!el){const i=order.indexOf(cur),nx=order[i+1];if(nx&&playing){S.set('pos',{p:nx,i:0});go(nx)}else stop();return}
+  el.classList.add('speak');info();S.set('pos',{p:cur,i:idx});
+  const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-110)el.scrollIntoView({block:'center',behavior:'smooth'});
+  const u=new SpeechSynthesisUtterance(el.textContent.replace(/\s+/g,' ').trim());u.lang='pt-BR';if(voice)u.voice=voice;u.rate=rate;utt=u;
+  u.onend=()=>{if(utt!==u||!playing)return;idx++;speak()};syn.speak(u)}
+const play=()=>{player.classList.add('on');if(cur==='capa'||cur==='sumario'){go('intro');playing=true;pPlay.textContent='❚❚';return}playing=true;pPlay.textContent='❚❚';speak()};
+const stop=()=>{playing=false;utt=null;if(syn)syn.cancel();pPlay.textContent='▶'};
+pPlay.onclick=()=>playing?stop():play();
+$('#pNext').onclick=()=>{idx=Math.min(items.length-1,idx+1);playing?speak():(S.set('pos',{p:cur,i:idx}),info())};
+$('#pPrev').onclick=()=>{idx=Math.max(0,idx-1);playing?speak():(S.set('pos',{p:cur,i:idx}),info())};
+const rates=[1,1.25,1.5,2];$('#pSpd').onclick=()=>{rate=rates[(rates.indexOf(rate)+1)%4];S.set('rate',rate);$('#pSpd').textContent=rate+'x';if(playing)speak()};
+$('#pX').onclick=()=>{stop();player.classList.remove('on');items.forEach(e=>e.classList.remove('speak'))};
+$('#bListen').onclick=()=>playing?stop():play();
+$$('[data-ls]').forEach(b=>b.onclick=()=>{idx=0;play()});
+addEventListener('pagehide',()=>{if(syn)syn.cancel()});
+if(!/Android|iPhone|iPad/i.test(navigator.userAgent))setInterval(()=>{if(playing&&syn&&syn.speaking){syn.pause();syn.resume()}},12000);
+
+
+/* progresso na conta da pessoa (nuvem) */
+let cloudT=null,uid=null;
+const saveCloud=()=>{if(!uid||!window.firebase)return;clearTimeout(cloudT);cloudT=setTimeout(()=>{try{firebase.firestore().collection('ebook').doc(uid).set({prog:JSON.stringify({done,dz}),progEm:Date.now()},{merge:true}).catch(()=>{})}catch(e){}},800)};
+const oldSet=S.set;S.set=(k,v)=>{oldSet(k,v);if(k==='done'||k==='dz')saveCloud()};
+const applyDz=()=>$$('.dz').forEach(b=>$$('label',b).forEach((l,i)=>{const c=l.querySelector('input');c.checked=!!dz[b.dataset.id+'-'+i];l.classList.toggle('done',c.checked)}));
+window.EB_OPEN=window.EB_OPEN||[];
+window.EB_OPEN.push(me=>{if(!me||!window.firebase)return;uid=me.uid;
+  firebase.firestore().collection('ebook').doc(uid).get().then(d=>{let c={};try{c=JSON.parse((d.exists&&d.data().prog)||'{}')}catch(e){}
+    done=Object.assign({},c.done||{},done);dz=Object.assign({},c.dz||{},dz);
+    oldSet('done',done);oldSet('dz',dz);applyDz();show(cur);saveCloud()}).catch(()=>{})});
+show(location.hash.slice(1)||S.get('page','capa'));
+}
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="acesso.js?v=1"></script>
+</body>
+</html>

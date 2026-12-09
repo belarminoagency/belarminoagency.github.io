@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seu Primeiro Funcionário é uma IA | Ebook</title>
+<meta name="claude:search" content="Página de vendas de um ebook interativo sobre ganhar dinheiro usando Muse, Claude e ChatGPT como funcionários. Mostra o conteúdo capítulo por capítulo, os recursos do ebook, a história do autor, o preço, a garantia e perguntas frequentes. Visual preto, branco e verde neon com animações ao rolar, no estilo de landing page de infoproduto.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: direto, confiante, energia de treino, sem promessa de dinheiro fácil
+   IDEA: a página é a vitrine do próprio ebook: o livro 3D aparece, abre o sumário e mostra o player
+   PICTURE: livro 3D com a capa real + foto do autor; prompt sendo digitado ao vivo
+   COLOUR and TYPE: preto #0A0A0A, branco, verde neon #2BFF7A; Archivo 900 + Source Serif 4
+   LAYOUT: menu fixo com âncoras, seções alternando preto e branco, barra de compra fixa no celular */
+:root{--k:#0A0A0A;--k2:#151515;--w:#fff;--g:#2BFF7A;--gd:#0B8F3F;--mut:#6A6A6A;--line:#E6E6E6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:74px}
+body{margin:0;background:var(--w);color:var(--k);font:18px/1.65 "Source Serif 4",Georgia,serif;overflow-x:clip}
+h1,h2,h3,h4,.ui,button,.btn{font-family:Archivo,system-ui,sans-serif}
+h1,h2,h3{line-height:1.02;text-wrap:balance;margin:0;letter-spacing:-.03em}
+.wrap{max-width:1160px;margin:auto;padding:0 max(5vw,20px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:0 30px;background:var(--g);color:var(--k);font:900 17px Archivo;text-decoration:none;border:0;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:0 0 0 0 rgba(43,255,122,.6)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px -8px rgba(43,255,122,.7)}
+.btn.pulse{animation:pl 2.2s infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(43,255,122,.55)}70%{box-shadow:0 0 0 18px rgba(43,255,122,0)}100%{box-shadow:0 0 0 0 rgba(43,255,122,0)}}
+:focus-visible{outline:3px solid var(--g);outline-offset:3px}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}.rv.in{opacity:1;transform:none}
+.sec{padding:clamp(64px,9vw,120px) 0}
+.dark{background:var(--k);color:var(--w)}
+.kick{font:700 14px Archivo;color:var(--gd);display:inline-block;margin-bottom:14px}.dark .kick{color:var(--g)}
+.h2{font:900 clamp(34px,5.4vw,64px) Archivo}
+.h2 em{font-style:normal;color:var(--gd)}.dark .h2 em{color:var(--g)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:fixed;top:0;left:0;right:0;z-index:30;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+.nav.s{background:rgba(10,10,10,.94);backdrop-filter:blur(10px);border-color:#222}
+.navin{display:flex;align-items:center;gap:20px;height:68px}
+.logo{font:900 16px Archivo;color:var(--w);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.logo b{color:var(--g)}
+.links{display:flex;gap:4px;margin-left:auto}
+.links a{color:#CFCFCF;text-decoration:none;font:600 14px Archivo;padding:10px 12px;position:relative}
+.links a:hover,.links a.on{color:var(--w)}
+.links a.on::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:2px;background:var(--g)}
+.nbtn{min-height:44px;padding:0 18px;font-size:14px}
+.mb{display:none;margin-left:auto;background:none;border:1px solid #333;color:var(--w);min-height:44px;padding:0 14px;font:700 14px Archivo}
+@media(max-width:900px){.links{display:none;position:absolute;top:68px;left:0;right:0;background:var(--k);flex-direction:column;padding:10px 20px 20px;border-bottom:1px solid #222}.links.open{display:flex}.links a{padding:14px 0;font-size:16px;border-bottom:1px solid #1E1E1E}.links a.on::after{display:none}.mb{display:block}.nbtn{display:none}}
+</style>
+<header class="nav" id="nav">
+  <div class="wrap navin">
+    <a class="logo" href="#topo">Seu Primeiro Funcionário <b>é uma IA</b></a>
+    <nav class="links" id="links" aria-label="Seções">
+      <a href="#time">O time</a><a href="#conteudo">Conteúdo</a><a href="#recursos">Recursos</a><a href="#autor">Autor</a><a href="#oferta">Preço</a><a href="#duvidas">Dúvidas</a>
+    </nav>
+    <a class="btn nbtn" href="#oferta">Quero o ebook</a>
+    <button class="mb" id="mb" aria-expanded="false" aria-controls="links">Menu</button>
+  </div>
+</header>
+
+<style>
+.hero{background:var(--k);color:var(--w);padding:120px 0 80px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;width:780px;height:780px;right:-200px;top:-180px;background:radial-gradient(circle,rgba(43,255,122,.18),transparent 62%);pointer-events:none}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(30px,5vw,70px);align-items:center;position:relative}
+.tag{display:inline-flex;gap:8px;align-items:center;font:700 13px Archivo;border:1px solid #2E2E2E;padding:8px 14px;color:#D8D8D8;margin-bottom:24px}
+.tag i{width:8px;height:8px;background:var(--g);border-radius:50%;animation:bl 1.4s infinite}
+@keyframes bl{50%{opacity:.25}}
+.hero h1{font:900 clamp(44px,7vw,88px)/.95 Archivo}
+.hero h1 span{color:var(--g)}
+.hero .sub{font-size:clamp(19px,2.1vw,23px);color:#CFCFCF;margin:24px 0 32px;max-width:34ch}
+.hcta{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.hcta small{font:500 14px Archivo;color:#9A9A9A}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#262626;margin-top:46px;border:1px solid #262626}
+.stats div{background:var(--k);padding:16px 14px}
+.stats b{display:block;font:900 clamp(28px,3.4vw,40px)/1 Archivo;color:var(--g)}
+.stats span{font:600 13px Archivo;color:#AFAFAF}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stage{perspective:1400px;display:grid;place-items:center;min-height:520px;position:relative}
+.book{position:relative;width:min(330px,72vw);aspect-ratio:3/4.3;transform-style:preserve-3d;transform:rotateY(-24deg) rotateX(6deg);transition:transform .25s ease-out;animation:fl 6s ease-in-out infinite}
+@keyframes fl{50%{translate:0 -14px}}
+.face{position:absolute;inset:0;background:var(--k);border:1px solid #2A2A2A;overflow:hidden;box-shadow:30px 40px 80px rgba(0,0,0,.6)}
+.face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.face .ct{position:absolute;inset:0;padding:26px 22px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(0deg,rgba(10,10,10,.95) 8%,rgba(10,10,10,.1) 60%)}
+.face .ed{font:700 11px Archivo;color:var(--g)}
+.face h3{font:900 34px/.95 Archivo}.face h3 span{color:var(--g);display:block}
+.face .au{font:700 12px Archivo;border-top:2px solid var(--g);padding-top:8px}
+.spine{position:absolute;top:0;bottom:0;left:0;width:34px;background:#0F0F0F;transform:rotateY(-90deg);transform-origin:left;border:1px solid #222}
+.pages{position:absolute;top:6px;bottom:6px;right:0;width:30px;background:repeating-linear-gradient(90deg,#f2f2f2 0 2px,#d9d9d9 2px 3px);transform:rotateY(90deg) translateZ(-1px);transform-origin:right}
+.chip{position:absolute;background:var(--w);color:var(--k);font:700 14px Archivo;padding:10px 14px;box-shadow:0 14px 30px rgba(0,0,0,.35);display:flex;gap:8px;align-items:center;animation:fl 5s ease-in-out infinite}
+.chip b{color:var(--gd)}
+.c1{left:-4%;top:8%}.c2{right:-6%;top:68%;animation-delay:-1.6s}.c3{left:4%;bottom:8%;animation-delay:-3s}
+@media(max-width:900px){.hgrid{grid-template-columns:1fr}.stage{min-height:440px;order:-1}.hero{padding-top:96px}}
+@media(max-width:480px){.chip{font-size:12px;padding:8px 10px}}
+</style>
+<section class="hero" id="topo">
+  <div class="wrap hgrid">
+    <div>
+      <div class="tag rv"><i></i>Ebook interativo com áudio</div>
+      <h1 class="rv">Seu Primeiro Funcionário <span>é uma IA</span></h1>
+      <p class="sub rv">Aprenda a usar Muse, Claude e ChatGPT como um time de verdade e comece a vender serviços para negócios da sua cidade.</p>
+      <div class="hcta rv"><a class="btn pulse" href="#oferta">Quero começar agora</a><small>Acesso imediato · Garantia de 7 dias</small></div>
+      <div class="stats rv">
+        <div><b data-n="11">0</b><span>capítulos</span></div>
+        <div><b data-n="22">0</b><span>prompts prontos</span></div>
+        <div><b data-n="49">0</b><span>tarefas práticas</span></div>
+        <div><b data-n="3">0</b><span>IAs no time</span></div>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <div class="book" id="book">
+        <div class="spine"></div><div class="pages"></div>
+        <div class="face"><img src="img/capa.jpg" alt=""><div class="ct"><div class="ed">EBOOK · EDIÇÃO 2026</div><div><h3>Seu Primeiro Funcionário <span>é uma IA</span></h3></div><div class="au">Kaique Belarmino</div></div></div>
+      </div>
+      <div class="chip c1">▶ <span>Ouça enquanto <b>trabalha</b></span></div>
+      <div class="chip c2">✓ <span><b>Desafio</b> concluído</span></div>
+      <div class="chip c3">⧉ <span>Prompt <b>copiado</b></span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.mq{background:var(--g);color:var(--k);overflow:hidden;white-space:nowrap;padding:16px 0;font:900 clamp(18px,2.4vw,26px) Archivo}
+.mq div{display:inline-block;animation:mq 30s linear infinite}
+.mq span{margin:0 26px}
+@keyframes mq{to{transform:translateX(-50%)}}
+</style>
+<div class="mq" aria-hidden="true"><div><span>Prospecta</span>✦<span>Analisa</span>✦<span>Gerencia</span>✦<span>Edita</span>✦<span>Cria</span>✦<span>Configura</span>✦<span>Ideias</span>✦<span>Roteiros</span>✦<span>Prospecta</span>✦<span>Analisa</span>✦<span>Gerencia</span>✦<span>Edita</span>✦<span>Cria</span>✦<span>Configura</span>✦<span>Ideias</span>✦<span>Roteiros</span>✦</div></div>
+
+<style>
+.pgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(30px,6vw,80px);align-items:start}
+.pains{list-style:none;padding:0;margin:0}
+.pains li{display:flex;gap:16px;padding:20px 0;border-top:2px solid var(--k);font-size:19px}
+.pains li b{font:900 26px/1 Archivo;color:var(--gd);flex:none;width:40px}
+.turn{margin-top:30px;background:var(--k);color:var(--w);padding:26px;font:700 clamp(20px,2.4vw,26px)/1.3 Archivo}
+.turn span{color:var(--g)}
+@media(max-width:860px){.pgrid{grid-template-columns:1fr}}
+</style>
+<section class="sec">
+  <div class="wrap pgrid">
+    <div class="rv"><span class="kick">O problema</span><h2 class="h2">Você sabe que IA dá dinheiro. Só não sabe <em>por onde começar.</em></h2></div>
+    <div>
+      <ul class="pains">
+        <li class="rv"><b>01</b><span>Você abre o ChatGPT, faz uma pergunta, recebe uma resposta genérica e fecha.</span></li>
+        <li class="rv"><b>02</b><span>Vê gente falando de "ganhar dinheiro com IA", mas ninguém mostra o passo a passo de verdade.</span></li>
+        <li class="rv"><b>03</b><span>Até sabe fazer alguma coisa, mas não sabe onde achar cliente nem quanto cobrar.</span></li>
+        <li class="rv"><b>04</b><span>Começa empolgado, faz três dias e para, porque não tem um plano.</span></li>
+      </ul>
+      <p class="turn rv">Este ebook resolve as quatro coisas: <span>te ensina a comandar as IAs, achar cliente, cobrar e executar</span>, com um plano dia a dia.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:50px}
+.card{background:var(--k2);border:1px solid #262626;padding:30px 26px;position:relative;overflow:hidden;transition:transform .3s,border-color .3s}
+.card:hover{transform:translateY(-6px);border-color:var(--g)}
+.card .n{font:900 68px/.8 Archivo;color:var(--g)}
+.card h3{font:900 32px Archivo;margin:18px 0 6px}
+.card .fn{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px}
+.card .fn span{font:700 13px Archivo;background:var(--g);color:var(--k);padding:5px 10px}
+.card p{color:#BDBDBD;font-size:17px;margin:0}
+.card ul{margin:16px 0 0;padding-left:20px;color:#DADADA;font-size:16px}.card li{margin:6px 0}
+@media(max-width:900px){.team{grid-template-columns:1fr}}
+</style>
+<section class="sec dark" id="time">
+  <div class="wrap">
+    <div class="rv" style="max-width:760px"><span class="kick">O time</span><h2 class="h2">Três funcionários de IA. <em>Cada um com uma função.</em></h2><p style="color:#BDBDBD;font-size:20px;margin-top:18px">Em vez de usar IA "de qualquer jeito", você aprende a dividir o trabalho como numa empresa de verdade.</p></div>
+    <div class="team">
+      <article class="card rv"><div class="n">01</div><h3>Muse</h3><div class="fn"><span>Prospecta</span><span>Analisa</span><span>Gerencia</span></div><p>A funcionária comercial. Encontra negócios, estuda cada um, envia mensagens com a sua aprovação e lembra dos retornos.</p><ul><li>Lista de clientes em potencial</li><li>Análise de Instagram</li><li>E-mails e controle de retornos</li></ul></article>
+      <article class="card rv"><div class="n">02</div><h3>Claude</h3><div class="fn"><span>Edita</span><span>Cria</span><span>Configura</span></div><p>O braço técnico. Revisa textos, cria sites, edita vídeos com repositórios e organiza o negócio do cliente.</p><ul><li>Site de uma página publicado</li><li>Edição de Reels</li><li>Roteiro de atendimento</li></ul></article>
+      <article class="card rv"><div class="n">03</div><h3>ChatGPT</h3><div class="fn"><span>Ideias</span><span>Roteiros</span></div><p>O criativo. Destrava ideias, escreve roteiros com gancho forte, legendas e calendários de conteúdo.</p><ul><li>30 ideias em minutos</li><li>Roteiros prontos para gravar</li><li>Calendário do mês</li></ul></article>
+    </div>
+  </div>
+</section>
+
+<style>
+.cgrid{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(30px,6vw,80px);align-items:start}
+.cgrid .side{position:sticky;top:100px}
+.acc{border-top:2px solid var(--k)}
+.acc details{border-bottom:1px solid var(--line)}
+.acc summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:56px minmax(0,1fr) 28px;gap:12px;align-items:center;padding:20px 0;font:900 clamp(18px,2vw,22px)/1.2 Archivo}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary .no{color:var(--gd);font-size:24px}
+.acc summary .pl{width:28px;height:28px;border:2px solid var(--k);display:grid;place-items:center;font:900 18px/1 Archivo;transition:transform .25s,background .25s}
+.acc details[open] summary .pl{transform:rotate(45deg);background:var(--g);border-color:var(--g)}
+.acc .in{padding:0 0 22px 68px;color:#333;font-size:17px}
+.acc .in ul{margin:0;padding-left:20px}.acc .in li{margin:6px 0}
+@media(max-width:860px){.cgrid{grid-template-columns:1fr}.cgrid .side{position:static}.acc .in{padding-left:0}}
+</style>
+<section class="sec" id="conteudo">
+  <div class="wrap cgrid">
+    <div class="side rv"><span class="kick">O conteúdo</span><h2 class="h2">Tudo o que tem <em>dentro.</em></h2><p style="font-size:19px;color:#444;margin-top:18px">Mais de 10 mil palavras, organizadas em capítulos com explicação completa, passo a passo, prompts, erros comuns, teste rápido e desafio.</p><a class="btn" href="#oferta" style="margin-top:14px">Quero acessar</a></div>
+    <div class="acc rv" id="acc"></div>
+  </div>
+</section>
+
+<style>
+.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:50px}
+.fb{background:var(--k2);border:1px solid #262626;padding:28px;min-height:280px;display:flex;flex-direction:column}
+.fb h3{font:900 26px Archivo;margin-bottom:8px}
+.fb p{color:#BDBDBD;font-size:17px;margin:0 0 20px}
+.demo{margin-top:auto;background:#050505;border:1px solid #2A2A2A;padding:16px}
+.pl-row{display:flex;align-items:center;gap:12px}
+.pl-b{width:50px;height:50px;background:var(--g);color:var(--k);border:0;font-size:18px;flex:none;cursor:pointer}
+.pl-t{flex:1;font:600 13px Archivo;color:#BDBDBD}
+.wave{display:flex;gap:3px;align-items:center;height:28px;margin-top:6px}
+.wave i{flex:1;background:#333;height:30%;transition:height .2s}
+.fb.playing .wave i{background:var(--g);animation:wv 1s ease-in-out infinite}
+@keyframes wv{50%{height:100%}}
+.spd{display:flex;gap:6px;margin-top:12px}.spd span{font:700 12px Archivo;border:1px solid #333;padding:4px 8px;color:#BDBDBD}.spd span.on{background:var(--g);color:var(--k);border-color:var(--g)}
+.pmt{font:14px/1.55 ui-monospace,Menlo,monospace;color:#E6E6E6;min-height:110px;white-space:pre-wrap}
+.pmt::after{content:"▍";color:var(--g);animation:bl 1s infinite}
+.cpb{margin-top:10px;min-height:40px;padding:0 14px;background:var(--g);color:var(--k);border:0;font:900 13px Archivo;cursor:pointer}
+.ck label{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid #222;color:#DADADA;font:500 15px Archivo;cursor:pointer}
+.ck input{appearance:none;width:22px;height:22px;border:2px solid var(--g);flex:none;display:grid;place-items:center;margin:0}
+.ck input:checked{background:var(--g)}.ck input:checked::after{content:"✓";color:var(--k);font:900 14px Archivo}
+.ck label.d span{text-decoration:line-through;color:#777}
+.bar2{height:8px;background:#222;margin-top:10px}.bar2 i{display:block;height:100%;width:0;background:var(--g);transition:width .4s}
+.qz button{display:block;width:100%;text-align:left;min-height:44px;padding:8px 12px;margin:6px 0;border:1px solid #333;background:transparent;color:#E6E6E6;font:500 14px Archivo;cursor:pointer}
+.qz button.r{background:var(--g);color:var(--k);border-color:var(--g)}.qz button.x{border-color:#E05252;color:#FF9C9C}
+@media(max-width:860px){.feat{grid-template-columns:1fr}}
+</style>
+<section class="sec dark" id="recursos">
+  <div class="wrap">
+    <div class="rv" style="max-width:760px"><span class="kick">Os recursos</span><h2 class="h2">Não é um PDF parado. <em>É um ebook que trabalha com você.</em></h2><p style="color:#BDBDBD;font-size:20px;margin-top:18px">Teste aqui mesmo. É assim que funciona por dentro.</p></div>
+    <div class="feat">
+      <div class="fb rv" id="fAudio"><h3>Ouça em qualquer lugar</h3><p>Leitura em voz alta de cada capítulo, com velocidade ajustável e "continuar de onde parei". Escute trabalhando, treinando ou no ônibus.</p>
+        <div class="demo"><div class="pl-row"><button class="pl-b" id="dPlay" aria-label="Tocar demonstração">▶</button><div class="pl-t">Capítulo 04 · Muse<div class="wave" id="wave"></div></div></div><div class="spd" id="spd"><span class="on">1x</span><span>1.25x</span><span>1.5x</span><span>2x</span></div></div></div>
+      <div class="fb rv"><h3>22 prompts prontos</h3><p>É só tocar em "Copiar", trocar o que está entre colchetes e colar na IA.</p>
+        <div class="demo"><div class="pmt" id="typed"></div><button class="cpb" id="dCopy">Copiar</button></div></div>
+      <div class="fb rv"><h3>Desafios que você marca</h3><p>Cada capítulo termina com tarefas práticas. O ebook guarda o seu progresso no aparelho.</p>
+        <div class="demo ck" id="ck"><label><input type="checkbox"><span>Crie sua conta na Muse</span></label><label><input type="checkbox"><span>Monte uma lista de 20 negócios</span></label><label><input type="checkbox"><span>Envie 3 abordagens personalizadas</span></label><div class="bar2"><i id="ckb"></i></div></div></div>
+      <div class="fb rv"><h3>Teste rápido em cada capítulo</h3><p>Uma pergunta pra conferir se você entendeu o principal antes de seguir.</p>
+        <div class="demo qz" id="qz" data-a="1"><div style="font:700 15px Archivo;margin-bottom:6px">Onde deve ficar o gancho de um Reels?</div><button>No final do vídeo</button><button>Nos 3 primeiros segundos</button><button>Só na legenda</button></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.ugrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.ucol{padding:30px;border:2px solid var(--k)}
+.ucol.yes{background:var(--k);color:var(--w)}
+.ucol h3{font:900 26px Archivo;margin-bottom:16px}.ucol.yes h3{color:var(--g)}
+.ucol ul{list-style:none;padding:0;margin:0}
+.ucol li{padding:12px 0 12px 34px;position:relative;border-top:1px solid #2A2A2A;font-size:17px}
+.ucol:not(.yes) li{border-color:var(--line)}
+.ucol li::before{position:absolute;left:0;top:12px;font:900 18px Archivo}
+.ucol.yes li::before{content:"✓";color:var(--g)}.ucol:not(.yes) li::before{content:"✕";color:#C43D3D}
+@media(max-width:760px){.ugrid{grid-template-columns:1fr}}
+</style>
+<section class="sec">
+  <div class="wrap">
+    <div class="rv" style="max-width:760px;margin-bottom:40px"><span class="kick">Pra quem é</span><h2 class="h2">Esse ebook é <em>pra você</em> se…</h2></div>
+    <div class="ugrid">
+      <div class="ucol yes rv"><h3>É pra você</h3><ul><li>Quer uma renda extra prestando serviço com IA</li><li>Já trabalha com marketing e quer entregar mais rápido</li><li>Tem um negócio e quer cuidar do próprio digital</li><li>Está começando do zero e quer um passo a passo claro</li><li>Topa executar os desafios, não só ler</li></ul></div>
+      <div class="ucol rv"><h3>Não é pra você</h3><ul><li>Quer dinheiro fácil sem trabalhar</li><li>Procura um botão mágico que faz tudo sozinho</li><li>Não quer conversar com clientes</li><li>Quer só teoria, sem prática</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.agrid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(30px,6vw,80px);align-items:center}
+.ph{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:240px 240px;gap:10px}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .big{grid-row:span 2}
+.tl{list-style:none;padding:0;margin:26px 0 0;border-left:2px solid var(--g)}
+.tl li{position:relative;padding:0 0 22px 26px}
+.tl li::before{content:"";position:absolute;left:-8px;top:6px;width:14px;height:14px;background:var(--g)}
+.tl b{display:block;font:900 20px Archivo;color:var(--w)}
+.tl span{color:#BDBDBD;font-size:17px}
+@media(max-width:860px){.agrid{grid-template-columns:1fr}.ph{grid-template-rows:200px 200px}}
+</style>
+<section class="sec dark" id="autor">
+  <div class="wrap agrid">
+    <div class="ph rv"><img class="big" src="img/palestra.jpg" alt="Kaique Belarmino palestrando" loading="lazy"><img src="img/pesagem.jpg" alt="Kaique na pesagem de luta" loading="lazy"><img src="img/exercito.jpg" alt="Kaique no Exército" loading="lazy"></div>
+    <div class="rv">
+      <span class="kick">Quem escreveu</span><h2 class="h2">Prazer, <em>Kaique Belarmino.</em></h2>
+      <p style="color:#CFCFCF;font-size:19px;margin-top:18px">Ex-militar, ex-lutador de MMA e dono de agência de marketing. Aprendi no quartel e no tatame que disciplina vence talento, e levei isso pros negócios.</p>
+      <ul class="tl">
+        <li><b>Exército</b><span>Onde aprendi que disciplina é escolha, não talento.</span></li>
+        <li><b>MMA</b><span>Campeão estadual. Ninguém ganha no dia da luta, ganha nos treinos que ninguém vê.</span></li>
+        <li><b>2020</b><span>Comecei minha primeira agência com um celular, no meio da pandemia.</span></li>
+        <li><b>Hoje</b><span>Dono da belarmino agency, com 8 pessoas e 3 IAs no time.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+.offer{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:0;border:3px solid var(--k);margin-top:44px}
+.olist{padding:clamp(24px,4vw,44px)}
+.olist h3{font:900 26px Archivo;margin-bottom:14px}
+.olist ul{list-style:none;padding:0;margin:0}
+.olist li{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:17px}
+.olist li::before{content:"✓";font:900 17px Archivo;color:var(--gd)}
+.price{background:var(--k);color:var(--w);padding:clamp(28px,4vw,48px);display:flex;flex-direction:column;justify-content:center;text-align:center;position:relative;overflow:hidden}
+.price::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(43,255,122,.25),transparent 85%);animation:rt 7s linear infinite}
+@keyframes rt{to{transform:rotate(1turn)}}
+.price>*{position:relative}
+.price .lb{font:700 14px Archivo;color:#BDBDBD}
+.price .val{font:900 clamp(64px,9vw,104px)/1 Archivo;color:var(--g);margin:10px 0 4px;white-space:nowrap}
+.price .val small{font-size:.4em;vertical-align:.9em;margin-right:6px;color:var(--w)}
+.price .pay{font:500 15px Archivo;color:#BDBDBD;margin-bottom:24px}
+.price .btn{width:100%}
+.price .sec2{font:500 13px Archivo;color:#8A8A8A;margin-top:14px}
+.guar{display:flex;gap:22px;align-items:center;margin-top:20px;padding:26px;background:#F4F4F4}
+.seal{width:96px;height:96px;flex:none;border-radius:50%;background:var(--k);color:var(--g);display:grid;place-items:center;text-align:center;font:900 13px/1.1 Archivo;border:3px dashed var(--g);animation:rt 20s linear infinite}
+.seal span{animation:rt 20s linear infinite reverse;display:block}
+.seal b{display:block;font-size:30px}
+.guar h4{font:900 20px Archivo;margin:0 0 4px}.guar p{margin:0;font-size:16px;color:#444}
+@media(max-width:860px){.offer{grid-template-columns:1fr}.price{order:-1}}
+@media(max-width:480px){.guar{flex-direction:column;align-items:flex-start}}
+</style>
+<section class="sec" id="oferta">
+  <div class="wrap">
+    <div class="rv" style="max-width:760px"><span class="kick">A oferta</span><h2 class="h2">Contrate seu primeiro funcionário <em>hoje.</em></h2></div>
+    <div class="offer rv">
+      <div class="olist"><h3>Você recebe</h3><ul>
+        <li>Ebook completo com 11 capítulos e mais de 10 mil palavras</li>
+        <li>Leitura em voz alta em todos os capítulos</li>
+        <li>22 prompts prontos para copiar e colar</li>
+        <li>49 tarefas práticas com progresso salvo</li>
+        <li>Passo a passo de prospecção com a Muse</li>
+        <li>Site e edição de vídeo com o Claude, com explicação de repositório</li>
+        <li>Roteiros, ganchos e calendário com o ChatGPT</li>
+        <li>Respostas para as objeções mais comuns</li>
+        <li>Tabela de preços, modelo de proposta e contrato</li>
+        <li>Plano de 7 dias e plano de 30 dias</li>
+      </ul></div>
+      <div class="price"><div class="lb">Acesso completo por</div><div class="val"><small>R$</small>97</div><div class="pay">Pagamento único · Pix ou cartão</div><a class="btn pulse" data-buy href="#oferta">Quero meu acesso agora</a><div class="sec2">Compra segura pela Kiwify · Acesso liberado após a confirmação do pagamento</div></div>
+    </div>
+    <div class="guar rv"><div class="seal"><span><b>7</b>dias de<br>garantia</span></div><div><h4>Garantia incondicional de 7 dias</h4><p>Entre, leia, ouça e teste. Se em até 7 dias você achar que não é pra você, é só pedir o reembolso pela Kiwify. Sem perguntas.</p></div></div>
+  </div>
+</section>
+
+<style>
+.faq{max-width:860px;margin:44px auto 0}
+.faq details{border-bottom:1px solid #2A2A2A}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;align-items:center;padding:22px 0;font:900 clamp(18px,2vw,21px)/1.3 Archivo}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:900 28px/1 Archivo;color:var(--g);transition:transform .25s;flex:none}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{margin:0 0 22px;color:#CFCFCF;font-size:17px}
+</style>
+<section class="sec dark" id="duvidas">
+  <div class="wrap">
+    <div class="rv" style="text-align:center"><span class="kick">Dúvidas</span><h2 class="h2">Perguntas <em>frequentes.</em></h2></div>
+    <div class="faq rv">
+      <details><summary>Preciso saber de tecnologia?</summary><p>Não. Se você sabe mandar uma mensagem clara pra um amigo, consegue comandar uma IA. O ebook explica tudo do zero, inclusive o que é prompt, repositório e skill.</p></details>
+      <details><summary>Preciso pagar pelas IAs?</summary><p>Muse, Claude e ChatGPT têm planos gratuitos, e você consegue começar com eles. Algumas funções, como a edição de vídeo com o Claude Code, normalmente fazem parte de planos pagos. O ebook mostra quando vale a pena assinar.</p></details>
+      <details><summary>Como eu recebo o acesso?</summary><p>Depois da confirmação do pagamento na Kiwify, você recebe o acesso por e-mail. O ebook abre no navegador do celular ou do computador, sem precisar baixar nada.</p></details>
+      <details><summary>É um PDF?</summary><p>Não. É um ebook interativo: tem capa, sumário, capítulos em páginas, leitura em voz alta, botões de copiar prompt, testes rápidos e desafios que você marca.</p></details>
+      <details><summary>Vou ganhar dinheiro garantido?</summary><p>Ninguém sério pode te garantir isso. O que o ebook garante é método: como achar clientes, o que entregar, quanto cobrar e um plano dia a dia. O resultado depende da sua execução.</p></details>
+      <details><summary>Serve pra quem já trabalha com marketing?</summary><p>Serve. Você vai aprender a dividir o trabalho entre três IAs, entregar mais rápido e montar serviços novos, como sites e edição de vídeo.</p></details>
+      <details><summary>E se eu não gostar?</summary><p>Você tem 7 dias de garantia. Pediu o reembolso dentro do prazo, recebe o dinheiro de volta.</p></details>
+    </div>
+  </div>
+</section>
+
+<style>
+.final{background:var(--g);color:var(--k);text-align:center;padding:clamp(70px,10vw,130px) 0}
+.final h2{font:900 clamp(38px,6.4vw,80px)/.98 Archivo;max-width:16ch;margin:0 auto 30px}
+.final .btn{background:var(--k);color:var(--w)}
+.final .btn:hover{box-shadow:0 10px 30px -8px rgba(0,0,0,.6)}
+footer{background:var(--k);color:#8A8A8A;font:500 14px Archivo;padding:30px 0 110px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+footer a{color:var(--g)}
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--k);border-top:3px solid var(--g);display:none;align-items:center;gap:12px;padding:10px 16px;transform:translateY(110%);transition:transform .3s}
+.sticky.on{transform:none}
+.sticky .p{color:var(--w);font:900 22px Archivo;white-space:nowrap}.sticky .p small{display:block;font:500 12px Archivo;color:#9A9A9A}
+.sticky .btn{flex:1;min-height:52px;padding:0 14px;font-size:15px}
+@media(max-width:900px){.sticky{display:flex}}
+</style>
+<section class="final">
+  <div class="wrap rv"><h2>Seu primeiro funcionário já está esperando.</h2><a class="btn" data-buy href="#oferta">Quero o ebook por R$ 97</a></div>
+</section>
+<footer><div class="wrap"><span>© 2026 Kaique Belarmino. Todos os direitos reservados.</span><span><a href="ler/">Já comprou? Acessar o ebook</a></span><span>Instagram: <a href="https://instagram.com/eukaiquebelarmino">@eukaiquebelarmino</a></span></div></footer>
+<div class="sticky" id="sticky"><div class="p">R$ 97<small>acesso completo</small></div><a class="btn" data-buy href="#oferta">Quero meu acesso</a></div>
+
+<script>
+{
+/* ======= COLE AQUI O LINK DO CHECKOUT DA KIWIFY ======= */
+const CHECKOUT = "https://pay.kiwify.com.br/q9QzMCP";
+/* ===================================================== */
+
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+if(CHECKOUT)$$('[data-buy]').forEach(a=>{a.href=CHECKOUT;a.target='_blank';a.rel='noopener'});
+
+/* menu */
+const nav=$('#nav'),links=$('#links'),mb=$('#mb');
+mb.onclick=()=>{const o=links.classList.toggle('open');mb.setAttribute('aria-expanded',o);mb.textContent=o?'Fechar':'Menu'};
+$$('a',links).forEach(a=>a.addEventListener('click',()=>{links.classList.remove('open');mb.setAttribute('aria-expanded',false);mb.textContent='Menu'}));
+const secs=$$('a',links).map(a=>document.querySelector(a.getAttribute('href')));
+const st=$('#sticky'),hero=$('#topo');
+const onS=()=>{const y=scrollY;nav.classList.toggle('s',y>30);
+  let cur=null;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<140)cur=i});
+  $$('a',links).forEach((a,i)=>a.classList.toggle('on',i===cur));
+  st.classList.toggle('on',y>hero.offsetHeight*.8&&$('#oferta').getBoundingClientRect().top>innerHeight)};
+addEventListener('scroll',onS,{passive:true});onS();
+
+/* revelar ao rolar + contadores */
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const count=el=>{const n=+el.dataset.n;if(rm){el.textContent=n;return}let t0=null;const f=t=>{t0??=t;const p=Math.min(1,(t-t0)/1200);el.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;el.classList.add('in');$$('[data-n]',el).forEach(count);io.unobserve(el)}),{threshold:.15});
+$$('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4)*80+'ms';io.observe(el)});
+
+/* livro 3D segue o mouse */
+const book=$('#book'),stage=$('#stage');
+if(!rm&&matchMedia('(pointer:fine)').matches){stage.addEventListener('mousemove',e=>{const r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;book.style.transform=`rotateY(${-24+x*30}deg) rotateX(${6-y*18}deg)`});stage.addEventListener('mouseleave',()=>book.style.transform='')}
+
+/* sumário */
+const caps=[
+ ['00','Como usar este ebook',['Como ler, ouvir e aproveitar cada página','Como usar os prompts com colchetes','Desafio 00: prepare o terreno']],
+ ['01','Prazer, Kaique Belarmino',['Do Exército ao tatame, do tatame à agência','As duas lições que valem pra qualquer negócio','Desafio 01: seu compromisso de 90 dias']],
+ ['02','A nova regra do jogo',['O problema que todo negócio pequeno tem','O que a IA mudou de verdade','Os 4 mitos que travam a maioria','A ética do jogo']],
+ ['03','Aprenda a ser o chefe',['5 palavras que você precisa conhecer','A fórmula C.A.F.É. com exemplo fraco e forte','5 técnicas de quem usa IA todo dia','As 4 regras do chefe']],
+ ['04','Muse: prospecta, analisa e gerencia',['Memória, conectores, permissões e aprovação','Como montar uma lista de 20 clientes','Como a Muse envia e-mails por você','Controle de retornos e resumo semanal','O serviço de Diagnóstico de Instagram']],
+ ['05','Claude: edita, cria e configura',['O chat e o Claude Code: os dois jeitos de usar','O que é repositório e o que é skill','Passo a passo de edição de vídeo','Site de uma página publicado de graça','Roteiro de atendimento e planilha de clientes']],
+ ['06','ChatGPT: ideias e roteiros',['Instruções personalizadas e projetos','Os 4 tipos de conteúdo','A entrevista de 15 minutos com o cliente','5 modelos de gancho','Calendário do mês e legendas']],
+ ['07','O time trabalhando junto',['Um cliente completo, semana por semana','Quem faz o quê em cada etapa','O seu papel como chefe']],
+ ['08','Abordagem e objeções',['O caminho de uma boa conversa','Perguntas do diagnóstico','Como responder "tá caro", "vou pensar" e mais','Prompt para treinar objeções com a IA']],
+ ['09','Quanto cobrar e como receber',['Tabela de preços para começar','Avulso x mensalidade','Modelo de proposta e contrato','Como subir o preço']],
+ ['10','Plano de 7 dias e próximos passos',['Uma missão por dia até a primeira proposta','O que fazer se ninguém fechar','O plano dos próximos 30 dias']]
+];
+const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('#acc').innerHTML=caps.map(([n,t,l],i)=>`<details${i===4?' open':''}><summary><span class="no">${n}</span><span>${esc(t)}</span><span class="pl">+</span></summary><div class="in"><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></details>`).join('');
+
+/* demo do áudio */
+const wave=$('#wave');wave.innerHTML=Array.from({length:28},(_,i)=>`<i style="animation-delay:${-(i*.07)}s;height:${20+((i*37)%60)}%"></i>`).join('');
+const fA=$('#fAudio');$('#dPlay').onclick=()=>{const on=fA.classList.toggle('playing');$('#dPlay').textContent=on?'❚❚':'▶'};
+$$('#spd span').forEach(s=>s.onclick=()=>{$$('#spd span').forEach(x=>x.classList.remove('on'));s.classList.add('on')});
+
+/* demo do prompt digitando */
+const P='Você é um social media especialista em negócios locais. Crie 5 ideias de Reels para uma doceria em [SUA CIDADE]. Entregue em lista, com gancho e legenda curta.';
+const ty=$('#typed');let tyStarted=false;
+const typeIt=()=>{if(tyStarted)return;tyStarted=true;if(rm){ty.textContent=P;return}let i=0;const f=()=>{ty.textContent=P.slice(0,++i);if(i<P.length)setTimeout(f,22)};f()};
+new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){typeIt();o.disconnect()}},{threshold:.4}).observe(ty);
+$('#dCopy').onclick=async()=>{const b=$('#dCopy');try{await navigator.clipboard.writeText(P);b.textContent='Copiado ✓'}catch(e){b.textContent='Pronto pra colar'}setTimeout(()=>b.textContent='Copiar',1800)};
+
+/* demo checklist */
+const upd=()=>{const c=$$('#ck input'),n=c.filter(x=>x.checked).length;$('#ckb').style.width=(n/c.length*100)+'%';c.forEach(x=>x.parentElement.classList.toggle('d',x.checked))};
+$$('#ck input').forEach(x=>x.onchange=upd);
+
+/* demo teste */
+const q=$('#qz'),bs=$$('button',q);bs.forEach((b,i)=>b.onclick=()=>{bs.forEach(x=>x.classList.remove('r','x'));b.classList.add(i===+q.dataset.a?'r':'x')});
+}
+</script>
+</body>
+</html>

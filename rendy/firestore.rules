@@ -113,6 +113,17 @@ service cloud.firestore {
       }
     }
 
+    // EBOOK "Seu Primeiro Funcionário é uma IA": quem compra pede acesso e o Kaique libera (igual Rendy)
+    match /ebook/{uid} {
+      allow read: if admin() || dono(uid);
+      allow create: if admin() || (dono(uid)
+        && request.resource.data.aprovado == false
+        && request.resource.data.recusado == false);
+      allow update: if admin() || (dono(uid)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['aprovado', 'recusado', 'email']));
+      allow delete: if admin();
+    }
+
     // NORTE: diário e metas pessoal, só o Kaique lê e escreve
     match /norte/{uid}/{rest=**} {
       allow read, write: if dono(uid) && admin();
