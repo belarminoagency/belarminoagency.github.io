@@ -4,163 +4,144 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kaique Belarmino</title>
-<meta name="theme-color" content="#17158F">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<meta name="description" content="Kaique Belarmino: empresário, ex-militar e lutador. Ebook Seu Primeiro Funcionário é uma IA, apps, programa de afiliados e contato.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Source+Serif+4:opsz,wght@8..60,400&display=swap" rel="stylesheet">
 <style>
-/* VOICE: pessoal, com energia — atleta, empresário, cristão
-   IDEA: cartaz de luta: foto em destaque, faixa correndo, cartel como placar
-   PICTURE: foto do Kaique num cartão inclinado sobre formas verde-limão
-   COLOUR and TYPE: índigo #17158F dominante, verde-limão #D7E928 acento, azul claro #AAB8FF apoio; Archivo Black + Instrument Serif itálico
-   LAYOUT: coluna de celular — foto, nome, faixa, botões, cartel, apps, redes */
-:root{--indigo:#17158F;--deep:#0f0d66;--lime:#D7E928;--sky:#AAB8FF;--white:#fff;--ink:#0d0c3d}
-*{box-sizing:border-box;min-width:0}
-html{background:var(--indigo);overflow-x:hidden}
-body{margin:0;background:radial-gradient(120% 60% at 50% 0%,#2522b8 0%,var(--indigo) 55%,var(--deep) 100%);color:var(--white);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
-.wrap{max-width:480px;margin:0 auto;padding-bottom:34px;position:relative;overflow:hidden}
-
-/* formas de fundo */
-.blob{position:absolute;border-radius:38%;pointer-events:none;z-index:0}
-.b1{width:220px;height:220px;background:var(--lime);top:40px;right:-70px;animation:float 9s ease-in-out infinite}
-.b2{width:150px;height:150px;background:var(--sky);top:300px;left:-60px;opacity:.55;animation:float 11s ease-in-out infinite reverse}
-.b3{width:90px;height:90px;border:3px solid var(--lime);background:none;top:900px;right:-30px;animation:spin 18s linear infinite}
-@keyframes float{50%{transform:translateY(-18px) rotate(12deg)}}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-/* foto */
-.hero{position:relative;z-index:1;padding:28px 34px 0}
-.photo{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/4.6;transform:rotate(-3deg);box-shadow:0 22px 50px rgba(5,4,40,.55);border:4px solid var(--white);animation:pop .7s cubic-bezier(.2,1.4,.4,1) both}
-.photo img{width:100%;height:100%;object-fit:cover;object-position:50% 28%;display:block}
-.badge{position:absolute;right:18px;bottom:-16px;z-index:2;background:var(--lime);color:var(--indigo);font:400 15px/1 "Archivo Black",sans-serif;padding:12px 16px;border-radius:16px;transform:rotate(4deg);box-shadow:0 8px 20px rgba(0,0,0,.25);animation:pop .7s .25s cubic-bezier(.2,1.4,.4,1) both}
-@keyframes pop{from{opacity:0;transform:scale(.85) rotate(-8deg)}}
-
-/* nome */
-.name{position:relative;z-index:1;text-align:center;padding:34px 18px 0}
-.name h1{margin:0;font:400 clamp(44px,13vw,60px)/.95 "Archivo Black",sans-serif;text-transform:uppercase;letter-spacing:.01em}
-.name h1 em{display:block;font:italic 400 clamp(42px,12vw,56px)/1 "Instrument Serif",serif;text-transform:none;color:var(--lime);letter-spacing:0}
-.name p{margin:12px auto 0;max-width:30ch;color:var(--sky);font-size:15px}
-
-/* faixa correndo */
-.strip{position:relative;z-index:1;margin:22px 0 4px;background:var(--lime);color:var(--indigo);transform:rotate(-2deg);overflow:hidden;white-space:nowrap;padding:11px 0;font:400 18px/1 "Archivo Black",sans-serif;text-transform:uppercase}
-.strip div{display:inline-block;animation:run 16s linear infinite}
-.strip span{margin:0 14px}
-.strip i{font-style:normal;color:var(--sky);-webkit-text-stroke:0}
-@keyframes run{to{transform:translateX(-50%)}}
-
-/* blocos */
-.sec{position:relative;z-index:1;padding:24px 18px 0}
-h2{margin:0 0 12px;font:400 22px/1.1 "Archivo Black",sans-serif;text-transform:uppercase}
-h2 em{font:italic 400 26px "Instrument Serif",serif;text-transform:none;color:var(--lime)}
-.links{display:grid;gap:12px}
-.links a{position:relative;display:flex;align-items:center;gap:14px;min-height:66px;padding:12px 16px;border-radius:20px;background:var(--white);color:var(--ink);text-decoration:none;font-weight:700;font-size:16px;box-shadow:0 6px 0 rgba(5,4,40,.35);transition:transform .15s ease,box-shadow .15s ease;opacity:0;animation:up .5s ease forwards}
-.links a:hover{transform:translateY(-3px) rotate(-.6deg);box-shadow:0 9px 0 rgba(5,4,40,.35)}
-.links a:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(5,4,40,.35)}
-.links a:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
-.links a.main{background:var(--lime);color:var(--indigo)}
-.links a.main::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 rgba(215,233,40,.6);animation:pulse 2.2s ease-out infinite}
-@keyframes pulse{70%{box-shadow:0 0 0 14px rgba(215,233,40,0)}100%{box-shadow:0 0 0 0 rgba(215,233,40,0)}}
-.links small{display:block;font-weight:400;font-size:13px;color:#4b4a7a}
-.links a.main small{color:var(--indigo);opacity:.75}
-.ic{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--indigo);color:var(--white)}
-.links a.main .ic{background:var(--indigo);color:var(--lime)}
-.ic svg{width:21px;height:21px}
-.arrow{margin-left:auto;font-size:20px;color:var(--indigo)}
-.free{flex:none;margin-left:auto;background:var(--indigo);color:var(--lime);font:400 11px "Archivo Black",sans-serif;padding:5px 9px;border-radius:99px;white-space:nowrap}
-.links .soon{background:rgba(255,255,255,.1);color:var(--white);box-shadow:none;pointer-events:none;border:2px dashed rgba(170,184,255,.5)}
-.links .soon small{color:var(--sky)}
-.links .soon .ic{background:rgba(255,255,255,.12)}
-.links .soon .arrow{color:var(--sky)}
+:root{--k:#0A0A0A;--k2:#141414;--w:#fff;--g:#2BFF7A;--mut:#A8A8A8;--line:#262626}
+*{box-sizing:border-box;min-width:0;margin:0}
+body{background:var(--k);color:var(--w);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:500px;margin:auto;padding-bottom:40px;position:relative}
+:focus-visible{outline:3px solid var(--g);outline-offset:3px}
 @keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(43,255,122,.5)}70%{box-shadow:0 0 0 14px rgba(43,255,122,0)}100%{box-shadow:0 0 0 0 rgba(43,255,122,0)}}
+@keyframes mq{to{transform:translateX(-50%)}}
+@keyframes bl{50%{opacity:.25}}
+.a{opacity:0;animation:up .6s ease forwards}
+
+/* topo */
+.hero{position:relative;height:440px;overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--k) 6%,rgba(10,10,10,.35) 55%,rgba(10,10,10,.1))}
+.live{position:absolute;top:18px;left:18px;z-index:2;display:flex;gap:8px;align-items:center;background:rgba(10,10,10,.7);border:1px solid #2E2E2E;padding:7px 12px;font:700 12px Archivo}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--g);animation:bl 1.4s infinite}
+.name{padding:0 22px;margin-top:-120px;position:relative;z-index:2}
+.name h1{font:900 54px/.92 Archivo;letter-spacing:-.04em}
+.name h1 span{color:var(--g);display:block}
+.name p{font:400 18px/1.45 "Source Serif 4",serif;color:#D2D2D2;margin-top:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.tags span{font:700 12px Archivo;border:1px solid #333;padding:6px 10px;color:#DADADA}
+
+.mq{background:var(--g);color:var(--k);overflow:hidden;white-space:nowrap;padding:10px 0;font:900 16px Archivo;margin:26px 0 0}
+.mq div{display:inline-block;animation:mq 22s linear infinite}.mq span{margin:0 16px}
+
+.sec{padding:26px 16px 0}
+.lbl{font:700 13px Archivo;color:var(--g);margin:0 6px 12px;display:flex;justify-content:space-between}
+.lbl small{color:var(--mut);font-weight:500}
+
+/* destaque: ebook */
+.hot{display:block;position:relative;background:var(--k2);border:2px solid var(--g);padding:18px;overflow:hidden;animation:up .6s ease forwards,pl 2.4s 1.2s infinite;opacity:0}
+.hot::before{content:"";position:absolute;width:420px;height:420px;right:-160px;top:-160px;background:radial-gradient(circle,rgba(43,255,122,.22),transparent 62%)}
+.hot .new{position:relative;display:inline-block;background:var(--g);color:var(--k);font:900 12px Archivo;padding:5px 10px;margin-bottom:12px}
+.hot .row{position:relative;display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center}
+.hot img{width:96px;aspect-ratio:4/5;object-fit:cover;box-shadow:10px 14px 30px rgba(0,0,0,.6);transform:rotate(-3deg)}
+.hot h2{font:900 23px/1.05 Archivo;letter-spacing:-.02em}
+.hot h2 span{color:var(--g)}
+.hot p{font:400 15px/1.45 "Source Serif 4",serif;color:#CFCFCF;margin-top:8px}
+.hot .ft{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.hot .pr{font:900 26px Archivo;color:var(--g)}.hot .pr small{display:block;font:500 12px Archivo;color:var(--mut)}
+.hot .go{background:var(--g);color:var(--k);font:900 15px Archivo;padding:13px 16px;white-space:nowrap}
+
+/* links */
+.ln{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:15px 14px;background:var(--k2);border:1px solid var(--line);margin-top:10px;transition:border-color .2s,transform .2s}
+.ln:hover{border-color:var(--g);transform:translateX(4px)}
+.ln .ic{width:44px;height:44px;display:grid;place-items:center;background:#1E1E1E;color:var(--g)}
+.ln .ic svg{width:22px;height:22px}
+.ln b{display:block;font:700 16px/1.25 Archivo}
+.ln small{display:block;font:500 13px Archivo;color:var(--mut);margin-top:2px}
+.ln .tg{font:900 13px Archivo;background:var(--g);color:var(--k);padding:5px 9px;white-space:nowrap}
+.ln .ar{color:var(--g);font:900 20px Archivo}
+.ln.gold{border-color:#3A3A3A;background:linear-gradient(90deg,#16251B,var(--k2) 60%)}
+.ln.soon{opacity:.45;pointer-events:none}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.duo a{background:var(--k2);border:1px solid var(--line);padding:14px;font:700 15px/1.3 Archivo}
+.duo a small{display:block;color:var(--mut);font-weight:500;font-size:12px;margin-top:3px}
+.duo a:hover{border-color:var(--g)}
 
 /* cartel */
-.cartel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.cartel div{background:var(--sky);color:var(--indigo);border-radius:20px;padding:16px 8px 14px;text-align:center;box-shadow:0 6px 0 rgba(5,4,40,.35)}
-.cartel div:nth-child(2){background:var(--lime);transform:translateY(-6px)}
-.cartel b{display:block;font:400 clamp(24px,7vw,30px)/1 "Archivo Black",sans-serif}
-.cartel span{display:block;font-size:13px;font-weight:600;margin-top:6px;line-height:1.25}
+.cartel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.cartel div{background:var(--k);padding:16px 12px;text-align:center}
+.cartel b{display:block;font:900 30px/1 Archivo;color:var(--g)}
+.cartel span{font:600 12px/1.3 Archivo;color:var(--mut);display:block;margin-top:6px}
+.champ{margin-top:10px;background:var(--g);color:var(--k);padding:12px 14px;font:900 15px Archivo;display:flex;justify-content:space-between}
 
-footer{position:relative;z-index:1;margin-top:30px;text-align:center;font-size:13px;color:var(--sky)}
-footer b{color:var(--lime);font-weight:600}
-
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.links a{opacity:1}}
+footer{text-align:center;color:#6A6A6A;font:500 13px Archivo;margin-top:34px}
+footer b{color:var(--g)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.a,.hot{opacity:1}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>
+  <header class="hero"><img src="hero.jpg" alt="Kaique Belarmino em um píer"><div class="live"><i></i>Ebook novo no ar</div></header>
 
-  <header class="hero">
-    <div class="photo"><img src="foto.jpg" alt="Kaique Belarmino"></div>
-    <div class="badge">CEO · LUTADOR</div>
-  </header>
-
-  <section class="name">
-    <h1>Kaique<em>Belarmino</em></h1>
-    <p>Documentando a construção: no tatame, nos negócios e na fé.</p>
+  <section class="name a" style="animation-delay:.1s">
+    <h1>Kaique <span>Belarmino</span></h1>
+    <p>Do quartel ao tatame, do tatame aos negócios. Hoje eu ensino como usar IA pra trabalhar por você.</p>
+    <div class="tags"><span>Ex-militar</span><span>Campeão estadual de MMA</span><span>Empresário</span><span>Petrópolis RJ</span></div>
   </section>
 
-  <div class="strip" aria-hidden="true"><div>
-    <span>Atleta</span><i>✦</i><span>Empresário</span><i>✦</i><span>Cristão</span><i>✦</i><span>Petrópolis RJ</span><i>✦</i>
-    <span>Atleta</span><i>✦</i><span>Empresário</span><i>✦</i><span>Cristão</span><i>✦</i><span>Petrópolis RJ</span><i>✦</i>
-  </div></div>
-
-  <section class="sec"><nav class="links" id="links"></nav></section>
+  <div class="mq a" style="animation-delay:.2s" aria-hidden="true"><div><span>Disciplina</span>✦<span>Negócios</span>✦<span>IA</span>✦<span>Tatame</span>✦<span>Fé</span>✦<span>Disciplina</span>✦<span>Negócios</span>✦<span>IA</span>✦<span>Tatame</span>✦<span>Fé</span>✦</div></div>
 
   <section class="sec">
-    <h2>Meu <em>cartel</em></h2>
-    <div class="cartel">
-      <div><b>9-1-2</b><span>Amador<br>12 lutas</span></div>
-      <div><b>3-0</b><span>Muay Thai<br>profissional</span></div>
-      <div><b>1-0</b><span>MMA<br>estreia</span></div>
+    <div class="lbl a" style="animation-delay:.25s">Comece por aqui <small>mais procurado</small></div>
+    <a class="hot" style="animation-delay:.3s,1.2s" href="https://belarminoagency.github.io/funcionario-ia/">
+      <span class="new">LANÇAMENTO</span>
+      <div class="row"><img src="ebook.jpg" alt="Capa do ebook Seu Primeiro Funcionário é uma IA" width="96" height="120">
+        <div><h2>Seu Primeiro Funcionário <span>é uma IA</span></h2><p>Use Muse, Claude e ChatGPT como um time e comece a vender serviços pra negócios da sua cidade.</p></div></div>
+      <div class="ft"><div class="pr">R$ 97<small>ebook interativo com áudio</small></div><span class="go">Quero o meu →</span></div>
+    </a>
+
+    <a class="ln gold a" style="animation-delay:.4s" href="https://belarminoagency.github.io/funcionario-ia/#afiliado"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><span><b>Ganhe 40% vendendo o ebook</b><small>Vire afiliado na hora, sem aprovação</small></span><span class="tg">40%</span></a>
+
+    <a class="ln a" style="animation-delay:.48s" href="https://kiwify.app/P7M1K3z"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span><span><b>Pacote Belarmino Apps</b><small>Rendy + 3 apps bônus · de R$ 108</small></span><span class="tg">R$ 47</span></a>
+
+    <a class="ln a" style="animation-delay:.56s" href="https://wa.me/5511953837208?text=Ol%C3%A1%20Kaique!%20Vim%20pelo%20seu%20Instagram."><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg></span><span><b>Quer crescer o seu negócio?</b><small>Fala comigo no WhatsApp</small></span><span class="ar">→</span></a>
+  </section>
+
+  <section class="sec">
+    <div class="lbl a" style="animation-delay:.62s">Já comprou?</div>
+    <div class="duo a" style="animation-delay:.66s">
+      <a href="https://belarminoagency.github.io/funcionario-ia/ler/">Acessar o ebook<small>Entre com seu e-mail</small></a>
+      <a href="https://belarminoagency.github.io/apps/">Acessar meus apps<small>Rendy, Forja e mais</small></a>
     </div>
   </section>
 
   <section class="sec">
-    <h2>Meus <em>apps</em></h2>
-    <nav class="links" id="apps"></nav>
+    <div class="lbl a" style="animation-delay:.7s">Meu cartel</div>
+    <div class="cartel a" style="animation-delay:.74s">
+      <div><b>9-1-2</b><span>Amador<br>12 lutas</span></div>
+      <div><b>3-0</b><span>Muay Thai<br>profissional</span></div>
+      <div><b>1-0</b><span>MMA<br>estreia</span></div>
+    </div>
+    <div class="champ a" style="animation-delay:.78s"><span>Campeão estadual de MMA</span><span>🏆</span></div>
   </section>
 
   <section class="sec">
-    <h2>Me <em>acompanhe</em></h2>
-    <nav class="links" id="redes"></nav>
+    <div class="lbl a" style="animation-delay:.82s">Minha empresa</div>
+    <a class="ln a" style="animation-delay:.86s" href="https://instagram.com/belarminoagency"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></span><span><b>belarmino agency</b><small>Marketing completo pro seu negócio</small></span><span class="ar">→</span></a>
+    <a class="ln a" style="animation-delay:.9s" href="https://belarminoagency.github.io"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span><b>Site da agência</b><small>Conheça os serviços</small></span><span class="ar">→</span></a>
   </section>
 
-  <footer>Feito pela <b>belarmino agency</b></footer>
+  <section class="sec">
+    <div class="lbl a" style="animation-delay:.94s">Em breve</div>
+    <div class="duo a" style="animation-delay:.98s">
+      <a class="soon" style="opacity:.45;pointer-events:none">TikTok<small>Em breve</small></a>
+      <a class="soon" style="opacity:.45;pointer-events:none">YouTube<small>Em breve</small></a>
+    </div>
+  </section>
+
+  <footer>© 2026 <b>Kaique Belarmino</b></footer>
 </div>
-<script>
-{
-const icons={
-  wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg>',
-  ig:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
-  fit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>',
-  fight:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10V6a2 2 0 0 1 4 0v3m0 0V5a2 2 0 0 1 4 0v4m0 0V7a2 2 0 0 1 4 0v6a7 7 0 0 1-7 7h-1a6 6 0 0 1-6-6v-3a2 2 0 0 1 2-2h3"/></svg>',
-  tt:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 3c.3 2.2 1.7 3.8 4 4v3a7 7 0 0 1-4-1.3V15a6 6 0 1 1-6-6v3.2A2.8 2.8 0 1 0 12.8 15V3z"/></svg>',
-  yt:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 8.2a3 3 0 0 0-2-2.1C18.2 5.6 12 5.6 12 5.6s-6.2 0-8 .5a3 3 0 0 0-2 2.1A31 31 0 0 0 1.6 12 31 31 0 0 0 2 15.8a3 3 0 0 0 2 2.1c1.8.5 8 .5 8 .5s6.2 0 8-.5a3 3 0 0 0 2-2.1 31 31 0 0 0 .4-3.8 31 31 0 0 0-.4-3.8zM10 15.1V8.9l5.2 3.1z"/></svg>',
-  foco:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>',
-  pack:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
-  key:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/></svg>',
-  web:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'
-};
-// Para editar os links, mude só estas listas (soon:true = "em breve"):
-const links=[
-  {t:'Fale comigo no WhatsApp',s:'(11) 95383-7208',u:'https://wa.me/5511953837208',i:'wa',main:true},
-  {t:'belarmino agency',s:'Marketing digital · @belarminoagency',u:'https://instagram.com/belarminoagency',i:'ig'},
-  {t:'Site da agência',s:'belarminoagency.github.io',u:'https://belarminoagency.github.io',i:'web'}
-];
-const apps=[
-  {t:'Pacote Belarmino Apps',s:'Rendy + 3 apps bônus · de R$ 108',u:'https://kiwify.app/P7M1K3z',i:'pack',main:true,tag:'R$ 47'},
-  {t:'Já comprei',s:'Acesse seus apps',u:'https://belarminoagency.github.io/apps/',i:'key'}
-];
-const redes=[
-  {t:'TikTok',s:'Em breve',u:'',i:'tt',soon:true},
-  {t:'YouTube',s:'Em breve',u:'',i:'yt',soon:true}
-];
-let n=0;
-const row=l=>`<a href="${l.u||'#'}" target="_blank" rel="noopener" class="${l.main?'main':''} ${l.soon&&!l.u?'soon':''}" style="animation-delay:${.35+(n++)*.08}s"><span class="ic">${icons[l.i]}</span><span>${l.t}<small>${l.s}</small></span>${l.tag?`<span class="free">${l.tag}</span>`:l.free?'<span class="free">GRÁTIS</span>':'<span class="arrow">→</span>'}</a>`;
-document.getElementById('links').innerHTML=links.map(row).join('');
-document.getElementById('apps').innerHTML=apps.map(row).join('');
-document.getElementById('redes').innerHTML=redes.map(row).join('');
-}
-</script>
 </body>
 </html>
