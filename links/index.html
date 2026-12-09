@@ -20,7 +20,14 @@ a{color:inherit;text-decoration:none}
 @keyframes bl{50%{opacity:.25}}
 .a{opacity:0;animation:up .6s ease forwards}
 
-/* topo */
+.top{display:flex;align-items:center;gap:14px;padding:22px 20px 4px}
+.top img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:center 30%;border:2px solid var(--g)}
+.top b{display:block;font:900 22px Archivo;letter-spacing:-.02em}
+.top span{display:flex;align-items:center;gap:7px;font:700 13px Archivo;color:var(--g);margin-top:2px}
+.top i{width:8px;height:8px;border-radius:50%;background:var(--g);animation:bl 1.4s infinite}
+.story{padding-left:0;padding-right:0}.story .lbl{margin-left:22px;margin-right:22px}
+.story .hero{height:380px}
+/* história */
 .hero{position:relative;height:440px;overflow:hidden}
 .hero img{width:100%;height:100%;object-fit:cover;object-position:center 30%}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--k) 6%,rgba(10,10,10,.35) 55%,rgba(10,10,10,.1))}
@@ -83,15 +90,7 @@ footer b{color:var(--g)}
 </head>
 <body>
 <div class="wrap">
-  <header class="hero"><img src="hero.jpg" alt="Kaique Belarmino em um píer"><div class="live"><i></i>Ebook novo no ar</div></header>
-
-  <section class="name a" style="animation-delay:.1s">
-    <h1>Kaique <span>Belarmino</span></h1>
-    <p>Do quartel ao tatame, do tatame aos negócios. Hoje eu ensino como usar IA pra trabalhar por você.</p>
-    <div class="tags"><span>Ex-militar</span><span>Campeão estadual de MMA</span><span>Empresário</span><span>Petrópolis RJ</span></div>
-  </section>
-
-  <div class="mq a" style="animation-delay:.2s" aria-hidden="true"><div><span>Disciplina</span>✦<span>Negócios</span>✦<span>IA</span>✦<span>Tatame</span>✦<span>Fé</span>✦<span>Disciplina</span>✦<span>Negócios</span>✦<span>IA</span>✦<span>Tatame</span>✦<span>Fé</span>✦</div></div>
+  <header class="top a" style="animation-delay:.05s"><img src="hero.jpg" alt="Kaique Belarmino"><div><b>Kaique Belarmino</b><span><i></i>Ebook novo no ar</span></div></header>
 
   <section class="sec">
     <div class="lbl a" style="animation-delay:.25s">Comece por aqui <small>mais procurado</small></div>
@@ -115,6 +114,19 @@ footer b{color:var(--g)}
       <a href="https://belarminoagency.github.io/funcionario-ia/ler/">Acessar o ebook<small>Entre com seu e-mail</small></a>
       <a href="https://belarminoagency.github.io/apps/">Acessar meus apps<small>Rendy, Forja e mais</small></a>
     </div>
+  </section>
+
+  <section class="sec story">
+    <div class="lbl a" style="animation-delay:.68s">Minha história</div>
+  <div class="hero"><img src="hero.jpg" alt="Kaique Belarmino em um píer"></div>
+
+  <section class="name a" style="animation-delay:.1s">
+    <h1>Kaique <span>Belarmino</span></h1>
+    <p>Do quartel ao tatame, do tatame aos negócios. Hoje eu ensino como usar IA pra trabalhar por você.</p>
+    <div class="tags"><span>Ex-militar</span><span>Campeão estadual de MMA</span><span>Empresário</span><span>Petrópolis RJ</span></div>
+  </section>
+
+  <div class="mq a" style="animation-delay:.2s" aria-hidden="true"><div><span>Disciplina</span>✦<span>Negócios</span>✦<span>IA</span>✦<span>Tatame</span>✦<span>Fé</span>✦<span>Disciplina</span>✦<span>Negócios</span>✦<span>IA</span>✦<span>Tatame</span>✦<span>Fé</span>✦</div></div>
   </section>
 
   <section class="sec">
