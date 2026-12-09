@@ -53,7 +53,7 @@ h1,h2,h3{line-height:1.02;text-wrap:balance;margin:0;letter-spacing:-.03em}
   <div class="wrap navin">
     <a class="logo" href="#topo">Seu Primeiro Funcionário <b>é uma IA</b></a>
     <nav class="links" id="links" aria-label="Seções">
-      <a href="#time">O time</a><a href="#conteudo">Conteúdo</a><a href="#recursos">Recursos</a><a href="#autor">Autor</a><a href="#oferta">Preço</a><a href="#duvidas">Dúvidas</a>
+      <a href="#time">O time</a><a href="#conteudo">Conteúdo</a><a href="#recursos">Recursos</a><a href="#autor">Autor</a><a href="#oferta">Preço</a><a href="#afiliado">Afiliados</a><a href="#duvidas">Dúvidas</a>
     </nav>
     <a class="btn nbtn" href="#oferta">Quero o ebook</a>
     <button class="mb" id="mb" aria-expanded="false" aria-controls="links">Menu</button>
@@ -344,6 +344,28 @@ h1,h2,h3{line-height:1.02;text-wrap:balance;margin:0;letter-spacing:-.03em}
 .faq details[open] summary::after{transform:rotate(45deg)}
 .faq p{margin:0 0 22px;color:#CFCFCF;font-size:17px}
 </style>
+<style>
+.aff{background:var(--g);color:var(--k)}
+.affg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(30px,6vw,80px);align-items:center}
+.aff .kick{color:var(--k)}.aff .h2 em{color:var(--k);text-decoration:underline;text-decoration-thickness:6px;text-underline-offset:8px}
+.big{font:900 clamp(90px,14vw,180px)/.85 Archivo;letter-spacing:-.05em}
+.big small{display:block;font:700 20px Archivo;letter-spacing:0;margin-top:14px}
+.steps3{list-style:none;padding:0;margin:26px 0 30px;counter-reset:a}
+.steps3 li{counter-increment:a;display:flex;gap:14px;padding:14px 0;border-top:2px solid rgba(10,10,10,.2);font-size:18px}
+.steps3 li::before{content:counter(a);font:900 22px Archivo;background:var(--k);color:var(--g);width:36px;height:36px;display:grid;place-items:center;flex:none}
+.aff .btn{background:var(--k);color:var(--w)}
+@media(max-width:860px){.affg{grid-template-columns:1fr}}
+</style>
+<section class="sec aff" id="afiliado">
+  <div class="wrap affg">
+    <div class="rv"><span class="kick">Programa de afiliados</span><h2 class="h2">Não quer só aprender? <em>Ganhe vendendo.</em></h2>
+      <ol class="steps3"><li>Cadastre-se como afiliado pela Kiwify, na hora, sem esperar aprovação.</li><li>Receba o seu link exclusivo de divulgação.</li><li>A cada venda feita pelo seu link, a comissão cai direto na sua conta Kiwify.</li></ol>
+      <a class="btn" href="https://dashboard.kiwify.com/join/affiliate/3PuwJsLB" target="_blank" rel="noopener">Quero ser afiliado</a>
+    </div>
+    <div class="rv"><div class="big">40%<small>de comissão em cada venda do ebook</small></div></div>
+  </div>
+</section>
+
 <section class="sec dark" id="duvidas">
   <div class="wrap">
     <div class="rv" style="text-align:center"><span class="kick">Dúvidas</span><h2 class="h2">Perguntas <em>frequentes.</em></h2></div>
@@ -354,6 +376,7 @@ h1,h2,h3{line-height:1.02;text-wrap:balance;margin:0;letter-spacing:-.03em}
       <details><summary>É um PDF?</summary><p>Não. É um ebook interativo: tem capa, sumário, capítulos em páginas, leitura em voz alta, botões de copiar prompt, testes rápidos e desafios que você marca.</p></details>
       <details><summary>Vou ganhar dinheiro garantido?</summary><p>Ninguém sério pode te garantir isso. O que o ebook garante é método: como achar clientes, o que entregar, quanto cobrar e um plano dia a dia. O resultado depende da sua execução.</p></details>
       <details><summary>Serve pra quem já trabalha com marketing?</summary><p>Serve. Você vai aprender a dividir o trabalho entre três IAs, entregar mais rápido e montar serviços novos, como sites e edição de vídeo.</p></details>
+      <details><summary>Como funciona o programa de afiliados?</summary><p>Você se cadastra pela Kiwify, recebe um link exclusivo e ganha 40% de comissão em cada venda feita por ele. A entrada é automática e o pagamento da comissão é feito pela própria Kiwify.</p></details>
       <details><summary>E se eu não gostar?</summary><p>Você tem 7 dias de garantia. Pediu o reembolso dentro do prazo, recebe o dinheiro de volta.</p></details>
     </div>
   </div>
