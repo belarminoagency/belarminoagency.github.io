@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Seu Primeiro Funcionário é uma IA</title>
-<meta name="claude:search" content="Ebook interativo em português sobre como ganhar dinheiro usando Muse, Claude e ChatGPT como funcionários. Tem capa, sumário e dez capítulos em páginas separadas, com leitura em voz alta, prompts para copiar, testes rápidos e desafios para marcar. Visual de livro em preto, branco e verde neon, parecido com um leitor de ebook ou uma Bíblia online com opção de ouvir.">
+<meta name="claude:search" content="Ebook interativo em português sobre como ganhar dinheiro usando Muse, Claude e ChatGPT como funcionários. Tem capa, sumário e onze capítulos em páginas separadas, com leitura em voz alta, prompts para copiar, testes rápidos e desafios para marcar. Visual de livro em preto, branco e verde neon, parecido com um leitor de ebook ou uma Bíblia online com opção de ouvir.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 <style>
@@ -94,7 +94,7 @@ a{color:var(--gd)}
 <section class="pg" id="sumario" data-t="Sumário">
   <div class="toc">
     <h2>Sumário</h2>
-    <div class="p" id="ptxt">0 de 10 capítulos concluídos</div>
+    <div class="p" id="ptxt">0 de 11 capítulos concluídos</div>
     <div class="pr"><i id="pbar"></i></div>
     <ol class="tl" id="tl"></ol>
   </div>
@@ -746,9 +746,181 @@ BRIEFING:
   </div>
 </section>
 
+<!-- ============ CAP KIT (id cap11, aparece como 08) ============ -->
+<section class="pg" id="cap11" data-t="O kit completo: 14 ferramentas" data-d="Domínio, site, banco de dados, automação, leads, anúncios, CRM e pagamentos: a estrutura para montar um negócio com IA.">
+  <div class="op"><div class="op-t"><div class="num">08</div><h2>O kit completo: 14 ferramentas</h2><p class="lead">Os três funcionários fazem o trabalho. Essas ferramentas são o escritório onde eles trabalham.</p><button class="lis" data-ls>Ouvir este capítulo</button></div><div class="op-i"><img src="img/palestra.jpg" alt="Kaique falando em público" loading="lazy"></div></div>
+  <div class="body">
+    <p class="dc">Se você me acompanha, viu o vídeo com as 14 ferramentas para montar um negócio com IA. A pergunta que mais chegou depois foi: "tá, mas o que cada uma faz?". Este capítulo é a resposta. Uma por uma, em linguagem simples, com o que ela resolve no seu negócio, quanto custa e como começar.</p>
+    <p>Antes de tudo, calma. Você <b>não precisa usar as 14 no primeiro dia</b>. Ninguém monta o escritório inteiro antes do primeiro cliente. Comece com o que te ajuda a fechar o primeiro contrato e vá somando as outras quando o negócio pedir. No fim do capítulo eu te mostro a ordem certa.</p>
+    <div class="box lt"><span class="lb">Sobre preços</span><p>Quase todas têm plano grátis ou período de teste, então você só paga quando o negócio crescer. Os valores abaixo foram conferidos em dezembro de 2026 e muitos são em dólar. Preço muda, então olhe sempre a página de preços antes de assinar. E se um teste grátis pedir cartão, anote a data de cobrança na agenda.</p></div>
+
+    <h3>O mapa: 4 etapas</h3>
+    <p>Pensa no seu negócio como uma loja. Primeiro você escolhe o que vender e o nome da placa. Depois constrói a loja. Depois traz clientes. E por fim organiza o caixa e a rotina. As ferramentas seguem essa mesma ordem:</p>
+    <table class="stack">
+      <thead><tr><th>Etapa</th><th>Ferramentas</th><th>A pergunta que ela responde</th></tr></thead>
+      <tbody>
+        <tr><td><b>Começar</b></td><td>Claude, Cloudflare</td><td>O que eu vou vender e com que nome?</td></tr>
+        <tr><td><b>Construir</b></td><td>Claude Code, Vercel, Supabase, n8n</td><td>Onde o meu negócio vive na internet?</td></tr>
+        <tr><td><b>Vender</b></td><td>Apify, Instantly, Meta Ads, Higgsfield</td><td>Como os clientes me encontram?</td></tr>
+        <tr><td><b>Operar</b></td><td>Kommo, Stripe, Resend, Vibehub OS</td><td>Como eu organizo, atendo e recebo?</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Etapa 1: Começar</h3>
+
+    <h4>1. Claude: nome e nicho</h4>
+    <p>Você já conhece o Claude do capítulo 5. Aqui ele entra antes de tudo, como seu sócio de planejamento. <b>Nicho</b> é o tipo de cliente que você vai atender: docerias, barbearias, clínicas, escritórios. Quem tenta atender todo mundo não é lembrado por ninguém. Quem escolhe um nicho vira "o cara das barbearias" da cidade.</p>
+    <ul>
+      <li><b>Pra que serve no seu negócio:</b> escolher o nicho, testar nomes, escrever a descrição do serviço e a bio do Instagram.</li>
+      <li><b>Quanto custa:</b> tem versão grátis. Para usar o Claude Code (ferramenta 3), você vai precisar de um plano pago.</li>
+      <li><b>Como começar:</b> use o prompt abaixo e depois confira se o nome escolhido está livre no Instagram e como domínio.</li>
+    </ul>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt de nicho e nome</span>Quero montar um negócio de serviços com IA na cidade de [CIDADE]. O que eu sei fazer: [SUAS HABILIDADES]. Quanto tempo tenho por semana: [HORAS]. Me sugira 5 nichos de clientes locais. Para cada um, diga: quantos negócios desse tipo devem existir na região, quanto costumam poder pagar por mês, qual problema de marketing eles mais têm e qual serviço meu resolveria. Depois que eu escolher o nicho, crie 15 nomes curtos, fáceis de falar e de escrever, que funcionem como @ no Instagram e como domínio.</div>
+
+    <h4>2. Cloudflare: domínio</h4>
+    <p><b>Domínio</b> é o endereço do seu site, tipo <i>seunegocio.com</i>. É como o número da casa: sem ele, ninguém te acha. A Cloudflare vende domínios pelo preço de custo, sem aquela pegadinha de renovar mais caro no ano seguinte, e já entrega proteção de graça.</p>
+    <ul>
+      <li><b>Pra que serve no seu negócio:</b> ter um endereço profissional no site e um e-mail com o seu nome, em vez de um link genérico.</li>
+      <li><b>Quanto custa:</b> um domínio .com sai em torno de 10 dólares por ano.</li>
+      <li><b>Atenção ao .com.br:</b> a Cloudflare não vende .com.br. Esse você compra no <b>Registro.br</b> (precisa de CPF ou CNPJ, custa cerca de R$ 40 por ano). Depois, se quiser, dá pra usar a Cloudflare de graça para apontar esse domínio para o seu site.</li>
+    </ul>
+    <ol class="st">
+      <li><b>Pesquise o nome</b>Entre em domains.cloudflare.com (ou registro.br para .com.br) e digite o nome escolhido.</li>
+      <li><b>Compre por 1 ano</b>No começo, 1 ano basta. Ative a renovação automática para não perder o endereço.</li>
+      <li><b>Guarde o acesso</b>Anote onde comprou e com qual e-mail. Domínio perdido é dor de cabeça grande.</li>
+    </ol>
+
+    <h3>Etapa 2: Construir</h3>
+
+    <h4>3. Claude Code: o site</h4>
+    <p>No capítulo 5 você viu o Claude Code editando vídeo. Ele é o Claude trabalhando direto numa pasta do seu computador: cria os arquivos do site, testa, corrige e organiza tudo. Você descreve o que quer em português e ele constrói.</p>
+    <ul>
+      <li><b>Pra que serve no seu negócio:</b> criar o seu site e os sites dos clientes, que são um dos serviços que mais vendem.</li>
+      <li><b>Quanto custa:</b> funciona com o plano pago do Claude.</li>
+    </ul>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt de site</span>Crie o site de [NEGÓCIO], que vende [PRODUTO OU SERVIÇO] em [CIDADE]. Quero uma página só, bonita no celular, com: título forte no topo, seção de serviços com preços a partir de, fotos (deixe espaços marcados para eu trocar pelas fotos reais), depoimentos, perguntas frequentes e um botão fixo de WhatsApp com mensagem pronta para o número [NÚMERO]. Cores: [CORES]. Antes de começar, me faça as perguntas que faltarem.</div>
+
+    <h4>4. Vercel: hospedagem</h4>
+    <p><b>Hospedagem</b> é o lugar onde o site fica guardado para abrir no celular de qualquer pessoa. Se o domínio é o endereço, a hospedagem é o terreno onde a casa foi construída. A Vercel se conecta ao seu GitHub e publica o site sozinha toda vez que você faz uma alteração.</p>
+    <ul>
+      <li><b>Pra que serve no seu negócio:</b> colocar no ar sites que crescem, com formulários, áreas de login e páginas que mudam com frequência.</li>
+      <li><b>Quanto custa:</b> o plano grátis (Hobby) é só para uso pessoal, sem fins comerciais. Para site de cliente ou site que vende, o certo é o plano Pro, que é pago.</li>
+      <li><b>Dica de quem usa:</b> para um site simples de uma página, o GitHub Pages que você aprendeu no capítulo 5 resolve e não tem custo. Use a Vercel quando o projeto pedir mais.</li>
+    </ul>
+
+    <h4>5. Supabase: banco de dados</h4>
+    <p><b>Banco de dados</b> é como uma planilha gigante que o site consegue ler e preencher sozinho. Toda vez que alguém se cadastra, faz um pedido ou marca um horário, a informação vai para lá e fica guardada. O Supabase é um dos bancos de dados mais usados hoje, e o Claude Code sabe conectar ele ao seu site.</p>
+    <ul>
+      <li><b>Pra que serve no seu negócio:</b> sites com cadastro de clientes, login, pedidos, agendamentos ou área de membros.</li>
+      <li><b>Quanto custa:</b> o plano grátis dá 2 projetos. Se um projeto ficar 7 dias sem uso, ele pausa, e você reativa com um clique. O plano Pro custa 25 dólares por mês e não pausa.</li>
+      <li><b>Como começar:</b> crie a conta em supabase.com e peça ao Claude Code: "conecte este site ao Supabase e salve os cadastros do formulário numa tabela".</li>
+    </ul>
+
+    <h4>6. n8n: automações</h4>
+    <p>O n8n é um robô que liga uma ferramenta na outra seguindo a regra "quando acontecer isso, faça aquilo". Você desenha o caminho com blocos, como um fluxograma, e ele executa sozinho, dia e noite.</p>
+    <p>Exemplo real: <mark>quando alguém preenche o formulário do site</mark>, o n8n salva o contato no banco de dados, manda uma mensagem de boas-vindas por e-mail, cria o card no CRM e te avisa no celular. Tudo em segundos, sem você tocar em nada.</p>
+    <ul>
+      <li><b>Quanto custa:</b> a versão na nuvem do n8n é paga e tem teste grátis de 14 dias. A versão Community é gratuita, mas você precisa instalar num servidor seu. O Claude Code pode te guiar nessa instalação.</li>
+    </ul>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt de automação</span>Quero automatizar este processo do meu negócio usando o n8n: [DESCREVA O PROCESSO, EX.: TODA VEZ QUE CHEGA UM CONTATO PELO SITE...]. Desenhe o fluxo passo a passo: qual é o gatilho, quais blocos usar, em que ordem e o que configurar em cada um. Explique como se eu nunca tivesse usado o n8n.</div>
+
+    <h3>Etapa 3: Vender</h3>
+
+    <h4>7. Apify: leads</h4>
+    <p><b>Lead</b> é o contato de alguém que pode virar cliente. O Apify tem robôs prontos que coletam informações públicas da internet. O mais útil para começar é o robô do Google Maps: você digita "barbearia em Petrópolis" e ele devolve uma planilha com nome, telefone, site, nota e número de avaliações de cada uma.</p>
+    <ul>
+      <li><b>Pra que serve no seu negócio:</b> montar listas grandes de clientes em potencial em minutos, para a Muse e o Claude analisarem depois.</li>
+      <li><b>Quanto custa:</b> o plano grátis dá 5 dólares de uso por mês, sem cartão. No robô do Google Maps, isso rende mais de mil negócios por mês.</li>
+      <li><b>Regra de ouro:</b> colete só dados públicos de empresas. Não venda nem repasse essas listas.</li>
+    </ul>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt para priorizar a lista</span>Anexei uma planilha com [NÚMERO] negócios de [NICHO] em [CIDADE], tirada do Google Maps. Monte um ranking dos 20 melhores para eu oferecer [SEU SERVIÇO]. Dê mais pontos para quem tem boas avaliações mas site fraco ou sem site, poucas fotos ou poucas avaliações respondidas. Para cada um, escreva em uma linha o principal problema que eu posso resolver.</div>
+
+    <h4>8. Instantly: cold email</h4>
+    <p><b>Cold email</b> é o e-mail para quem ainda não te conhece. O Instantly envia sequências de e-mails com acompanhamento automático: se a pessoa não respondeu, ele manda o segundo e-mail dias depois, e o terceiro. Ele também "aquece" as suas contas de e-mail aos poucos para elas não caírem no spam.</p>
+    <ul>
+      <li><b>Quanto custa:</b> não tem plano grátis. Tem teste de 14 dias sem cartão, com até 250 contatos e 1.000 e-mails. Os planos começam em torno de 47 dólares por mês.</li>
+      <li><b>A verdade sobre o Brasil:</b> dono de doceria e barbearia responde muito mais no WhatsApp e no Instagram do que no e-mail. O cold email funciona melhor com empresas um pouco maiores, como clínicas, escritórios, imobiliárias e indústrias.</li>
+      <li><b>Regras para não queimar o seu nome:</b> use um domínio separado só para esses envios, nunca o principal. Mande poucos e-mails por dia. E sempre dê ao contato uma forma fácil de pedir para não receber mais.</li>
+    </ul>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt de sequência de e-mails</span>Escreva uma sequência de 3 e-mails curtos para oferecer [SEU SERVIÇO] para [NICHO] em [CIDADE]. E-mail 1: até 80 palavras, cita um problema específico que vi no negócio deles e oferece um diagnóstico grátis. E-mail 2 (3 dias depois): traz um exemplo de resultado. E-mail 3 (5 dias depois): despedida educada, deixando a porta aberta. Tom de conversa, sem parecer propaganda. Assuntos curtos, sem letras maiúsculas e sem exagero.</div>
+
+    <h4>9. Meta Ads: anúncios</h4>
+    <p>O Meta Ads é onde você cria anúncios para aparecer no Instagram e no Facebook de quem ainda não te segue. Você escolhe a cidade, a idade e o interesse das pessoas, e paga só o valor que decidir investir. Dá para testar com pouco por dia.</p>
+    <ul>
+      <li><b>Pra que serve no seu negócio:</b> trazer clientes para você e, mais tarde, vender a gestão de anúncios como serviço. O objetivo que mais funciona para negócio local é "mensagens", que leva a pessoa direto para o WhatsApp.</li>
+      <li><b>Quem do time ajuda:</b> o ChatGPT cria as ideias de anúncio, o Claude escreve os textos e organiza o relatório de resultados.</li>
+    </ul>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt de anúncio</span>Crie 3 versões de anúncio para Instagram de [NEGÓCIO] em [CIDADE], com objetivo de levar a pessoa para o WhatsApp. Para cada versão: texto principal de até 3 linhas, título curto, ideia do vídeo ou da foto e a mensagem automática que a pessoa vai enviar ao clicar. Sugira também o público: idade, raio de distância e interesses.</div>
+
+    <h4>10. Higgsfield: conteúdo</h4>
+    <p>O Higgsfield reúne várias inteligências artificiais de vídeo e imagem num lugar só. Você descreve uma cena e ele gera o vídeo ou a foto. É ótimo para cenas de apoio em anúncios, fundos, transições e ideias que seriam caras de gravar.</p>
+    <ul>
+      <li><b>Quanto custa:</b> o plano grátis serve para conhecer, mas não vem com créditos mensais e não permite uso comercial. Para usar em trabalho de cliente, o plano mais barato com uso comercial custa 19 dólares por mês.</li>
+      <li><b>Regra do capítulo 6 continua valendo:</b> produto se mostra com foto e vídeo real. Cliente que compra brownie quer ver o brownie de verdade. Use a IA para o cenário, nunca para enganar.</li>
+    </ul>
+
+    <h3>Etapa 4: Operar</h3>
+
+    <h4>11. Kommo: CRM</h4>
+    <p><b>CRM</b> é um caderno de clientes inteligente. Cada contato vira um cartão que anda por etapas: "novo", "conversando", "proposta enviada", "fechado". Assim você nunca esquece de responder ninguém. O Kommo junta WhatsApp, Instagram e outros canais numa tela só e ainda tem robô de atendimento.</p>
+    <ul>
+      <li><b>Quanto custa:</b> 14 dias grátis, sem cartão. Depois, os planos começam em torno de 15 dólares por usuário por mês. As mensagens pela API oficial do WhatsApp são cobradas pela Meta, à parte.</li>
+      <li><b>Dica de quem usa:</b> no começo, uma planilha ou as etiquetas do WhatsApp Business já resolvem. Assine o Kommo quando você tiver tanta conversa que começar a perder cliente por esquecimento.</li>
+    </ul>
+
+    <h4>12. Stripe: pagamentos</h4>
+    <p>O Stripe é a máquina de cartão da internet. Com ele, o seu site recebe pagamento por cartão, Pix e link de pagamento, e também cobra mensalidade automática. Contas brasileiras do Stripe aceitam Pix em pagamento único.</p>
+    <ul>
+      <li><b>Quanto custa:</b> não tem mensalidade. Ele cobra uma taxa por venda.</li>
+      <li><b>Pra que serve no seu negócio:</b> colocar botão de pagamento nos sites que você cria e cobrar a mensalidade dos seus clientes no cartão, sem precisar ficar lembrando ninguém.</li>
+      <li><b>Alternativas:</b> para vender produto digital, plataformas como a Kiwify (onde eu vendo este ebook) já fazem tudo pronto. O Stripe brilha quando você quer o pagamento dentro do seu próprio site.</li>
+    </ul>
+
+    <h4>13. Resend: e-mails automáticos</h4>
+    <p>Não confunda com o Instantly. O Instantly manda e-mail para quem não te conhece. O Resend manda os e-mails automáticos do seu site: "confirme seu cadastro", "recebemos seu pedido", "seu horário está marcado". Aqueles e-mails que chegam na hora, sem ninguém apertar botão.</p>
+    <ul>
+      <li><b>Quanto custa:</b> o plano grátis manda até 3.000 e-mails por mês, com limite de 100 por dia, usando 1 domínio. Para começar, sobra.</li>
+      <li><b>Como começar:</b> crie a conta em resend.com, conecte o seu domínio e peça ao Claude Code para enviar um e-mail de confirmação toda vez que alguém preencher o formulário.</li>
+    </ul>
+
+    <h4>14. Vibehub OS: segundo cérebro</h4>
+    <p><b>Segundo cérebro</b> é um lugar onde fica guardado tudo o que a sua empresa sabe: quem são os clientes, os preços, o jeito de atender, os textos que deram certo, os processos. O Vibehub OS, da Vibehub Academy, monta isso numa pasta do Obsidian (um programa gratuito de notas) com o Claude trabalhando por dentro. Ele vem com o Jarvis, um assistente de voz: você pede em português e ele usa o Claude Code para ler, criar e editar os arquivos da empresa.</p>
+    <p>Por que isso importa? Porque <mark>IA que conhece o seu negócio trabalha muito melhor</mark>. Sem o segundo cérebro, você explica tudo de novo em cada conversa. Com ele, a IA já sabe.</p>
+    <p>Mesmo antes de usar qualquer ferramenta, comece pelo princípio: crie uma pasta "Minha empresa" e, dentro dela, arquivos de texto simples, um para cada assunto.</p>
+    <ul>
+      <li><b>quem-somos:</b> história, missão e jeito de falar.</li>
+      <li><b>servicos-e-precos:</b> o que você vende e quanto custa.</li>
+      <li><b>clientes:</b> uma nota por cliente, com o que já foi feito.</li>
+      <li><b>processos:</b> o passo a passo de cada entrega.</li>
+      <li><b>textos-que-funcionaram:</b> abordagens, legendas e propostas que deram resultado.</li>
+    </ul>
+    <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt para montar o primeiro arquivo</span>Me entreviste para montar o arquivo "quem-somos" do meu negócio. Faça uma pergunta por vez sobre: história, o que eu vendo, para quem, o que me diferencia, meus valores e o meu jeito de falar com os clientes. No fim, organize tudo num texto claro, com títulos, pronto para eu salvar e usar como contexto em qualquer IA.</div>
+
+    <h3>Por onde começar: a ordem certa</h3>
+    <ol class="st">
+      <li><b>Semana 1: nicho, nome e endereço</b>Claude para o nicho e o nome. Domínio na Cloudflare ou no Registro.br.</li>
+      <li><b>Semana 2: a vitrine</b>Claude Code para criar o seu site e publicar. Comece pelo GitHub Pages, que não tem custo.</li>
+      <li><b>Semana 3: os primeiros clientes</b>Apify para a lista, Muse e Claude para analisar e abordar. Teste anúncio no Meta Ads quando tiver o que mostrar.</li>
+      <li><b>Quando os clientes chegarem</b>Kommo para não perder conversa, Stripe para cobrar mensalidade, Supabase, Resend e n8n quando os sites dos clientes pedirem cadastro e automação.</li>
+      <li><b>Desde o primeiro dia</b>Alimente o seu segundo cérebro. Cada cliente novo, cada texto que funcionou, vai para a pasta.</li>
+    </ol>
+    <div class="box"><span class="lb">Dica de quem usa todo dia</span><p>Ferramenta sozinha não traz dinheiro. O que traz é saber usar a IA como se ela fosse alguém da sua equipe: dar contexto, cobrar resultado e revisar a entrega. As ferramentas mudam todo ano. Esse jeito de trabalhar, não.</p></div>
+    <div class="box lt"><span class="lb">Erros comuns</span><ul><li>Assinar 10 ferramentas antes de ter o primeiro cliente.</li><li>Usar plano grátis em trabalho de cliente quando o plano proíbe uso comercial.</li><li>Mandar cold email do domínio principal e cair no spam.</li><li>Esquecer a data de cobrança de um teste grátis.</li><li>Comprar o domínio no nome do cliente sem combinar quem vai renovar.</li></ul></div>
+    <div class="qz" data-a="1"><h4>Teste rápido</h4><p>Um cliente quer que o site guarde os cadastros e os pedidos. Qual ferramenta faz isso?</p><button>Resend</button><button>Supabase</button><button>Apify</button><div class="fb" aria-live="polite"></div></div>
+    <div class="dz" data-id="d11"><h4>Desafio <span>08</span>: monte o seu escritório</h4><p>Não precisa gastar nada para cumprir este desafio.</p>
+      <label><input type="checkbox"><span>Use o prompt de nicho e nome e escolha o seu nicho.</span></label>
+      <label><input type="checkbox"><span>Pesquise o domínio do seu nome na Cloudflare ou no Registro.br.</span></label>
+      <label><input type="checkbox"><span>Crie a conta grátis no Apify e tire uma lista de 50 negócios do seu nicho no Google Maps.</span></label>
+      <label><input type="checkbox"><span>Peça ao Claude o ranking dos 20 melhores dessa lista.</span></label>
+      <label><input type="checkbox"><span>Crie a pasta "Minha empresa" e escreva o arquivo quem-somos com o prompt de entrevista.</span></label>
+      <label><input type="checkbox"><span>Escolha 1 ferramenta da etapa Operar e anote quando ela vai fazer sentido para você.</span></label>
+    </div>
+  </div>
+</section>
+
 <!-- ============ CAP 8 ============ -->
 <section class="pg" id="cap8" data-t="Abordagem e objeções" data-d="Como conversar com o dono do negócio e responder o 'tá caro' e o 'vou pensar'.">
-  <div class="op"><div class="op-t"><div class="num">08</div><h2>Abordagem e objeções</h2><p class="lead">Vender não é empurrar. É mostrar que você entendeu o problema melhor que ninguém.</p><button class="lis" data-ls>Ouvir este capítulo</button></div><div class="op-i"><img src="img/restaurante.jpg" alt="Kaique em um restaurante" loading="lazy"></div></div>
+  <div class="op"><div class="op-t"><div class="num">09</div><h2>Abordagem e objeções</h2><p class="lead">Vender não é empurrar. É mostrar que você entendeu o problema melhor que ninguém.</p><button class="lis" data-ls>Ouvir este capítulo</button></div><div class="op-i"><img src="img/restaurante.jpg" alt="Kaique em um restaurante" loading="lazy"></div></div>
   <div class="body">
     <p class="dc">A parte que mais assusta quem está começando é a conversa com o cliente. Medo de incomodar, medo de ouvir não, medo de não saber responder. Neste capítulo eu te dou as frases e o caminho, pra você entrar na conversa preparado.</p>
     <h3>O caminho de uma boa conversa</h3>
@@ -779,7 +951,7 @@ BRIEFING:
     <div class="pm"><button class="cp">Copiar</button><span class="pl">Prompt para treinar objeções</span>Faça o papel de um dono de [NICHO] desconfiado que está recebendo a minha proposta de [SERVIÇO] por [VALOR]. Coloque objeções reais, uma de cada vez, e espere a minha resposta. No final, me dê uma nota de 0 a 10 para cada resposta e diga como eu poderia melhorar.</div>
     <div class="box"><span class="lb">Postura</span><p>Você não está pedindo favor. Você está oferecendo uma solução para um problema real. Fale com a calma de quem sabe o que está fazendo, porque depois deste ebook você vai saber.</p></div>
     <div class="qz" data-a="0"><h4>Teste rápido</h4><p>Qual é o objetivo da primeira mensagem?</p><button>Conseguir uma conversa, não vender</button><button>Mandar a tabela de preços</button><button>Fechar o contrato na hora</button><div class="fb" aria-live="polite"></div></div>
-    <div class="dz" data-id="d8"><h4>Desafio <span>08</span>: treino de conversa</h4><p>Treine antes da luta de verdade.</p>
+    <div class="dz" data-id="d8"><h4>Desafio <span>09</span>: treino de conversa</h4><p>Treine antes da luta de verdade.</p>
       <label><input type="checkbox"><span>Use o prompt de objeções e treine com a IA até tirar nota 8 ou mais.</span></label>
       <label><input type="checkbox"><span>Escreva no caderno a sua resposta para cada uma das 4 objeções, com as suas palavras.</span></label>
       <label><input type="checkbox"><span>Marque pelo menos 1 conversa de diagnóstico com um negócio da sua lista.</span></label>
@@ -789,7 +961,7 @@ BRIEFING:
 
 <!-- ============ CAP 9 ============ -->
 <section class="pg" id="cap9" data-t="Quanto cobrar e como receber" data-d="Tabela de preços, proposta, contrato simples, cobrança e como transformar cliente em mensalidade.">
-  <div class="op noimg"><div class="op-t"><div class="num">09</div><h2>Quanto cobrar e como receber</h2><p class="lead">O cliente paga pelo resultado, não pelas horas que você trabalhou.</p><button class="lis" data-ls>Ouvir este capítulo</button></div></div>
+  <div class="op noimg"><div class="op-t"><div class="num">10</div><h2>Quanto cobrar e como receber</h2><p class="lead">O cliente paga pelo resultado, não pelas horas que você trabalhou.</p><button class="lis" data-ls>Ouvir este capítulo</button></div></div>
   <div class="body">
     <p class="dc">O erro número um de quem começa é cobrar pouco demais porque "foi a IA que fez". Errado. O cliente não está pagando pelas suas horas. Ele está pagando por um problema resolvido. Se o trabalho tem qualidade, o preço precisa refletir isso.</p>
     <h3>Tabela de preços para começar</h3>
@@ -823,7 +995,7 @@ BRIEFING:
     <h3>Como subir o preço</h3>
     <p>Comece na faixa mais baixa enquanto monta portfólio. A cada três clientes satisfeitos, suba um degrau. Clientes novos já entram no preço novo. Clientes antigos recebem aviso com 30 dias de antecedência. Quem entrega bem e com constância sempre consegue cobrar mais.</p>
     <div class="qz" data-a="0"><h4>Teste rápido</h4><p>Qual é a forma mais segura de receber por um serviço avulso?</p><button>50% para começar e 50% na entrega</button><button>Tudo depois da entrega</button><button>Fazer de graça e torcer pro cliente pagar</button><div class="fb" aria-live="polite"></div></div>
-    <div class="dz" data-id="d9"><h4>Desafio <span>09</span>: sua tabela</h4><p>Saia deste capítulo com o seu produto pronto para vender.</p>
+    <div class="dz" data-id="d9"><h4>Desafio <span>10</span>: sua tabela</h4><p>Saia deste capítulo com o seu produto pronto para vender.</p>
       <label><input type="checkbox"><span>Defina os 2 pacotes que você vai vender e o preço de cada um.</span></label>
       <label><input type="checkbox"><span>Crie o seu modelo de proposta com o Claude.</span></label>
       <label><input type="checkbox"><span>Crie o seu modelo de contrato simples.</span></label>
@@ -834,7 +1006,7 @@ BRIEFING:
 
 <!-- ============ CAP 10 ============ -->
 <section class="pg" id="cap10" data-t="Plano de 7 dias e próximos passos" data-d="O treino final: uma missão por dia até a primeira proposta, e o que fazer depois.">
-  <div class="op"><div class="op-t"><div class="num">10</div><h2>Plano de 7 dias e próximos passos</h2><p class="lead">Chega de teoria. Agora é treino de verdade.</p><button class="lis" data-ls>Ouvir este capítulo</button></div><div class="op-i"><img src="img/por-do-sol.jpg" alt="Kaique em um campo ao pôr do sol" loading="lazy"></div></div>
+  <div class="op"><div class="op-t"><div class="num">11</div><h2>Plano de 7 dias e próximos passos</h2><p class="lead">Chega de teoria. Agora é treino de verdade.</p><button class="lis" data-ls>Ouvir este capítulo</button></div><div class="op-i"><img src="img/por-do-sol.jpg" alt="Kaique em um campo ao pôr do sol" loading="lazy"></div></div>
   <div class="body">
     <p class="dc">Você conheceu o time, aprendeu a comandar cada funcionário, viu como eles trabalham juntos, treinou a conversa e montou a sua tabela de preços. Agora vem a parte que separa quem lê de quem fatura: a execução. Sete dias, uma missão por dia, uma hora por dia.</p>
     <div class="dz" data-id="d10"><h4>Desafio <span>final</span>: 7 dias</h4><p>Uma missão por dia. Sem pular.</p>
@@ -900,7 +1072,7 @@ let cur=null,done=S.get('done',{});
 /* sumário */
 const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toc=()=>{const list=pages.filter(p=>p.dataset.d);
-  $('#tl').innerHTML=list.map(p=>{const n=p.id==='intro'?'00':String(p.id.slice(3)).padStart(2,'0');const ok=done[p.id];
+  $('#tl').innerHTML=list.map((p,i)=>{const n=String(i).padStart(2,'0');const ok=done[p.id];
     return `<li><a href="#${p.id}"><span class="tn">${n}</span><span><span class="tt">${esc(p.dataset.t)}</span><span class="td" style="display:block">${esc(p.dataset.d)}</span></span><span class="ts ${ok?'ok':''}">${ok?'✓ Concluído':'Ler'}</span></a></li>`}).join('');
   const n=chs.filter(c=>done[c.id]).length;$('#ptxt').textContent=`${n} de ${chs.length} capítulos concluídos`;$('#pbar').style.width=(n/chs.length*100)+'%'};
 

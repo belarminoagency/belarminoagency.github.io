@@ -102,9 +102,9 @@ h1,h2,h3{line-height:1.02;text-wrap:balance;margin:0;letter-spacing:-.03em}
       <p class="sub rv">Aprenda a usar Muse, Claude e ChatGPT como um time de verdade e comece a vender serviços para negócios da sua cidade.</p>
       <div class="hcta rv"><a class="btn pulse" href="#oferta">Quero começar agora</a><small>Acesso imediato · Garantia de 7 dias</small></div>
       <div class="stats rv">
-        <div><b data-n="11">0</b><span>capítulos</span></div>
-        <div><b data-n="22">0</b><span>prompts prontos</span></div>
-        <div><b data-n="49">0</b><span>tarefas práticas</span></div>
+        <div><b data-n="12">0</b><span>capítulos</span></div>
+        <div><b data-n="29">0</b><span>prompts prontos</span></div>
+        <div><b data-n="55">0</b><span>tarefas práticas</span></div>
         <div><b data-n="3">0</b><span>IAs no time</span></div>
       </div>
     </div>
@@ -318,7 +318,8 @@ h1,h2,h3{line-height:1.02;text-wrap:balance;margin:0;letter-spacing:-.03em}
     <div class="rv" style="max-width:760px"><span class="kick">A oferta</span><h2 class="h2">Contrate seu primeiro funcionário <em>hoje.</em></h2></div>
     <div class="offer rv">
       <div class="olist"><h3>Você recebe</h3><ul>
-        <li>Ebook completo com 11 capítulos e mais de 10 mil palavras</li>
+        <li>Ebook completo com 12 capítulos e mais de 10 mil palavras</li>
+        <li>Kit com as 14 ferramentas para montar um negócio com IA, explicadas uma por uma</li>
         <li>Leitura em voz alta em todos os capítulos</li>
         <li>22 prompts prontos para copiar e colar</li>
         <li>49 tarefas práticas com progresso salvo</li>
@@ -443,9 +444,10 @@ const caps=[
  ['05','Claude: edita, cria e configura',['O chat e o Claude Code: os dois jeitos de usar','O que é repositório e o que é skill','Passo a passo de edição de vídeo','Site de uma página publicado de graça','Roteiro de atendimento e planilha de clientes']],
  ['06','ChatGPT: ideias e roteiros',['Instruções personalizadas e projetos','Os 4 tipos de conteúdo','A entrevista de 15 minutos com o cliente','5 modelos de gancho','Calendário do mês e legendas']],
  ['07','O time trabalhando junto',['Um cliente completo, semana por semana','Quem faz o quê em cada etapa','O seu papel como chefe']],
- ['08','Abordagem e objeções',['O caminho de uma boa conversa','Perguntas do diagnóstico','Como responder "tá caro", "vou pensar" e mais','Prompt para treinar objeções com a IA']],
- ['09','Quanto cobrar e como receber',['Tabela de preços para começar','Avulso x mensalidade','Modelo de proposta e contrato','Como subir o preço']],
- ['10','Plano de 7 dias e próximos passos',['Uma missão por dia até a primeira proposta','O que fazer se ninguém fechar','O plano dos próximos 30 dias']]
+ ['08','O kit completo: 14 ferramentas',['Domínio na Cloudflare e no Registro.br','Site com Claude Code, hospedagem e banco de dados','Automações com n8n','Leads com Apify, cold email e anúncios','CRM, pagamentos, e-mails automáticos e segundo cérebro','A ordem certa para começar sem gastar']],
+ ['09','Abordagem e objeções',['O caminho de uma boa conversa','Perguntas do diagnóstico','Como responder "tá caro", "vou pensar" e mais','Prompt para treinar objeções com a IA']],
+ ['10','Quanto cobrar e como receber',['Tabela de preços para começar','Avulso x mensalidade','Modelo de proposta e contrato','Como subir o preço']],
+ ['11','Plano de 7 dias e próximos passos',['Uma missão por dia até a primeira proposta','O que fazer se ninguém fechar','O plano dos próximos 30 dias']]
 ];
 const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 $('#acc').innerHTML=caps.map(([n,t,l],i)=>`<details${i===4?' open':''}><summary><span class="no">${n}</span><span>${esc(t)}</span><span class="pl">+</span></summary><div class="in"><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></details>`).join('');
