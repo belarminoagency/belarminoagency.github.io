@@ -344,6 +344,7 @@ footer p{font-family:var(--body);font-size:12px;letter-spacing:.12em}
       </div>
     </form>
     <div><div class="eyebrow">Passo 1</div><h1>Escolha a arte marcial</h1></div>
+    <button class="pick full" id="pickMassa"><span class="ico" id="massaIco">HOJE</span><b>Massa + Luta</b><small id="massaDesc"></small><i class="arrow">→</i></button>
     <div class="picks" id="artPicks"></div>
   </section>
 
@@ -375,6 +376,13 @@ footer p{font-family:var(--body);font-size:12px;letter-spacing:.12em}
       </div>
     </div>
 
+    <div class="panel" id="massaPanel" hidden>
+      <h3>Seu dia de treino</h3>
+      <div class="settings" id="massaDias"></div>
+      <p class="note" id="massaNota"></p>
+      <div class="cfgrow"><span>Rounds de luta (3 min cada)</span><div class="settings" id="massaRounds"></div></div>
+    </div>
+
     <div class="panel evo" id="evoPanel">
       <div class="evohead"><div><span class="evolab">Sua evolução</span><h3 id="evoTitle">Fase 1</h3></div><span class="evostage" id="evoStage"></span></div>
       <div class="evobar"><i id="evoBar"></i></div>
@@ -402,8 +410,8 @@ footer p{font-family:var(--body);font-size:12px;letter-spacing:.12em}
 
     <div class="sec" id="blocosSec" hidden>
       <div class="sechead"><h2>Blocos do treino</h2><span class="count" id="cBlocos"></span></div>
-      <div class="rowbtns atalhos"><button class="chip" id="soRounds">Só os rounds</button><button class="chip" id="tudo">Treino completo</button></div>
-      <p class="note">Toque num bloco pra ligar ou desligar. Quer só lutar? Toque em "Só os rounds".</p>
+      <div class="rowbtns atalhos" id="blocosAtalhos"><button class="chip" id="soRounds">Só os rounds</button><button class="chip" id="tudo">Treino completo</button></div>
+      <p class="note" id="blocosNota">Toque num bloco pra ligar ou desligar. Quer só lutar? Toque em "Só os rounds".</p>
       <div class="blocos" id="blocosGrid"></div>
       <div id="blocosListas"></div>
     </div>
@@ -600,7 +608,7 @@ const PHRASES=["Disciplina vence talento quando o talento não treina.","Mais um
 /* ---------- Estado ---------- */
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let art=null, mode=null, segs=[], done=new Set(), completo=false;
+let art=null, mode=null, segs=[], done=new Set(), completo=false, massa=null;
 let opt=Object.assign({voice:false,nums:false,round:120,rest:60,count:0,level:"int",pace:"normal",stretch:true,dur:45,equip:{halter:true,elastico:true,peso3:true},blocos:{}},store.get("bf-opt",{}));
 let saved=false, idx=0, left=0, timer=null, endAt=0, running=false, ctx=null, lock=null, lastCall=0, phraseI=0, explo=null;
 const STR=30;
@@ -647,7 +655,7 @@ function renderEvo(){
   const pct=e.fase>=max?100:Math.min(100,Math.max(e.treinos/4,Math.min(dias/7,e.treinos/3))*100);
   $("evoBar").style.width=pct+"%";
   $("evoNote").textContent=e.fase>=max?"Você está na fase máxima deste nível. Quer mais desafio? Sobe o nível nos ajustes."
-    :(completo?"Cardio, força e sequências ficam mais puxados quando você pega o jeito: ":"As sequências mudam sozinhas quando você pega o jeito: ")+(faltaT?"mais "+faltaT+" treino"+(faltaT>1?"s":"")+" completo"+(faltaT>1?"s":""):"falta pouco")+(faltaD&&e.treinos?" ou "+faltaD+" dia"+(faltaD>1?"s":"")+" treinando":"")+".";
+    :(completo&&massa===null?"Cardio, força e sequências ficam mais puxados quando você pega o jeito: ":"As sequências mudam sozinhas quando você pega o jeito: ")+(faltaT?"mais "+faltaT+" treino"+(faltaT>1?"s":"")+" completo"+(faltaT>1?"s":""):"falta pouco")+(faltaD&&e.treinos?" ou "+faltaD+" dia"+(faltaD>1?"s":"")+" treinando":"")+".";
   $("evoUp").hidden=e.fase>=max;$("evoDown").hidden=e.fase<=0;
 }
 const POOL={boxe:{s:["1","2","3","4","5","6"],d:["P","E","B"]},muay:{s:["1","2","3","4","CB","CM","CA","T","J","CT"],d:["BC","P","E"]},mma:{s:["1","2","3","4","CB","CM","T","Q"],d:["SP","P","E"]}};
@@ -777,11 +785,71 @@ $("tudo").onclick=()=>{if(running)return;opt.blocos={};saveOpt();rebuild()};
 $("blocosGrid").onclick=e=>{const b=e.target.closest("[data-b]");if(!b||running)return;opt.blocos=Object.assign({},opt.blocos||{});const id=b.dataset.b;opt.blocos[id]=opt.blocos[id]===false;
   if(BLOCOS.every(x=>opt.blocos[x.id]===false))opt.blocos[id]=true;saveOpt();rebuild()};
 
+/* ---------- Massa + Luta: força primeiro, luta depois, um grupo do corpo por dia ---------- */
+// exercício: [nome, dica, segundos, troca de lado na metade]
+const MASSA={
+ empurrar:{nome:"Empurrar",corpo:"peito, ombro e tríceps",luta:"chutes e joelhadas",art:"muay",
+  forca:[["Flexão","Desce contando até 3 e sobe. Ficou difícil? Apoia o joelho.",45],["Flexão com as mãos juntas","Mãos embaixo do peito, cotovelo perto do corpo. Pode apoiar o joelho.",45],["Desenvolvimento (halteres de 5 kg)","Empurra do ombro até o alto. Não entorta as costas.",45],["Elevação lateral (3 kg)","Braço quase reto, sobe até a altura do ombro. Troca de lado na metade.",60,1]],
+  rounds:[{t:"Chutes e base",c:["T","CB","CM","T-CB"],n:"Volta pra base depois de cada chute."},{t:"Joelhadas",c:["J","J-J","T-J"],n:"Quadril pra frente, mão protegendo o rosto."},{t:"Livre de pernas",c:["T-CM","CB-J","BC → CM"],n:"Mistura chute, joelhada e movimentação."},{t:"Defesa e chute",c:["BC → CB","P → CM","E → J"]},{t:"Livre",c:[],n:"Solta o jogo. Braço leve, perna trabalhando."}]},
+ puxar:{nome:"Puxar",corpo:"costas e bíceps",luta:"boxe",art:"boxe",
+  forca:[["Remada com halter (10 kg)","Mão apoiada na cadeira, puxa até a cintura. Troca de lado na metade.",60,1],["Remada com elástico","Pisa no pedal e puxa até a cintura, juntando as costas.",45],["Rosca com elástico","Pisa no elástico e puxa as mãos até o ombro. Cotovelo parado.",45],["Encolhimento de ombros (halteres)","Sobe os ombros até a orelha, segura 1 segundo e desce devagar.",45]],
+  rounds:[{t:"Jab e direto",c:["1","1-2","1-1-2"],n:"Mão volta pro rosto depois do golpe."},{t:"Esquiva + contra",c:["P → 2","E → 3-2","P → 3-2"]},{t:"Ganchos",c:["1-2-3","1-2-3-2","3-2"]},{t:"Defesa e ataque",c:["1-2 → P → 2","B → 1-2","1-2-3 → E → 3-2"]},{t:"Livre",c:[],n:"Mistura tudo como luta."}]},
+ pernas:{nome:"Pernas",corpo:"coxa, glúteo e panturrilha",luta:"boxe leve",art:"boxe",
+  forca:[["Agachamento búlgaro","Um pé atrás, na cadeira. Agacha com a perna da frente. Troca de lado na metade.",60,1],["Agachamento com halter (10 kg)","Halter colado no peito, desce devagar.",45],["Elevação de quadril","Deitado, pés no chão. Sobe o quadril e aperta o glúteo. Halter em cima ajuda.",45],["Panturrilha","Sobe na ponta do pé, segura 1 segundo e desce devagar.",45]],
+  rounds:[{t:"Jab leve",c:["1","1-1","1-2"],n:"Só técnica, sem força. A perna já trabalhou."},{t:"Esquiva leve",c:["P","E","P-E"],n:"Movimento curto. Não precisa agachar fundo."},{t:"Livre leve",c:["1-2","1-2-3"],n:"Solto e tranquilo."},{t:"Técnica de contra",c:["P → 2","B → 1-2"]},{t:"Livre",c:[],n:"Solto, respirando."}]}};
+const MASSA_AQ=[["Corda imaginária","Pula leve na ponta do pé, girando os punhos.",60],["Polichinelo","Ritmo constante.",60],["Rotação de ombros e quadril","Círculos grandes pros dois lados.",60],["Agachamento lento","Desce em 3 segundos, sobe em 1.",60],["Sombra leve","Jab solto e movimentação, sem força.",60]];
+const MASSA_CORE=[["Abdominal","Sobe soltando o ar, sem puxar o pescoço.",40],["Prancha","Corpo reto, barriga e glúteo apertados.",40]];
+const MASSA_DIAS={1:["Seg","empurrar"],2:["Ter","puxar"],3:["Qua","pernas"],4:["Qui","empurrar"],6:["Sáb","puxar"]};
+const DIA_NOME=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+function massaDia(){let d=new Date().getDay();while(!MASSA_DIAS[d])d=(d+1)%7;return d}
+function massaCartao(){const h=new Date().getDay(),d=massaDia(),m=MASSA[MASSA_DIAS[d][1]];
+  $("massaIco").textContent=h===d?"HOJE":"HOJE É DESCANSO";
+  $("massaDesc").textContent=(h===d?"":"Próximo, "+DIA_NOME[d]+": ")+m.nome+" ("+m.corpo+") + "+m.luta+". Uns 45 min."}
+function openMassa(){
+  const m=MASSA[MASSA_DIAS[massa][1]],h=new Date().getDay(),nr=opt.massaR===5?5:3;
+  $("trainEyebrow").textContent="Massa + Luta · "+DIA_NOME[massa];
+  $("trainTitle").textContent=m.nome+" + "+m.luta;
+  $("massaNota").textContent=(MASSA_DIAS[h]?"":"Hoje é dia de descanso: é nele que o músculo cresce. ")+"Força: "+m.corpo+". Luta: "+m.luta+".";
+  $("massaDias").innerHTML=Object.entries(MASSA_DIAS).map(([k,v])=>`<button class="chip" data-d="${k}" aria-pressed="${+k===massa}">${v[0]} · ${MASSA[v[1]].nome}</button>`).join("");
+  $("massaRounds").innerHTML=[3,5].map(n=>`<button class="chip" data-n="${n}" aria-pressed="${n===nr}">${n} rounds</button>`).join("");
+  $("blocosSec").hidden=false;$("stretchSec").hidden=true;$("roundsHead").hidden=true;$("roundList").hidden=true;
+  let rounds=m.rounds.slice(0,nr).map(r=>Object.assign({},r,{c:[...r.c]}));
+  if(opt.level==="ini")rounds.forEach(r=>{const c=r.c.filter(x=>tok(x).length<=2);if(c.length)r.c=c});
+  rounds=evoluir(rounds,faseAtual());
+  segs=[];const L={aquec:[],forca:[],rounds:[],core:[]};
+  const ex=(b,id,x,nome)=>segs.push({type:"ex",bloco:b,id,label:nome||x[0],note:x[1],dur:x[2],lado:!!x[3],forca:b==="forca"});
+  const desc=(dur,curto)=>segs.push({type:"rest",label:"Descanso",dur,curto});
+  const troca=()=>{while(segs[segs.length-1].type==="rest")segs.pop();segs.push({type:"rest",label:"Troca de bloco",dur:60,curto:false,troca:true})};
+  MASSA_AQ.forEach((x,i)=>{ex("aquec","a"+i,x);L.aquec.push(["a"+i,x[0],x[1],[],fmtD(x[2])])});troca();
+  m.forca.forEach((x,i)=>{for(let v=0;v<3;v++){const id="f"+i+"-"+v;ex("forca",id,x,x[0]+" · série "+(v+1));L.forca.push([id,x[0],v?"":x[1],[],"Série "+(v+1)]);desc(75,true)}});troca();
+  rounds.forEach((r,i)=>{segs.push({type:"work",id:"r"+i,n:i,label:r.t,r,dur:180,bloco:"rounds"});L.rounds.push(["r"+i,r.t,r.n,r.c,"3 min","R"+(i+1)]);desc(60,false)});troca();
+  for(let v=0;v<2;v++)MASSA_CORE.forEach((x,i)=>{const id="k"+v+"-"+i;ex("core",id,x,x[0]+" · série "+(v+1));L.core.push([id,x[0],v?"":x[1],[],"Série "+(v+1)]);desc(15,true)});
+  segs.pop();
+  if(!manter){done=new Set(store.get(key(),[]));saved=false}
+  $("cBlocos").textContent="~"+Math.round(segs.reduce((a,x)=>a+x.dur,0)/60)+" min no total";
+  const notas={forca:"3 séries de cada, com 1 min e 15 de descanso. Para quando sentir que só conseguiria fazer mais 2, mesmo se sobrar tempo.",rounds:"Só depois da força. 1 min de descanso entre os rounds."};
+  const box=$("blocosListas");box.innerHTML="";
+  ["aquec","forca","rounds","core"].forEach((b,i)=>{const sec=document.createElement("div");sec.className="sec bsec";
+    sec.innerHTML=`<div class="sechead"><h2><span class="bnum">0${i+1}</span>${b==="rounds"?"Luta":BLOCOS.find(x=>x.id===b).nome}</h2><span class="count" data-cnt="${b}"></span></div>${notas[b]?`<p class="note">${notas[b]}</p>`:""}`;
+    const ol=document.createElement("ol");ol.className="list";L[b].forEach(([id,t,n,c,d,num])=>ol.appendChild(itemEl(id,num||"",t,n,c,d)));sec.appendChild(ol);box.appendChild(sec)});
+  const used=new Set();rounds.forEach(r=>r.c.forEach(c=>tok(c).forEach(t=>{if(LEG[t])used.add(t)})));
+  $("legend").innerHTML=Object.keys(LEG).filter(k=>used.has(k)).map(k=>`<div><dt>${k}</dt><dd>${LEG[k]}</dd></div>`).join("");
+  $("legendPanel").hidden=!used.size;
+  $("tips").innerHTML=["Passou de 20 repetições fácil? Desce mais devagar ou usa mais peso.","Come alguma coisa depois do treino. Sem comida, o músculo não cresce.","Soco rápido é de mão livre. O peso de 3 kg fica só pra força.","Muito dolorido ou sem força? Troca o treino de quarta por descanso.","Se pesa 1 vez por semana. Parou de subir por 2 semanas? Aumenta a comida."].map(t=>`<li>${t}</li>`).join("");
+  renderEvo();if(!manter)resetTimer();show("vTrain");
+}
+function abreMassa(d){massa=d;art=MASSA[MASSA_DIAS[d][1]].art;mode="solo";completo=true;openTrain()}
+$("pickMassa").onclick=()=>abreMassa(massaDia());
+$("massaDias").onclick=e=>{const b=e.target.closest("[data-d]");if(!b||+b.dataset.d===massa)return;if(running){toast("Pausa o treino antes de trocar o dia");return}abreMassa(+b.dataset.d)};
+$("massaRounds").onclick=e=>{const b=e.target.closest("[data-n]");if(!b)return;opt.massaR=+b.dataset.n;saveOpt();rebuild()};
+massaCartao();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)massaCartao()});
+
 /* Tela de artes */
 Object.entries(ARTS).forEach(([k,a])=>{
   const b=document.createElement("button");b.className="pick";b.id="art-"+k;
   b.innerHTML=`<span class="ico">${String(Object.keys(ARTS).indexOf(k)+1).padStart(2,"0")}</span><b>${a.name}</b><small>${a.sub}</small><i class="arrow">→</i>`;
-  b.onclick=()=>{art=k;show("vMode")};$("artPicks").appendChild(b);
+  b.onclick=()=>{massa=null;art=k;show("vMode")};$("artPicks").appendChild(b);
 });
 function show(v){
   ["vArt","vMode","vTrain","vProg"].forEach(x=>$(x).hidden=x!==v);
@@ -793,12 +861,12 @@ function show(v){
   window.scrollTo(0,0);
 }
 $("backArt").onclick=()=>show("vArt");
-$("backMode").onclick=()=>show("vMode");
+$("backMode").onclick=()=>show(massa!==null?"vArt":"vMode");
 $("pickSolo").onclick=()=>{mode="solo";completo=true;openTrain()};
 $("pickDupla").onclick=()=>{mode="dupla";completo=true;openTrain()};
 
 const tick='<svg viewBox="0 0 16 16" fill="none" stroke="#0E0E10" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
-const key=()=>"bf-done-"+art+"-"+mode;
+const key=()=>massa!==null?"bf-done-massa-"+massa:"bf-done-"+art+"-"+mode;
 /* Muda um ajuste no meio do treino sem perder onde você está */
 let manter=false;
 function rebuild(){
@@ -817,6 +885,11 @@ function rebuild(){
   render();
 }
 function openTrain(){
+  const M=massa!==null;
+  $("massaPanel").hidden=!M;$("backMode").textContent=M?"← Voltar":"← Trocar modo";
+  ["blocosAtalhos","blocosNota","blocosGrid"].forEach(x=>$(x).hidden=M);
+  ["gRound","gRest","gCount","gDur","gEquip"].forEach(x=>$(x).parentElement.hidden=M);
+  if(M)return openMassa();
   if(completo)return openCompleto();
   $("blocosSec").hidden=true;$("roundsHead").hidden=false;$("roundList").hidden=false;
   document.querySelectorAll(".cfull").forEach(e=>e.hidden=true);document.querySelectorAll(".cnorm").forEach(e=>e.hidden=false);
@@ -921,8 +994,8 @@ function startSeg(){
     else say("Round "+(s.n+1)+". "+s.label);if(tipoRound(s.r)==="explo"){$("msg").textContent="Explosão: 30 s no máximo, 30 s se movimentando. A voz acelera junto.";$("msg").hidden=false}}
   else if(s.type==="ex"){beep(1100,.3);const b=BLOCOS.find(x=>x.id===s.bloco),prim=segs.find(x=>x.bloco===s.bloco)===s;
     $("call").textContent=$("fCall").textContent=s.label;if(s.note){$("msg").textContent=s.note;$("msg").hidden=false}
-    say((prim?b.nome+". ":"")+s.label.replace(/ · volta \d+/,"")+(s.cue?". Vai!":""))}
-  else if(s.curto){beep(500,.35);const nx=segs[idx+1];$("msg").textContent="Próximo: "+(nx?nx.label:"fim");$("msg").hidden=false;say("Descansa. Próximo: "+(nx?nx.label.replace(/ · volta \d+/,""):"fim"))}
+    say((prim?b.nome+". ":"")+s.label.replace(/ · volta \d+/,"").replace(" · série "," série ")+(s.cue?". Vai!":""))}
+  else if(s.curto){beep(500,.35);const nx=segs[idx+1];$("msg").textContent="Próximo: "+(nx?nx.label:"fim");$("msg").hidden=false;say("Descansa. Próximo: "+(nx?nx.label.replace(/ · volta \d+/,"").replace(" · série "," série "):"fim"))}
   else if(s.troca){beep(500,.5);const nx=segs[idx+1],b=nx&&BLOCOS.find(x=>x.id===nx.bloco);const p=PHRASES[phraseI++%PHRASES.length];$("msg").textContent=(b?"Próximo bloco: "+b.nome+". ":"")+p;$("msg").hidden=false;say("Troca de bloco. Bebe água. "+(b?"Agora vem "+b.nome+".":""))}
   else{beep(500,.5);const p=PHRASES[phraseI++%PHRASES.length];$("msg").textContent=p;$("msg").hidden=false;say("Descanso. "+p)}
   render();
@@ -941,7 +1014,7 @@ function pause(){stop();falando=false;render()}
 function step(){
   const s=segs[idx];const sec=Math.max(0,Math.ceil((endAt-Date.now())/1000));
   if(sec!==left){left=sec;if(s.type==="work"&&left===10)beep(660,.12,3);
-    if(s.type==="ex"){if(left===Math.floor(s.dur/2)&&s.dur>=30)say(s.cue==="burpee"?"Metade! Desce e sobe forte!":"Metade! Mantém o ritmo.");if(left===3)beep(660,.1,3)}
+    if(s.type==="ex"){if(left===Math.floor(s.dur/2)&&s.dur>=30)say(s.lado?"Troca de lado!":s.forca?"Devagar na descida.":s.cue==="burpee"?"Metade! Desce e sobe forte!":"Metade! Mantém o ritmo.");if(left===3)beep(660,.1,3)}
     if(s.type==="rest"&&s.curto&&left===3)beep(660,.1,3);
     render()}
   if(s.type==="work"&&s.r.c.length&&left>2){
@@ -1100,8 +1173,8 @@ async function saveSession(){
   if(!r&&!st&&!ex)return;
   const mins=Math.round(segs.filter(x=>x.id&&done.has(x.id)).reduce((a,x)=>a+x.dur,0)/60);
   saved=true;store.set(key(),[]);render();
-  const ok=await addSession({date:new Date().toISOString(),art,mode,completo,exercicios:ex,rounds:r,total:nr.length,stretches:st,stretchTotal:ns.length,minutes:completo?mins:Math.round(r*opt.round/60),fase:faseAtual()+1});
-  if(ok){const feito=completo?(r+ex):r,tot=completo?(nr.length+ne.length):nr.length;const subiu=feito?evoRegistra(feito,tot):false;renderEvo();
+  const ok=await addSession({date:new Date().toISOString(),art,mode,completo,exercicios:ex,rounds:r,total:nr.length,stretches:st,stretchTotal:ns.length,minutes:completo?mins:Math.round(r*opt.round/60),fase:faseAtual()+1,plano:massa!==null?"Massa + Luta · "+MASSA[MASSA_DIAS[massa][1]].nome:""});
+  if(ok){const cf=completo&&massa===null,feito=cf?(r+ex):r,tot=cf?(nr.length+ne.length):nr.length;const subiu=feito?evoRegistra(feito,tot):false;renderEvo();
     if(subiu){toast("Evoluiu! Fase "+(faseAtual()+1)+": sequências novas no próximo treino");say("Você evoluiu. Sequências novas liberadas.")}else toast("Treino salvo no progresso")}else{saved=false;store.set(key(),[...done]);render()}
 }
 
@@ -1135,7 +1208,7 @@ function renderProg(){
     const when=d.toLocaleDateString("pt-BR",{weekday:"short",day:"numeric",month:"short"})+" · "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
     const a=ARTS[h.art];
     li.innerHTML=`<div><div class="it"></div><p class="note"></p></div><span class="badge"></span>`;
-    li.querySelector(".it").textContent=(a?a.name:"Treino")+" · "+(h.completo?"Treino completo":h.mode==="dupla"?"Com alguém":"Sozinho");
+    li.querySelector(".it").textContent=h.plano?h.plano:(a?a.name:"Treino")+" · "+(h.completo?"Treino completo":h.mode==="dupla"?"Com alguém":"Sozinho");
     li.querySelector(".note").textContent=when+" · "+h.rounds+"/"+h.total+" rounds · "+h.minutes+" min"+(h.stretches?" · alongou":"");
     li.querySelector(".badge").textContent=h.rounds+" R";
     hl.appendChild(li);
@@ -1150,7 +1223,7 @@ renderProg();
 /* Botão voltar do celular */
 window.bfBack=function(){
   if(!$("fs").hidden){closeFs();return}
-  if(!$("vTrain").hidden){show("vMode");return}
+  if(!$("vTrain").hidden){show(massa!==null?"vArt":"vMode");return}
   if(!$("vMode").hidden){show("vArt");return}
   if(!$("vProg").hidden){show(lastView&&lastView!=="vProg"?lastView:"vArt");return}
   try{AndroidTTS.exit()}catch(e){}
