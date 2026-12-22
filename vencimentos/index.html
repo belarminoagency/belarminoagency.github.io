@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vencimentos</title>
+<meta name="theme-color" content="#0d1716">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#0d1716;--card:#142321;--card2:#1b2e2b;--line:#2a4440;--tx:#eaf6f3;--mut:#9dbab4;--ac:#3fd1b8;--red:#ff6f61;--yel:#ffc44d;--grn:#6fdc8c}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:640px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 110px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+header h1{font-size:22px;margin:0;flex:1}
+header h1 span{color:var(--ac)}
+.st{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.st i{width:8px;height:8px;border-radius:50%;background:var(--grn);display:inline-block}
+.st.off i{background:var(--red)}
+.ic{background:var(--card2);border:1px solid var(--line);border-radius:10px;width:38px;height:38px;display:grid;place-items:center;font-size:18px}
+.btn{background:var(--ac);color:#06201b;border:0;border-radius:12px;padding:11px 16px;font-weight:700}
+.btn.gh{background:var(--card2);color:var(--tx);border:1px solid var(--line);font-weight:600}
+.btn.rd{background:transparent;color:var(--red);border:1px solid #5a2e2a}
+.resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.resumo div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.resumo b{display:block;font-size:24px}
+.resumo span{font-size:12px;color:var(--mut)}
+.resumo .r b{color:var(--red)}.resumo .y b{color:var(--yel)}.resumo .g b{color:var(--grn)}
+.aviso{background:#2c2614;border:1px solid #5b4b1c;border-radius:14px;padding:12px;margin-bottom:12px;font-size:14px;display:flex;gap:10px;align-items:center}
+.aviso[hidden]{display:none}
+.aviso p{margin:0;flex:1}
+.help{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;color:var(--mut);margin-bottom:14px}
+.help b{color:var(--tx)}
+h2{font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:18px 2px 8px}
+.it{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;padding:12px;margin-bottom:10px;display:flex;gap:12px;align-items:center}
+.it .tx{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0}
+.it h3{margin:0;font-size:16px;font-weight:650;word-break:break-word}
+.it .m{font-size:13px;color:var(--mut);margin-top:2px}
+.dias{text-align:center;min-width:64px}
+.dias b{display:block;font-size:22px;color:var(--c);line-height:1.1}
+.dias span{font-size:11px;color:var(--mut)}
+.ok{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.vazio{text-align:center;color:var(--mut);padding:36px 10px}
+.vazio b{display:block;font-size:40px;margin-bottom:6px}
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));background:var(--ac);color:#06201b;border:0;border-radius:18px;padding:15px 20px;font-weight:800;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:20}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet[hidden]{display:none}
+.pan{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.pan label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px;font-weight:600}
+.pan input,.pan select,.pan textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;outline:0}
+.pan textarea{min-height:64px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:6px 12px;font-size:14px}
+.chip[aria-pressed="true"]{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 22%,transparent)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.acts .btn{flex:1 1 140px}
+.hist{font-size:13px;color:var(--mut);margin-top:12px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;z-index:90;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1}
+#gate{position:fixed;inset:0;z-index:99;background:var(--bg);display:grid;place-items:center;padding:20px}
+#gate[hidden]{display:none}
+#gate form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}
+#gate h1{margin:0;font-size:26px}#gate h1 span{color:var(--ac)}
+#gate p{margin:0;color:var(--mut);font-size:14px}
+#gate input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);outline:0}
+#gate .err{color:var(--red);min-height:20px;font-size:14px}
+#gate .lnk{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:14px}
+</style>
+</head>
+<body>
+<div id="gate" hidden>
+  <form id="gForm" novalidate>
+    <h1>⏰ <span>Vencimentos</span></h1>
+    <p>Entre com o mesmo e-mail e senha dos seus outros apps. Tudo fica salvo na nuvem.</p>
+    <input id="gE" type="email" autocomplete="email" placeholder="E-mail" value="belarminokaique581@gmail.com">
+    <input id="gP" type="password" autocomplete="current-password" placeholder="Senha">
+    <p class="err" id="gX" role="alert"></p>
+    <button class="btn" id="gB" type="submit">Entrar</button>
+    <button class="lnk" id="gR" type="button">Esqueci a senha</button>
+  </form>
+</div>
+
+<div class="wrap">
+  <header>
+    <h1>⏰ <span>Vencimentos</span></h1>
+    <div class="st" id="st"><i></i><span>…</span></div>
+    <button class="ic" id="infoBtn" aria-label="Como funciona">?</button>
+  </header>
+
+  <div class="help" id="help" hidden>
+    <b>Como funciona:</b><br>
+    1. Toque em <b>+ Adicionar</b> e coloque o que vence (CNH, revisão, dentista, assinatura…), a data e quantos dias antes quer ser avisado.<br>
+    2. As cores mostram a urgência: <b style="color:var(--red)">vermelho</b> venceu, <b style="color:var(--yel)">amarelo</b> está chegando, <b style="color:var(--grn)">verde</b> tranquilo.<br>
+    3. Pagou ou renovou? Toque em <b>Feito ✓</b>. Se repete (todo mês, todo ano), ele já pula pra próxima data.<br>
+    4. <b>Avisos:</b> toque em "Ativar avisos" pra receber notificação no celular. Pra aviso garantido mesmo com o app fechado, abra o item e toque em <b>📅 Pôr na agenda do celular</b>.
+  </div>
+
+  <div class="aviso" id="avisoNot" hidden>
+    <p>🔔 Quer receber notificação no celular quando algo estiver pra vencer?</p>
+    <button class="btn" id="ativar">Ativar avisos</button>
+  </div>
+
+  <div class="resumo" id="resumo"></div>
+  <div id="lista"></div>
+</div>
+<button class="fab" id="novoBtn">+ Adicionar</button>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="pan" role="dialog" aria-modal="true">
+    <div class="row"><b style="flex:1;font-size:18px" id="sTit">Novo vencimento</b><button class="ic" id="fechar" aria-label="Fechar">✕</button></div>
+    <label for="fN">O que vence?</label>
+    <input id="fN" placeholder="Ex.: CNH, IPVA, revisão do carro">
+    <label>Tipo</label>
+    <div class="row" id="fCat"></div>
+    <div class="two">
+      <div><label for="fD">Data de vencimento</label><input id="fD" type="date"></div>
+      <div><label for="fR">Repete?</label>
+        <select id="fR">
+          <option value="0">Não repete</option>
+          <option value="1">Todo mês</option>
+          <option value="3">A cada 3 meses</option>
+          <option value="6">A cada 6 meses</option>
+          <option value="12">Todo ano</option>
+          <option value="24">A cada 2 anos</option>
+          <option value="60">A cada 5 anos</option>
+          <option value="120">A cada 10 anos</option>
+        </select></div>
+    </div>
+    <div class="two">
+      <div><label for="fA">Avisar quantos dias antes?</label>
+        <select id="fA"><option value="0">No dia</option><option value="1">1 dia antes</option><option value="3">3 dias antes</option><option value="7" selected>7 dias antes</option><option value="15">15 dias antes</option><option value="30">30 dias antes</option><option value="60">60 dias antes</option></select></div>
+      <div><label for="fV">Valor (opcional)</label><input id="fV" inputmode="decimal" placeholder="R$ 0,00"></div>
+    </div>
+    <label for="fO">Anotação (opcional)</label>
+    <textarea id="fO" placeholder="Onde pagar, número do protocolo, telefone…"></textarea>
+    <div class="acts">
+      <button class="btn" id="salvar">Salvar</button>
+      <button class="btn gh" id="ics" hidden>📅 Pôr na agenda do celular</button>
+      <button class="btn rd" id="apagar" hidden>Apagar</button>
+    </div>
+    <div class="hist" id="hist"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CATS={doc:"🪪 Documento",vei:"🚗 Veículo",sau:"🦷 Saúde",ass:"📺 Assinatura",con:"🧾 Conta",out:"📌 Outro"};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LK="venc-cache", DK="venc-apagar";
+let itens={}; try{itens=JSON.parse(localStorage.getItem(LK)||"{}")||{}}catch(e){}
+let col=null, aberto=null, cat="doc";
+
+const hoje=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const pd=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const diasAte=s=>Math.round((pd(s)-hoje())/864e5);
+const br=s=>pd(s).toLocaleDateString("pt-BR",{day:"2-digit",month:"short",year:"numeric"});
+function somaMeses(s,n){const d=pd(s);const dia=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);
+  const ult=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(dia,ult));return iso(d)}
+const repNome=r=>({0:"",1:"todo mês",3:"a cada 3 meses",6:"a cada 6 meses",12:"todo ano",24:"a cada 2 anos",60:"a cada 5 anos",120:"a cada 10 anos"}[r]||"");
+const real=v=>v?Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"}):"";
+
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2000)}
+function status(on,t){const s=$("#st");s.classList.toggle("off",!on);s.querySelector("span").textContent=t}
+function cache(){try{localStorage.setItem(LK,JSON.stringify(itens))}catch(e){}guardaParaAvisos()}
+const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ---------- nuvem ---------- */
+function salvarNuvem(id){
+  const o=itens[id]; if(!o)return; o.upd=Date.now();
+  if(!col){o.loc=1;cache();render();status(false,"Só no aparelho");return}
+  delete o.loc; cache(); render();
+  col.doc(id).set(o).then(()=>status(true,"Salvo")).catch(()=>status(false,"Não salvou · tente de novo"));
+}
+function apagarNuvem(id){
+  delete itens[id]; cache(); render();
+  if(col) col.doc(id).delete().catch(()=>{});
+  else{try{const l=JSON.parse(localStorage.getItem(DK)||"[]");l.push(id);localStorage.setItem(DK,JSON.stringify(l))}catch(e){}}
+}
+
+/* ---------- lista ---------- */
+function cor(o){if(o.fim)return "var(--line)";const d=diasAte(o.data);return d<0?"var(--red)":d<=Math.max(+o.aviso||0,3)?"var(--yel)":"var(--grn)"}
+function render(){
+  const l=Object.entries(itens).map(([id,o])=>({id,...o}));
+  const at=l.filter(o=>!o.fim).sort((a,b)=>a.data<b.data?-1:1), fim=l.filter(o=>o.fim);
+  const venc=at.filter(o=>diasAte(o.data)<0), perto=at.filter(o=>{const d=diasAte(o.data);return d>=0&&d<=Math.max(+o.aviso||0,3)}), resto=at.filter(o=>diasAte(o.data)>Math.max(+o.aviso||0,3));
+  $("#resumo").innerHTML=`<div class="r"><b>${venc.length}</b><span>vencidos</span></div><div class="y"><b>${perto.length}</b><span>chegando</span></div><div class="g"><b>${resto.length}</b><span>tranquilos</span></div>`;
+  if(!l.length){$("#lista").innerHTML=`<div class="vazio"><b>⏰</b>Nada cadastrado ainda.<br>Toque em <b>+ Adicionar</b> e coloque o primeiro.<br><br><small>Ideias: CNH, IPVA, licenciamento, revisão, dentista, plano de celular, Netflix…</small></div>`;return}
+  const card=o=>{const d=diasAte(o.data);const tx=o.fim?"✓":d<0?Math.abs(d):d===0?"Hoje":d;
+    const sub=o.fim?"concluído":d<0?(Math.abs(d)===1?"dia atrasado":"dias atrasado"):d===0?"vence hoje":d===1?"dia":"dias";
+    return `<div class="it" style="--c:${cor(o)}"><div class="dias"><b>${tx}</b><span>${sub}</span></div>
+      <button class="tx" data-id="${o.id}"><h3>${esc(o.nome)}</h3><div class="m">${CATS[o.cat]||""} · ${br(o.data)}${o.rep>0?" · 🔁 "+repNome(o.rep):""}${o.valor?" · "+real(o.valor):""}</div></button>
+      ${o.fim?"":`<button class="ok" data-ok="${o.id}">Feito ✓</button>`}</div>`};
+  let h="";
+  if(venc.length)h+=`<h2>⚠️ Vencidos</h2>`+venc.map(card).join("");
+  if(perto.length)h+=`<h2>🟡 Chegando</h2>`+perto.map(card).join("");
+  if(resto.length)h+=`<h2>🟢 Próximos</h2>`+resto.map(card).join("");
+  if(fim.length)h+=`<h2>Concluídos</h2>`+fim.map(card).join("");
+  $("#lista").innerHTML=h;
+  document.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>abrir(b.dataset.id));
+  document.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>feito(b.dataset.ok));
+}
+function feito(id){
+  const o=itens[id]; if(!o)return;
+  o.hist=(o.hist||[]).concat([{v:o.data,em:iso(new Date())}]).slice(-20);
+  if(+o.rep>0){let n=somaMeses(o.data,+o.rep);while(diasAte(n)<0)n=somaMeses(n,+o.rep);o.data=n;o.av=null;toast("Feito! Próximo: "+br(n))}
+  else{o.fim=1;toast("Feito! ✅")}
+  salvarNuvem(id);
+}
+
+/* ---------- formulário ---------- */
+function chipsCat(){$("#fCat").innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip" data-c="${k}" aria-pressed="${k===cat}">${v}</button>`).join("");
+  $("#fCat").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{cat=b.dataset.c;chipsCat()})}
+function abrir(id){
+  aberto=id||null; const o=id?itens[id]:null;
+  $("#sTit").textContent=o?"Editar":"Novo vencimento";
+  $("#fN").value=o?o.nome:""; cat=o?o.cat:"doc"; chipsCat();
+  $("#fD").value=o?o.data:iso(new Date(Date.now()+30*864e5));
+  $("#fR").value=o?String(o.rep||0):"0"; $("#fA").value=o?String(o.aviso??7):"7";
+  $("#fV").value=o&&o.valor?String(o.valor).replace(".",","):""; $("#fO").value=o?o.obs||"":"";
+  $("#apagar").hidden=$("#ics").hidden=!o;
+  $("#hist").innerHTML=o&&o.hist&&o.hist.length?"<b>Histórico:</b> "+o.hist.slice().reverse().map(x=>`venc. ${br(x.v)} → feito em ${br(x.em)}`).join(" · "):"";
+  $("#sheet").hidden=false; if(!o)setTimeout(()=>$("#fN").focus(),50);
+}
+$("#novoBtn").onclick=()=>abrir(null);
+$("#fechar").onclick=()=>{$("#sheet").hidden=true};
+$("#sheet").onclick=e=>{if(e.target.id==="sheet")$("#sheet").hidden=true};
+$("#salvar").onclick=()=>{
+  const nome=$("#fN").value.trim(), data=$("#fD").value;
+  if(!nome){$("#fN").focus();toast("Escreva o que vence");return}
+  if(!data){$("#fD").focus();toast("Escolha a data");return}
+  const id=aberto||novoId(); const o=itens[id]||{cri:Date.now()};
+  const v=parseFloat($("#fV").value.replace(/[^\d,.-]/g,"").replace(/\.(?=\d{3})/g,"").replace(",","."));
+  if(o.data!==data){o.av=null;delete o.fim}
+  Object.assign(o,{nome,cat,data,rep:+$("#fR").value,aviso:+$("#fA").value,valor:isNaN(v)?null:v,obs:$("#fO").value.trim()});
+  itens[id]=o; $("#sheet").hidden=true; salvarNuvem(id); toast("Salvo ✓"); checaAvisos();
+};
+$("#apagar").onclick=()=>{if(aberto&&confirm("Apagar este vencimento?")){const id=aberto;$("#sheet").hidden=true;apagarNuvem(id);toast("Apagado")}};
+$("#infoBtn").onclick=()=>{$("#help").hidden=!$("#help").hidden};
+
+/* ---------- agenda do celular (.ics com alarme) ---------- */
+$("#ics").onclick=()=>{
+  const o=itens[aberto]; if(!o)return;
+  const d=o.data.replace(/-/g,""), d2=iso(new Date(pd(o.data).getTime()+864e5)).replace(/-/g,"");
+  const ic=s=>String(s||"").replace(/[\\,;]/g,m=>"\\"+m).replace(/\n/g,"\\n");
+  const rr=+o.rep>0?(+o.rep%12===0?`RRULE:FREQ=YEARLY;INTERVAL=${o.rep/12}`:`RRULE:FREQ=MONTHLY;INTERVAL=${o.rep}`):"";
+  const txt=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Vencimentos//PT-BR","BEGIN:VEVENT",
+    "UID:"+aberto+"@vencimentos","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z",
+    "DTSTART;VALUE=DATE:"+d,"DTEND;VALUE=DATE:"+d2,"SUMMARY:"+ic("Vence: "+o.nome),
+    "DESCRIPTION:"+ic([o.valor?real(o.valor):"",o.obs].filter(Boolean).join(" — ")), rr,
+    ...(+o.aviso>0?["BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+ic(o.nome+` vence em ${o.aviso} dia(s)`),
+      "TRIGGER:-PT"+(+o.aviso*24-9)+"H","END:VALARM"]:[]),
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+ic(o.nome+" vence hoje"),"TRIGGER:PT9H","END:VALARM",
+    "END:VEVENT","END:VCALENDAR"].filter(Boolean).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/calendar"}));
+  a.download=o.nome.replace(/[^\p{L}\p{N} _-]/gu,"").trim().replace(/\s+/g,"-")+".ics";document.body.appendChild(a);a.click();a.remove();
+  toast("Abra o arquivo e toque em Adicionar à agenda");
+};
+
+/* ---------- notificações ---------- */
+const temNot="Notification" in window && "serviceWorker" in navigator;
+function mostraBotaoAviso(){$("#avisoNot").hidden=!temNot||Notification.permission!=="default"}
+$("#ativar").onclick=async()=>{
+  const p=await Notification.requestPermission(); mostraBotaoAviso();
+  if(p==="granted"){toast("Avisos ativados 🔔");registraSync();checaAvisos(true)}
+  else toast("Avisos bloqueados. Dá pra liberar nas configurações do navegador.");
+};
+// guarda uma cópia simples pro service worker conseguir avisar mesmo com o app fechado
+function guardaParaAvisos(){
+  if(!("caches" in window))return;
+  const l=Object.entries(itens).filter(([,o])=>!o.fim).map(([id,o])=>({id,nome:o.nome,data:o.data,aviso:+o.aviso||0}));
+  caches.open("venc-dados").then(c=>c.put("/vencimentos/dados.json",new Response(JSON.stringify(l),{headers:{"Content-Type":"application/json"}}))).catch(()=>{});
+}
+async function registraSync(){
+  try{const r=await navigator.serviceWorker.ready;
+    if("periodicSync" in r){const st=await navigator.permissions.query({name:"periodic-background-sync"}).catch(()=>null);
+      if(!st||st.state==="granted")await r.periodicSync.register("vencimentos",{minInterval:6*3600e3})}}catch(e){}
+}
+async function checaAvisos(forca){
+  if(!temNot||Notification.permission!=="granted")return;
+  const chave="venc-avisado-"+iso(new Date()); let ja={}; try{ja=JSON.parse(localStorage.getItem(chave)||"{}")}catch(e){}
+  const r=await navigator.serviceWorker.ready.catch(()=>null); if(!r)return;
+  for(const [id,o] of Object.entries(itens)){
+    if(o.fim)continue; const d=diasAte(o.data);
+    if(d<=(+o.aviso||0)&&(forca||!ja[id])){
+      ja[id]=1;
+      r.showNotification(d<0?`⚠️ ${o.nome} venceu`:d===0?`⏰ ${o.nome} vence hoje`:`⏰ ${o.nome} vence em ${d} dia${d>1?"s":""}`,
+        {body:br(o.data)+(o.valor?" · "+real(o.valor):""),tag:"venc-"+id,icon:"icone-192.png",badge:"icone-192.png"});
+    }
+  }
+  try{localStorage.setItem(chave,JSON.stringify(ja))}catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){render();checaAvisos()}});
+
+chipsCat(); render(); mostraBotaoAviso(); status(false,"Conectando…");
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").then(()=>{guardaParaAvisos();if(temNot&&Notification.permission==="granted")registraSync()}).catch(()=>{});
+
+/* ---------- login + nuvem (Firebase) ---------- */
+const ADMIN="belarminokaique581@gmail.com";
+const CFG={apiKey:"AIzaSyBpl5GkIkQOtriiTyI0N5bsevM0E71hqq4",authDomain:"forja-f7ca8.firebaseapp.com",projectId:"forja-f7ca8",storageBucket:"forja-f7ca8.firebasestorage.app",messagingSenderId:"1011302668862",appId:"1:1011302668862:web:66c33e3c5f1579581e8f6f"};
+function carrega(libs,cb){if(!libs.length)return cb();const s=document.createElement("script");s.src="https://www.gstatic.com/firebasejs/10.12.2/firebase-"+libs[0]+"-compat.js";s.onload=()=>carrega(libs.slice(1),cb);s.onerror=()=>status(false,"Sem internet · só no aparelho");document.head.appendChild(s)}
+function gate(msg){$("#gX").textContent=msg||"";$("#gate").hidden=false}
+$("#gForm").onsubmit=e=>{e.preventDefault();const b=$("#gB");b.disabled=true;b.textContent="Entrando…";
+  firebase.auth().signInWithEmailAndPassword($("#gE").value.trim(),$("#gP").value).catch(er=>{
+    $("#gX").textContent=/password|credential/.test(er.code)?"E-mail ou senha errados.":er.code==="auth/network-request-failed"?"Sem internet. Tente de novo.":"Não deu certo. Tente de novo.";
+    b.disabled=false;b.textContent="Entrar"})};
+$("#gR").onclick=()=>{const em=$("#gE").value.trim();firebase.auth().sendPasswordResetEmail(em).then(()=>$("#gX").textContent="Mandamos um link pra "+em+".").catch(()=>$("#gX").textContent="Não consegui mandar o link.")};
+carrega(["app","auth","firestore"],()=>{
+  firebase.initializeApp(CFG);
+  try{firebase.firestore().settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}
+  firebase.auth().onAuthStateChanged(u=>{
+    if(!u)return gate();
+    if(u.email!==ADMIN){firebase.auth().signOut();return gate("Este app é só da conta do Kaique.")}
+    $("#gate").hidden=true;
+    col=firebase.firestore().collection("norte").doc(u.uid).collection("vencimentos");
+    const locais={}; for(const id in itens) if(itens[id].loc) locais[id]=itens[id];
+    let apagar=[]; try{apagar=JSON.parse(localStorage.getItem(DK)||"[]")}catch(e){}
+    apagar.forEach(id=>col.doc(id).delete().catch(()=>{})); localStorage.removeItem(DK);
+    let primeira=true;
+    col.onSnapshot(s=>{
+      const nuvem={}; s.forEach(d=>{if(!apagar.includes(d.id))nuvem[d.id]=d.data()});
+      if(primeira){primeira=false;for(const id in locais){if(!nuvem[id]||(locais[id].upd||0)>(nuvem[id].upd||0)){delete locais[id].loc;nuvem[id]=locais[id];col.doc(id).set(locais[id]).catch(()=>{})}}}
+      itens=nuvem; cache(); render(); status(true,"Salvo na nuvem"); checaAvisos();
+    },()=>status(false,"Sem conexão"));
+  });
+});
+</script>
+</body>
+</html>

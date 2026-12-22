@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cofre de ideias</title>
+<meta name="theme-color" content="#14110c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#14110c;--card:#1f1a12;--card2:#2a2318;--line:#3a3022;--tx:#f6efe2;--mut:#b7a98f;--amb:#f5b83d;--red:#ff7a6b;--grn:#7fd48a;
+  --app:#7fb4ff;--post:#ff8fc7;--neg:#7fd48a;--pes:#c9a4ff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:640px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 110px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+header h1{font-size:22px;margin:0;flex:1}
+header h1 span{color:var(--amb)}
+.st{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.st i{width:8px;height:8px;border-radius:50%;background:var(--grn);display:inline-block}
+.st.off i{background:var(--red)}
+.ic{background:var(--card2);border:1px solid var(--line);border-radius:10px;width:38px;height:38px;display:grid;place-items:center;font-size:18px}
+/* adicionar rápido */
+.add{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:14px}
+.add textarea{width:100%;background:transparent;border:0;outline:0;resize:none;font-size:17px;min-height:48px}
+.add textarea::placeholder{color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:6px 12px;font-size:14px;display:inline-flex;gap:6px;align-items:center}
+.chip[aria-pressed="true"]{border-color:var(--c,var(--amb));background:color-mix(in srgb,var(--c,var(--amb)) 22%,transparent);color:#fff}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.btn{background:var(--amb);color:#1b1408;border:0;border-radius:12px;padding:10px 16px;font-weight:700}
+.btn.gh{background:var(--card2);color:var(--tx);border:1px solid var(--line);font-weight:600}
+.btn.rd{background:transparent;color:var(--red);border:1px solid #5a2c26}
+.add .row{margin-top:8px}
+.add .go{margin-left:auto}
+/* filtros */
+.filt{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px;scrollbar-width:none}
+.filt::-webkit-scrollbar{display:none}
+.filt .chip{flex:0 0 auto}
+.bar2{display:flex;gap:8px;margin-bottom:12px}
+.bar2 input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;outline:0}
+.bar2 select{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+/* lista */
+.cnt{font-size:13px;color:var(--mut);margin:4px 2px 8px}
+.it{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:14px;padding:12px 12px 10px;margin-bottom:10px;width:100%;text-align:left;display:block}
+.it h3{margin:0 0 4px;font-size:16px;font-weight:650;word-break:break-word}
+.it p{margin:0 0 6px;color:var(--mut);font-size:14px;white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;gap:10px;align-items:center;font-size:12.5px;color:var(--mut);flex-wrap:wrap}
+.stars{color:var(--amb);letter-spacing:1px}
+.tag{border-radius:6px;padding:1px 7px;font-weight:600;font-size:12px}
+.tag.fazendo{background:#2b3d5c;color:#bcd6ff}.tag.feito{background:#24452b;color:#b7f0bf}.tag.arquivada{background:#3a3022;color:var(--mut)}
+.prog{height:5px;background:var(--card2);border-radius:9px;overflow:hidden;flex:1;min-width:60px;max-width:120px}
+.prog b{display:block;height:100%;background:var(--grn)}
+.vazio{text-align:center;color:var(--mut);padding:40px 10px}
+.vazio b{display:block;font-size:40px;margin-bottom:6px}
+/* folha de edição */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet[hidden]{display:none}
+.pan{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.pan label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px;font-weight:600}
+.pan input[type=text],.pan textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;outline:0}
+.pan textarea{min-height:90px;resize:vertical}
+.pan .tit{font-size:18px;font-weight:700}
+.starpick button{background:none;border:0;font-size:30px;padding:0 3px;color:var(--line)}
+.starpick button.on{color:var(--amb)}
+.passo{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.passo input[type=checkbox]{width:20px;height:20px;accent-color:var(--grn)}
+.passo span{flex:1;word-break:break-word}
+.passo.ok span{text-decoration:line-through;color:var(--mut)}
+.passo button{background:none;border:0;color:var(--mut);font-size:18px}
+.np{display:flex;gap:8px;margin-top:8px}
+.np input{flex:1}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.acts .btn{flex:1}
+.help{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;color:var(--mut);margin-bottom:14px}
+.help b{color:var(--tx)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;z-index:90;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1}
+/* login */
+#gate{position:fixed;inset:0;z-index:99;background:var(--bg);display:grid;place-items:center;padding:20px}
+#gate[hidden]{display:none}
+#gate form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}
+#gate h1{margin:0;font-size:26px}#gate h1 span{color:var(--amb)}
+#gate p{margin:0;color:var(--mut);font-size:14px}
+#gate input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);outline:0}
+#gate .err{color:var(--red);min-height:20px;font-size:14px}
+#gate .lnk{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:14px}
+</style>
+</head>
+<body>
+<div id="gate" hidden>
+  <form id="gForm" novalidate>
+    <h1>💡 Cofre de <span>ideias</span></h1>
+    <p>Entre com o mesmo e-mail e senha dos seus outros apps. Suas ideias ficam salvas na nuvem.</p>
+    <input id="gE" type="email" autocomplete="email" placeholder="E-mail" value="belarminokaique581@gmail.com">
+    <input id="gP" type="password" autocomplete="current-password" placeholder="Senha">
+    <p class="err" id="gX" role="alert"></p>
+    <button class="btn" id="gB" type="submit">Entrar</button>
+    <button class="lnk" id="gR" type="button">Esqueci a senha</button>
+  </form>
+</div>
+
+<div class="wrap">
+  <header>
+    <h1>💡 Cofre de <span>ideias</span></h1>
+    <div class="st" id="st"><i></i><span>…</span></div>
+    <button class="ic" id="infoBtn" aria-label="Como funciona">?</button>
+  </header>
+
+  <div class="help" id="help" hidden>
+    <b>Como funciona:</b><br>
+    1. Escreveu a ideia? Escolha o tipo e toque em <b>Guardar</b>. Pronto.<br>
+    2. Toque numa ideia para dar nota (⭐ de 1 a 5) e escrever mais detalhes.<br>
+    3. Quando decidir fazer, toque em <b>Virar projeto</b> e liste os passos. A barra verde enche conforme você marca.<br>
+    4. Tudo salva sozinho na nuvem e aparece em qualquer aparelho.
+  </div>
+
+  <div class="add">
+    <textarea id="novo" rows="2" placeholder="Teve uma ideia? Escreve aqui…"></textarea>
+    <div class="row" id="novoTipo"></div>
+    <div class="row"><span class="st" style="font-size:13px">Enter guarda · Shift+Enter pula linha</span><button class="btn go" id="guardar">Guardar</button></div>
+  </div>
+
+  <div class="filt" id="fTipo"></div>
+  <div class="filt" id="fSt"></div>
+  <div class="bar2">
+    <input id="busca" type="search" placeholder="Buscar…">
+    <select id="ordem" aria-label="Ordenar">
+      <option value="rec">Mais recentes</option>
+      <option value="nota">Maior nota</option>
+      <option value="ant">Mais antigas</option>
+    </select>
+  </div>
+  <div class="cnt" id="cnt"></div>
+  <div id="lista"></div>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="pan" role="dialog" aria-modal="true">
+    <div class="row"><span class="tit" style="flex:1">Ideia</span><button class="ic" id="fechar" aria-label="Fechar">✕</button></div>
+    <label for="eT">Ideia</label>
+    <input type="text" id="eT">
+    <label>Tipo</label>
+    <div class="row" id="eTipo"></div>
+    <label>Nota</label>
+    <div class="starpick" id="eNota"></div>
+    <label for="eD">Detalhes</label>
+    <textarea id="eD" placeholder="Como seria, pra quem, por que é boa…"></textarea>
+    <label>Situação</label>
+    <div class="row" id="eSt"></div>
+    <div id="projBox">
+      <label>Passos do projeto</label>
+      <div id="passos"></div>
+      <div class="np"><input type="text" id="nPasso" placeholder="Novo passo…"><button class="btn gh" id="addPasso">+</button></div>
+    </div>
+    <div class="acts">
+      <button class="btn" id="virar">🚀 Virar projeto</button>
+      <button class="btn rd" id="apagar">Apagar</button>
+    </div>
+    <p class="st" id="eData" style="margin-top:12px"></p>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const TIPOS={app:{n:"App",e:"📱",c:"var(--app)"},post:{n:"Post e conteúdo",e:"🎬",c:"var(--post)"},neg:{n:"Negócio",e:"💼",c:"var(--neg)"},pes:{n:"Pessoal",e:"🌱",c:"var(--pes)"}};
+const STS={ideia:"💭 Ideia",fazendo:"🚀 Fazendo",feito:"✅ Feito",arquivada:"📦 Arquivada"};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LK="ideias-cache";
+let itens={}; try{itens=JSON.parse(localStorage.getItem(LK)||"{}")||{}}catch(e){}
+let novoTipo=localStorage.getItem("ideias-tipo")||"app";
+let fTipo="todos", fSt="ativas", aberto=null;
+let col=null;
+
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),1800)}
+function status(on,t){const s=$("#st");s.classList.toggle("off",!on);s.querySelector("span").textContent=t}
+function cache(){try{localStorage.setItem(LK,JSON.stringify(itens))}catch(e){}}
+const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ---------- nuvem ---------- */
+function salvar(id){
+  const o=itens[id]; if(!o)return; o.upd=Date.now(); cache(); render();
+  if(!col){o.loc=1;cache();status(false,"Só no aparelho");return}
+  delete o.loc;
+  col.doc(id).set(o).then(()=>status(true,"Salvo")).catch(()=>status(false,"Não salvou · tente de novo"));
+}
+function apagar(id){
+  delete itens[id]; cache(); render();
+  if(col) col.doc(id).delete().catch(()=>status(false,"Não apagou na nuvem"));
+  else{try{const l=JSON.parse(localStorage.getItem("ideias-apagar")||"[]");l.push(id);localStorage.setItem("ideias-apagar",JSON.stringify(l))}catch(e){}}
+}
+
+/* ---------- desenho ---------- */
+function chips(box,obj,sel,onPick,extra){
+  const el=$(box); el.innerHTML=(extra||"")+Object.entries(obj).map(([k,v])=>
+    `<button class="chip" data-k="${k}" aria-pressed="${k===sel}" style="--c:${v.c||"var(--amb)"}">${v.c?'<i class="dot"></i>':""}${v.e?v.e+" ":""}${esc(v.n||v)}</button>`).join("");
+  el.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>onPick(b.dataset.k));
+}
+function stars(n){return "★".repeat(n||0)+"☆".repeat(5-(n||0))}
+function render(){
+  chips("#novoTipo",TIPOS,novoTipo,k=>{novoTipo=k;localStorage.setItem("ideias-tipo",k);render()});
+  const totT={todos:0};for(const k in TIPOS)totT[k]=0;
+  const vis=Object.entries(itens).map(([id,o])=>({id,...o}));
+  vis.forEach(o=>{if(fSt==="ativas"?o.st!=="arquivada"&&o.st!=="feito":(fSt==="todas"||o.st===fSt)){totT.todos++;if(totT[o.tipo]!=null)totT[o.tipo]++}});
+  const tipoOpts={todos:{n:`Todas (${totT.todos})`}};for(const k in TIPOS)tipoOpts[k]={...TIPOS[k],n:`${TIPOS[k].n} (${totT[k]})`};
+  chips("#fTipo",tipoOpts,fTipo,k=>{fTipo=k;render()});
+  chips("#fSt",{ativas:{n:"Abertas"},ideia:{n:STS.ideia},fazendo:{n:STS.fazendo},feito:{n:STS.feito},arquivada:{n:STS.arquivada},todas:{n:"Tudo"}},fSt,k=>{fSt=k;render()});
+  const q=$("#busca").value.trim().toLowerCase(), ord=$("#ordem").value;
+  let l=vis.filter(o=>(fTipo==="todos"||o.tipo===fTipo)
+    &&(fSt==="todas"||(fSt==="ativas"?o.st!=="arquivada"&&o.st!=="feito":o.st===fSt))
+    &&(!q||(o.t+" "+(o.d||"")).toLowerCase().includes(q)));
+  l.sort((a,b)=>ord==="nota"?((b.nota||0)-(a.nota||0)||b.cri-a.cri):ord==="ant"?a.cri-b.cri:b.cri-a.cri);
+  $("#cnt").textContent=l.length?`${l.length} ${l.length===1?"ideia":"ideias"}`:"";
+  if(!l.length){
+    $("#lista").innerHTML=Object.keys(itens).length
+      ?`<div class="vazio"><b>🔎</b>Nada com esse filtro.</div>`
+      :`<div class="vazio"><b>💡</b>Seu cofre está vazio.<br>Escreva a primeira ideia lá em cima.</div>`;return}
+  $("#lista").innerHTML=l.map(o=>{const T=TIPOS[o.tipo]||TIPOS.app;const ps=o.passos||[];const ok=ps.filter(p=>p.ok).length;
+    return `<button class="it" data-id="${o.id}" style="--c:${T.c}">
+      <h3>${esc(o.t)}</h3>${o.d?`<p>${esc(o.d)}</p>`:""}
+      <div class="meta"><span>${T.e} ${T.n}</span>${o.nota?`<span class="stars">${stars(o.nota)}</span>`:`<span>sem nota</span>`}
+      ${o.st&&o.st!=="ideia"?`<span class="tag ${o.st}">${STS[o.st]}</span>`:""}
+      ${ps.length?`<span class="prog"><b style="width:${Math.round(ok/ps.length*100)}%"></b></span><span>${ok}/${ps.length}</span>`:""}</div></button>`}).join("");
+  document.querySelectorAll(".it").forEach(b=>b.onclick=()=>abrir(b.dataset.id));
+  if(aberto&&itens[aberto]&&!$("#sheet").hidden) desenhaFolha();
+}
+
+/* ---------- adicionar ---------- */
+function guardar(){
+  const t=$("#novo").value.trim(); if(!t){$("#novo").focus();return}
+  const id=novoId(); const [tit,...resto]=t.split("\n");
+  itens[id]={t:tit.trim(),d:resto.join("\n").trim(),tipo:novoTipo,nota:0,st:"ideia",cri:Date.now(),passos:[]};
+  $("#novo").value=""; salvar(id); toast("Ideia guardada 💡");
+}
+$("#guardar").onclick=guardar;
+$("#novo").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();guardar()}});
+$("#busca").oninput=render; $("#ordem").onchange=render;
+$("#infoBtn").onclick=()=>{$("#help").hidden=!$("#help").hidden};
+
+/* ---------- editar ---------- */
+function abrir(id){aberto=id;desenhaFolha();$("#sheet").hidden=false}
+function fechar(){
+  if(aberto&&itens[aberto]){const o=itens[aberto];const t=$("#eT").value.trim()||o.t, d=$("#eD").value;
+    if(t!==o.t||d!==(o.d||"")){o.t=t;o.d=d;salvar(aberto)}}
+  $("#sheet").hidden=true;aberto=null;
+}
+function desenhaFolha(){
+  const o=itens[aberto]; if(!o)return;
+  if(document.activeElement!==$("#eT"))$("#eT").value=o.t;
+  if(document.activeElement!==$("#eD"))$("#eD").value=o.d||"";
+  chips("#eTipo",TIPOS,o.tipo,k=>{o.tipo=k;salvar(aberto)});
+  $("#eNota").innerHTML=[1,2,3,4,5].map(n=>`<button data-n="${n}" class="${n<=(o.nota||0)?"on":""}" aria-label="${n} estrelas">★</button>`).join("");
+  $("#eNota").querySelectorAll("button").forEach(b=>b.onclick=()=>{const n=+b.dataset.n;o.nota=o.nota===n?0:n;salvar(aberto)});
+  chips("#eSt",Object.fromEntries(Object.entries(STS).map(([k,v])=>[k,{n:v}])),o.st||"ideia",k=>{o.st=k;salvar(aberto)});
+  const ps=o.passos||[]; const proj=o.st==="fazendo"||o.st==="feito"||ps.length;
+  $("#projBox").hidden=!proj; $("#virar").hidden=!!proj;
+  $("#passos").innerHTML=ps.length?ps.map((p,i)=>`<div class="passo ${p.ok?"ok":""}"><input type="checkbox" data-i="${i}" ${p.ok?"checked":""} aria-label="Feito"><span>${esc(p.t)}</span><button data-x="${i}" aria-label="Tirar passo">✕</button></div>`).join(""):`<p class="st">Nenhum passo ainda. Escreva o primeiro abaixo.</p>`;
+  $("#passos").querySelectorAll("[data-i]").forEach(c=>c.onchange=()=>{ps[+c.dataset.i].ok=c.checked;
+    if(ps.length&&ps.every(p=>p.ok)&&o.st!=="feito"){o.st="feito";toast("Projeto concluído! ✅")}salvar(aberto)});
+  $("#passos").querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{ps.splice(+b.dataset.x,1);salvar(aberto)});
+  const d=new Date(o.cri); $("#eData").textContent="Guardada em "+d.toLocaleDateString("pt-BR")+" às "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+}
+function addPasso(){const o=itens[aberto];const t=$("#nPasso").value.trim();if(!o||!t)return;o.passos=o.passos||[];o.passos.push({t,ok:false});
+  if(o.st==="ideia"||o.st==="feito")o.st="fazendo";$("#nPasso").value="";salvar(aberto);$("#nPasso").focus()}
+$("#addPasso").onclick=addPasso;
+$("#nPasso").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addPasso()}});
+$("#virar").onclick=()=>{const o=itens[aberto];o.st="fazendo";o.passos=o.passos||[];salvar(aberto);setTimeout(()=>$("#nPasso").focus(),50)};
+$("#apagar").onclick=()=>{if(confirm("Apagar esta ideia de vez?")){const id=aberto;$("#sheet").hidden=true;aberto=null;apagar(id);toast("Ideia apagada")}};
+$("#eT").onchange=()=>{const o=itens[aberto];const t=$("#eT").value.trim();if(o&&t){o.t=t;salvar(aberto)}};
+$("#eD").onchange=()=>{const o=itens[aberto];if(o){o.d=$("#eD").value;salvar(aberto)}};
+$("#fechar").onclick=fechar;
+$("#sheet").onclick=e=>{if(e.target.id==="sheet")fechar()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)fechar()});
+
+render(); status(false,"Conectando…");
+
+/* ---------- login + nuvem (Firebase) ---------- */
+const ADMIN="belarminokaique581@gmail.com";
+const CFG={apiKey:"AIzaSyBpl5GkIkQOtriiTyI0N5bsevM0E71hqq4",authDomain:"forja-f7ca8.firebaseapp.com",projectId:"forja-f7ca8",storageBucket:"forja-f7ca8.firebasestorage.app",messagingSenderId:"1011302668862",appId:"1:1011302668862:web:66c33e3c5f1579581e8f6f"};
+function carrega(libs,cb){if(!libs.length)return cb();const s=document.createElement("script");s.src="https://www.gstatic.com/firebasejs/10.12.2/firebase-"+libs[0]+"-compat.js";s.onload=()=>carrega(libs.slice(1),cb);s.onerror=()=>status(false,"Sem internet · só no aparelho");document.head.appendChild(s)}
+function gate(msg){$("#gX").textContent=msg||"";$("#gate").hidden=false}
+$("#gForm").onsubmit=e=>{e.preventDefault();const b=$("#gB");b.disabled=true;b.textContent="Entrando…";
+  firebase.auth().signInWithEmailAndPassword($("#gE").value.trim(),$("#gP").value).catch(er=>{
+    $("#gX").textContent=/password|credential/.test(er.code)?"E-mail ou senha errados.":er.code==="auth/network-request-failed"?"Sem internet. Tente de novo.":"Não deu certo. Tente de novo.";
+    b.disabled=false;b.textContent="Entrar"})};
+$("#gR").onclick=()=>{const em=$("#gE").value.trim();firebase.auth().sendPasswordResetEmail(em).then(()=>$("#gX").textContent="Mandamos um link pra "+em+".").catch(()=>$("#gX").textContent="Não consegui mandar o link.")};
+carrega(["app","auth","firestore"],()=>{
+  firebase.initializeApp(CFG);
+  try{firebase.firestore().settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}
+  firebase.auth().onAuthStateChanged(u=>{
+    if(!u)return gate();
+    if(u.email!==ADMIN){firebase.auth().signOut();return gate("Este app é só da conta do Kaique.")}
+    $("#gate").hidden=true;
+    col=firebase.firestore().collection("norte").doc(u.uid).collection("ideias");
+    // ideias criadas antes de conectar (só no aparelho) sobem pra nuvem
+    const locais={}; for(const id in itens) if(itens[id].loc) locais[id]=itens[id];
+    let apg=[]; try{apg=JSON.parse(localStorage.getItem("ideias-apagar")||"[]")}catch(e){}
+    apg.forEach(id=>col.doc(id).delete().catch(()=>{})); localStorage.removeItem("ideias-apagar");
+    let primeira=true;
+    col.onSnapshot(s=>{
+      const nuvem={}; s.forEach(d=>{if(!apg.includes(d.id))nuvem[d.id]=d.data()});
+      if(primeira){primeira=false;for(const id in locais){if(!nuvem[id]||(locais[id].upd||0)>(nuvem[id].upd||0)){delete locais[id].loc;nuvem[id]=locais[id];col.doc(id).set(locais[id]).catch(()=>{})}}}
+      itens=nuvem; cache(); render(); status(true,"Salvo na nuvem");
+    },()=>status(false,"Sem conexão"));
+  });
+});
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
