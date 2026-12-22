@@ -243,6 +243,9 @@ h1{font-size:29px;line-height:1.1} h2{font-size:21px} h3{font-size:16px;font-wei
 header.brand{position:sticky;top:0;z-index:8;margin:-22px -16px 0;padding:14px 16px;background:rgba(10,10,12,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .brand svg{width:44px;height:44px;filter:drop-shadow(0 6px 16px rgba(224,49,59,.28))}
 .word{font-family:var(--logo);font-style:normal;transform:none;font-weight:800;font-size:22px;letter-spacing:.05em}
+.brand .voltar{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;padding:0}
+.brand .voltar svg{width:22px;height:22px;filter:none}
+.brand .voltar:not([hidden])+svg{display:none}
 .tabs{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
 .tabs .chip{border:0;background:none;padding:8px 14px;border-radius:9px;font-weight:600}
 .tabs .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
@@ -314,6 +317,7 @@ footer p{font-family:var(--body);font-size:12px;letter-spacing:.12em}
 
 <div class="wrap">
   <header class="brand">
+    <button class="voltar" id="voltarTopo" aria-label="Voltar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <svg viewBox="0 0 64 64" aria-hidden="true">
   <defs>
     <linearGradient id="bfgH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0444C"/><stop offset="1" stop-color="#A3121C"/></linearGradient>
@@ -866,10 +870,28 @@ function show(v){
   if(v!=="vProg")lastView=v;
   $("navTrain").setAttribute("aria-pressed",v!=="vProg");$("navProg").setAttribute("aria-pressed",v==="vProg");
   if(v==="vProg")renderProg();
-  if(v!=="vTrain"){stop();closeFs()}
+  if(v!=="vTrain"){stop();const era=voltando;voltando=true;closeFs();voltando=era}
   if(v==="vMode"){const a=ARTS[art];$("modeEyebrow").textContent="Passo 2 · "+a.name;$("soloDesc").textContent=a.soloD;$("duplaDesc").textContent=a.duplaD}
   window.scrollTo(0,0);
+  sincVolta();
 }
+/* Voltar do celular: cada tela aberta vira um passo no histórico, então o voltar fecha a tela e não o app */
+let passo=0,ignora=false,voltando=false;
+const painelAdm=()=>{const p=document.getElementById("bfPanel");return p&&!p.hidden?p:null};
+function nivel(){const base=v=>v==="vMode"?1:v==="vTrain"?(massa!==null?1:2):0;
+  const v=["vArt","vMode","vTrain","vProg"].find(x=>!$(x).hidden);
+  return (v==="vProg"?1+base(lastView):base(v))+($("fs").hidden?0:1)+(painelAdm()?1:0)}
+function sincVolta(){const n=nivel();$("voltarTopo").hidden=n<1;
+  if(voltando||n===passo)return;
+  try{if(n>passo){for(let i=passo+1;i<=n;i++)history.pushState({bf:i},"")}else{ignora=true;history.go(n-passo)}}catch(e){}
+  passo=n}
+window.addEventListener("popstate",e=>{
+  const alvo=(e.state&&e.state.bf)||0;
+  if(ignora){ignora=false;if(alvo===passo)return}
+  voltando=true;for(let i=0;i<6&&nivel()>alvo;i++)bfBack();voltando=false;
+  passo=alvo;sincVolta();
+});
+$("voltarTopo").onclick=()=>bfBack();
 $("backArt").onclick=()=>show("vArt");
 $("backMode").onclick=()=>show(massa!==null?"vArt":"vMode");
 $("pickSolo").onclick=()=>{mode="solo";completo=true;openTrain()};
@@ -1102,12 +1124,12 @@ Object.entries(GROUPS).forEach(([g,[k,list]])=>list.forEach(([v,l])=>{
 }));
 EQUIP.forEach(([k,l])=>{const b=document.createElement("button");b.className="chip";b.textContent=l;b.dataset.eq=k;
   b.onclick=()=>{opt.equip=Object.assign({},opt.equip||{});opt.equip[k]=!opt.equip[k];saveOpt();if(art&&mode)rebuild();else render()};$("gEquip").appendChild(b)});
-function closeFs(){$("fs").hidden=true;try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
-$("full").onclick=()=>{$("fs").hidden=false;render();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+function closeFs(){$("fs").hidden=true;try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}sincVolta()}
+$("full").onclick=()=>{$("fs").hidden=false;render();sincVolta();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
 $("fExit").onclick=closeFs;
 $("fPlay").onclick=()=>$("play").onclick();
 $("fSkip").onclick=()=>$("skip").onclick();
-document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)$("fs").hidden=true});
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement){$("fs").hidden=true;sincVolta()}});
 
 /* ---------- Progresso (salvo na conta de cada pessoa; sem conta, neste aparelho) ---------- */
 let lastView="vArt", renaming=false, prof={name:""}, hist=[], cloud=null, uid=null, migrated=false;
@@ -1232,14 +1254,18 @@ renderProg();
 
 /* Botão voltar do celular */
 window.bfBack=function(){
+  const adm=painelAdm();if(adm){adm.hidden=true;sincVolta();return}
   if(!$("fs").hidden){closeFs();return}
   if(!$("vTrain").hidden){show(massa!==null?"vArt":"vMode");return}
   if(!$("vMode").hidden){show("vArt");return}
   if(!$("vProg").hidden){show(lastView&&lastView!=="vProg"?lastView:"vArt");return}
   try{AndroidTTS.exit()}catch(e){}
 };
+/* Recarregou no meio: volta o histórico pro começo */
+try{const n=(history.state&&history.state.bf)||0;if(n){ignora=true;history.go(-n)}}catch(e){}
 /* Abre na escolha da arte */
 show("vArt");
+window.addEventListener("load",()=>{const p=document.getElementById("bfPanel");if(p)new MutationObserver(sincVolta).observe(p,{attributes:true,attributeFilter:["hidden"]})});
 </script>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
