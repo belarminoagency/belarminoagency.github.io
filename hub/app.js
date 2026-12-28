@@ -121,7 +121,7 @@ $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') fechar
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').classList.contains('hidden')) fechar(); });
 const fx = '<button class="btn o s" data-x type="button">Fechar</button>';
 function imprimir(html) {
-  $('#print').innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span class="mk" style="background:#17158F"><b style="color:#fff">b</b><i></i></span><div><b style="font-family:Montserrat">belarmino agency</b><br><span style="font-size:10px">Belarmino Hub · gerado em ${esc(BRdt(new Date()))} por ${esc(D.me?.nome)}</span></div></div>${html}<p style="margin-top:24px;font-family:Montserrat;font-weight:800;color:#17158F">Marcas reais. Resultados reais.</p>`;
+  $('#print').innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span class="mk" style="background:#17158F"><b style="color:#fff">b</b><i></i></span><div><b style="font-family:Archivo">belarmino agency</b><br><span style="font-size:10px">Belarmino Hub · gerado em ${esc(BRdt(new Date()))} por ${esc(D.me?.nome)}</span></div></div>${html}<p style="margin-top:24px;font-family:Archivo;font-weight:800;color:#17158F">Marcas reais. Resultados reais.</p>`;
   setTimeout(() => window.print(), 60);
 }
 function baixar(nomeArq, conteudo, tipo) { const b = new Blob([conteudo], { type: tipo }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nomeArq; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
