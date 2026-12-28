@@ -1,0 +1,17 @@
+{
+  "name": "B-Times · Sorteio de times",
+  "short_name": "B-Times",
+  "description": "Sorteio de times de futebol offline. Criado por Kaique Belarmino.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f6b34",
+  "theme_color": "#0f6b34",
+  "lang": "pt-BR",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

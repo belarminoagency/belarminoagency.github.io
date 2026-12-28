@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>B-Times</title>
+<meta name="claude:search" content="B-Times é um app de sorteio de times de futebol que funciona offline. A pessoa marca quem vai jogar, adiciona jogadores, cola a lista do WhatsApp ou exporta a lista, escolhe quantos times e aperta sortear: uma bola animada quica enquanto os nomes embaralham e depois os times aparecem com coletes coloridos. Visual de gramado verde com detalhes amarelos. Também chamado de sorteador de times, tirar times da pelada ou racha.">
+<meta name="theme-color" content="#0f6b34">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="B-Times">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--g:#0f6b34;--g2:#127a3c;--y:#ffd400;--card:#fff;--ink:#0d1a12;--mute:#5b6b60;--line:#e3ebe5;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;background:var(--g) repeating-linear-gradient(90deg,var(--g) 0 64px,var(--g2) 64px 128px);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.k{font-family:"Arial Black","Archivo Black",Impact,system-ui,sans-serif;font-weight:900;line-height:1.05}
+button,input,textarea{font:inherit;font-size:16px}
+button{min-height:44px;border:0;border-radius:14px;cursor:pointer;transition:transform .12s}
+button:active{transform:scale(.96)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+main{max-width:720px;margin:0 auto;padding:16px 16px 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+header{display:flex;align-items:center;gap:14px;color:#fff;padding:14px 4px 22px}
+.logo{width:64px;height:64px;flex:none;border-radius:18px;background:#fff;display:grid;place-items:center;box-shadow:0 8px 20px #0005;animation:spin 6s linear infinite}
+header h1{margin:0;font-size:clamp(32px,9vw,46px)}
+header h1 span{color:var(--y)}
+header p{margin:2px 0 0;opacity:.85;font-size:15px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<header>
+  <div class="logo"><svg width="50" height="50" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#fff" stroke="#111" stroke-width="2"/><polygon points="20,12 27,17 24.5,25 15.5,25 13,17" fill="#111"/><path d="M20 12V2.5M27 17l9-3M24.5 25l5.5 7.5M15.5 25l-5.5 7.5M13 17l-9-3" stroke="#111" stroke-width="2"/></svg></div>
+  <div><h1 class="k">B-<span>Times</span></h1><p>Sorteio de times da pelada</p></div>
+</header>
+
+<style>
+.card{background:var(--card);border-radius:22px;padding:18px;box-shadow:0 12px 30px #0004;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:22px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pill{font:600 14px system-ui,sans-serif;background:var(--y);color:#111;padding:3px 10px;border-radius:99px}
+.add{display:flex;gap:8px;margin-bottom:10px}
+.add input{flex:1;min-height:50px;padding:0 14px;border:2px solid var(--line);border-radius:14px;color:var(--ink);background:#f7faf8}
+.btn{background:var(--g);color:#fff;padding:0 18px;font-weight:700}
+.ghost{background:#f1f5f2;color:var(--ink);padding:0 14px;font-weight:600;font-size:15px}
+#list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+#list li{display:flex;align-items:center;border-radius:14px;background:#f1f5f2;border:2px solid transparent;transition:background .2s,border-color .2s}
+#list li.on{background:#e6f6eb;border-color:var(--g)}
+#list label{flex:1;display:flex;align-items:center;gap:10px;min-height:50px;padding-left:12px;cursor:pointer;font-weight:600}
+#list input{position:absolute;opacity:0;pointer-events:none}
+.dot{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid #b9c7bd;display:grid;place-items:center}
+li.on .dot{background:var(--g);border-color:var(--g)}
+li.on .dot::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+li:not(.on) .nm{color:var(--mute);text-decoration:line-through}
+#list input:focus-visible+.dot{outline:3px solid var(--y);outline-offset:2px}
+.del{background:transparent;color:var(--mute);width:40px;font-size:22px;flex:none}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.quick button{flex:1 1 auto}
+.io{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.io button{min-height:50px;font-weight:700;font-size:15px}
+.io .wa{background:#25d366;color:#06351a}
+#listMsg{color:var(--g);font-weight:600;font-size:14px;min-height:20px;margin-top:8px;text-align:center}
+</style>
+<section class="card">
+  <h2 class="k">Quem vai jogar? <span class="pill" id="count"></span></h2>
+  <div class="io">
+    <button class="wa" id="imp" type="button">📋 Colar lista do WhatsApp</button>
+    <button class="ghost" id="exp" type="button">📤 Exportar lista</button>
+  </div>
+  <form class="add" id="addForm">
+    <input id="name" placeholder="Adicionar jogador" autocomplete="off" aria-label="Nome do jogador" enterkeyhint="done">
+    <button class="btn" type="submit" aria-label="Adicionar">+ Add</button>
+  </form>
+  <ul id="list"></ul>
+  <div class="quick">
+    <button class="ghost" id="all" type="button">Marcar todos</button>
+    <button class="ghost" id="none" type="button">Desmarcar</button>
+    <button class="ghost" id="reset" type="button">Lista original</button>
+  </div>
+  <div id="listMsg" aria-live="polite"></div>
+</section>
+
+<style>
+.opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.opts>div{display:grid;gap:6px;font-weight:700;font-size:15px}
+.step{display:flex;align-items:center;background:#f1f5f2;border-radius:14px;overflow:hidden}
+.step button{background:transparent;color:var(--ink);width:50px;font-size:24px;border-radius:0}
+.step output{flex:1;text-align:center;font-size:26px}
+.hint{color:var(--mute);font-size:14px;margin:10px 0 0}
+.go{width:100%;margin-top:14px;min-height:64px;background:var(--y);color:#111;font-size:24px;letter-spacing:.5px;box-shadow:0 5px 0 #b89900;display:flex;align-items:center;justify-content:center;gap:10px}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #b89900}
+.go:disabled{opacity:.5}
+.go svg{animation:spin 2.5s linear infinite}
+</style>
+<section class="card">
+  <h2 class="k">Como dividir</h2>
+  <div class="opts">
+    <div>Times<div class="step"><button type="button" id="tMinus" aria-label="Menos times">−</button><output id="teams" class="k">2</output><button type="button" id="tPlus" aria-label="Mais times">+</button></div></div>
+    <div>Por time (máx.)<div class="step"><button type="button" id="pMinus" aria-label="Menos por time">−</button><output id="per" class="k">auto</output><button type="button" id="pPlus" aria-label="Mais por time">+</button></div></div>
+  </div>
+  <p class="hint" id="hint"></p>
+  <button class="go k" id="go" type="button"><svg width="28" height="28" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#fff" stroke="#111" stroke-width="2"/><polygon points="20,12 27,17 24.5,25 15.5,25 13,17" fill="#111"/><path d="M20 12V2.5M27 17l9-3M24.5 25l5.5 7.5M15.5 25l-5.5 7.5M13 17l-9-3" stroke="#111" stroke-width="2"/></svg>SORTEAR</button>
+</section>
+
+<style>
+#result{display:none}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.team{border-radius:18px;overflow:hidden;background:#f7faf8;animation:drop .5s cubic-bezier(.2,1.4,.4,1) both}
+.team h3{margin:0;padding:12px 14px;font-size:20px;display:flex;justify-content:space-between;align-items:center}
+.team ol{margin:0;padding:8px 14px 14px;list-style:none;counter-reset:n}
+.team li{counter-increment:n;display:flex;gap:10px;align-items:center;padding:6px 0;font-weight:700;border-bottom:1px solid var(--line);animation:slide .4s ease both}
+.team li:last-child{border:0}
+.team li::before{content:counter(n);width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--c);color:var(--t)}
+.bench{margin-top:12px;padding:12px 14px;border-radius:16px;background:#fff7cc}
+.bench b{display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.row button{flex:1 1 150px}
+#toast{text-align:center;color:var(--mute);font-size:14px;min-height:20px;margin-top:8px}
+@keyframes drop{from{opacity:0;transform:translateY(-30px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes slide{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+</style>
+<section class="card" id="result" aria-live="polite">
+  <h2 class="k">Times prontos! ⚽</h2>
+  <div class="teams" id="teamsBox"></div>
+  <div id="benchBox"></div>
+  <div class="row">
+    <button class="btn" id="again" type="button">Sortear de novo</button>
+    <button class="ghost" id="copy" type="button">Copiar p/ WhatsApp</button>
+  </div>
+  <div id="toast"></div>
+</section>
+
+<style>
+footer{text-align:center;color:#fff;padding:10px 0 4px;font-size:14px;opacity:.9}
+footer b{color:var(--y)}
+</style>
+<footer>Criado por <b>Kaique Belarmino</b><br>B-Times · v1.1 · funciona offline</footer>
+</main>
+
+<style>
+#sheet{position:fixed;inset:0;z-index:8;background:#0009;display:none;align-items:flex-end;justify-content:center}
+#sheet.show{display:flex;animation:fade .2s ease both}
+.pan{background:#fff;width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.pan h2{margin:0 0 6px;font-size:22px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pan .x{background:#f1f5f2;width:44px;font-size:20px}
+.pan p{margin:0 0 10px;color:var(--mute);font-size:14px}
+.pan textarea{width:100%;min-height:150px;padding:12px;border:2px solid var(--line);border-radius:14px;background:#f7faf8;color:var(--ink);resize:vertical}
+#prev{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+#prev label{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:#f1f5f2;font-weight:600;cursor:pointer}
+#prev input{width:20px;height:20px;accent-color:var(--g);flex:none}
+#prev small{margin-left:auto;color:var(--mute);font-weight:500;font-size:12px}
+#prev .ja{opacity:.65}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.mode button{min-height:46px;font-weight:700;font-size:15px;background:#f1f5f2;color:var(--ink);border:2px solid transparent}
+.mode button[aria-pressed="true"]{border-color:var(--g);background:#e6f6eb}
+.pan .ok{width:100%;margin-top:12px;min-height:54px;font-size:17px}
+.pan .ok:disabled{opacity:.5}
+</style>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div class="pan">
+    <h2 class="k" id="shT">Colar lista <button class="x" id="shX" type="button" aria-label="Fechar">✕</button></h2>
+    <p>No WhatsApp, segure a mensagem da lista → <b>Copiar</b>. Depois cole aqui. Números, traços e emojis saem sozinhos.</p>
+    <textarea id="paste" placeholder="Cole aqui. Ex.:&#10;Pelada sábado 8h&#10;1- Jonathan ✅&#10;2- Miguel&#10;3- Samuel"></textarea>
+    <button class="ghost" id="pasteBtn" type="button" style="width:100%;margin-top:8px">📋 Colar do celular</button>
+    <ul id="prev"></ul>
+    <div class="mode" id="mode">
+      <button type="button" data-m="sub" aria-pressed="true">Trocar a lista</button>
+      <button type="button" data-m="add" aria-pressed="false">Juntar com a atual</button>
+    </div>
+    <button class="btn ok" id="impOk" type="button" disabled>Usar estes nomes</button>
+  </div>
+</div>
+
+<style>
+#ov{position:fixed;inset:0;z-index:9;background:radial-gradient(circle at 50% 60%,#18914a,#0a4a24);display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px}
+#ov.show{display:flex;animation:fade .25s ease both}
+.arena{position:relative;width:220px;height:260px}
+.bb{position:absolute;left:50%;top:0;width:120px;height:120px;margin-left:-60px;animation:bounce .55s cubic-bezier(.5,0,.5,1) infinite alternate}
+.bb svg{width:100%;height:100%;animation:spin .6s linear infinite;filter:drop-shadow(0 10px 14px #0006)}
+.sh{position:absolute;left:50%;bottom:6px;width:120px;height:18px;margin-left:-60px;border-radius:50%;background:#0005;animation:shadow .55s cubic-bezier(.5,0,.5,1) infinite alternate}
+.net{position:absolute;inset:auto 0 0;height:4px;background:#fff6;border-radius:2px}
+#roll{font-size:clamp(28px,9vw,44px);min-height:1.2em;margin-top:18px;color:var(--y)}
+#ovMsg{opacity:.85;margin-top:6px}
+@keyframes bounce{from{transform:translateY(0) scaleY(1)}to{transform:translateY(130px) scale(1.08,.9)}}
+@keyframes shadow{from{transform:scale(.5);opacity:.4}to{transform:scale(1.1);opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+#ov.goal .bb{animation:kick .6s cubic-bezier(.3,0,.2,1) forwards}
+#ov.goal .sh{animation:none;opacity:0;transition:opacity .3s}
+@keyframes kick{to{transform:translate(0,-60px) scale(2.6);opacity:0}}
+</style>
+<div id="ov" role="status" aria-live="assertive">
+  <div class="arena">
+    <div class="bb"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#fff" stroke="#111" stroke-width="1.6"/><polygon points="20,12 27,17 24.5,25 15.5,25 13,17" fill="#111"/><path d="M20 12V2.5M27 17l9-3M24.5 25l5.5 7.5M15.5 25l-5.5 7.5M13 17l-9-3" stroke="#111" stroke-width="1.6"/><polygon points="20,1.5 24,3.5 20,6 16,3.5" fill="#111"/><polygon points="36.5,13 38.5,18 35,19 34,15" fill="#111"/><polygon points="3.5,13 1.5,18 5,19 6,15" fill="#111"/><polygon points="31,32 28,35.5 26,33 29,30.5" fill="#111"/><polygon points="9,32 12,35.5 14,33 11,30.5" fill="#111"/></svg></div>
+    <div class="sh"></div><div class="net"></div>
+  </div>
+  <div id="roll" class="k"></div>
+  <div id="ovMsg">Sorteando os times...</div>
+</div>
+
+<script>
+{
+const BASE=["Jonathan","Miguel","Samuel","Kaique","Daniel","Júlio","Sidnei","Divino brownie","Matheus","Pierry","Kauan"];
+const COLORS=[["#e63946","#fff","Vermelho"],["#1d4ed8","#fff","Azul"],["#ffd400","#111","Amarelo"],["#111827","#fff","Preto"],["#f97316","#111","Laranja"],["#7c3aed","#fff","Roxo"]];
+const KEY="sorteio-times-v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let st;
+try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!st||!Array.isArray(st.players))st={players:BASE.map(n=>({n,on:true})),teams:2,per:0};
+let last=null,busy=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const active=()=>st.players.filter(p=>p.on).map(p=>p.n);
+const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const msg=t=>{$("listMsg").textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$("listMsg").textContent="",3500)};
+
+function render(){
+  $("list").innerHTML=st.players.map((p,i)=>`<li class="${p.on?"on":""}"><label><input type="checkbox" data-i="${i}" ${p.on?"checked":""}><span class="dot"></span><span class="nm">${esc(p.n)}</span></label><button class="del" type="button" data-d="${i}" aria-label="Remover ${esc(p.n)}">×</button></li>`).join("");
+  const a=active().length;
+  $("count").textContent=`${a}/${st.players.length}`;
+  $("teams").textContent=st.teams;
+  $("per").textContent=st.per||"auto";
+  const per=st.per||Math.ceil(a/st.teams);
+  const bench=a-Math.min(a,per*st.teams);
+  $("hint").textContent=a<st.teams?"Marque mais jogadores pra sortear.":`${st.teams} times de até ${per} jogadores`+(bench>0?` · ${bench} no banco`:"");
+  $("go").disabled=a<st.teams;
+  save();
+}
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const r=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[a[i],a[r]]=[a[r],a[i]]}return a}
+
+let ac;
+function tone(f,t0,d,type="square",v=.08){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime+t0);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+t0+d);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t0);o.stop(ac.currentTime+t0+d+.02)}catch(e){}
+}
+function whistle(){tone(2600,0,.18,"sine",.12);tone(2600,.24,.5,"sine",.12)}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+function draw(){
+  if(busy)return;busy=true;
+  const list=shuffle(active());
+  const per=st.per||Math.ceil(list.length/st.teams);
+  const teams=Array.from({length:st.teams},()=>[]);
+  let k=0;
+  for(;k<list.length&&k<per*st.teams;k++)teams[k%st.teams].push(list[k]);
+  last={teams,bench:list.slice(k)};
+  const ov=$("ov");
+  ov.classList.remove("goal");ov.classList.add("show");
+  buzz([30,60,30]);
+  const dur=reduce?300:2300;
+  let tick=0;
+  const iv=setInterval(()=>{$("roll").textContent=list[Math.floor(Math.random()*list.length)];if(tick++%2===0)tone(500+Math.random()*300,0,.04,"square",.03)},90);
+  setTimeout(()=>{
+    clearInterval(iv);
+    $("roll").textContent="GOOOL!";$("ovMsg").textContent="Times sorteados";
+    ov.classList.add("goal");whistle();buzz([80,40,160]);
+    setTimeout(()=>{ov.classList.remove("show","goal");$("ovMsg").textContent="Sorteando os times...";show();busy=false},reduce?100:750);
+  },dur);
+}
+
+function show(){
+  const {teams,bench}=last;
+  $("teamsBox").innerHTML=teams.map((t,i)=>{const c=COLORS[i%COLORS.length];return `<div class="team" style="--c:${c[0]};--t:${c[1]};animation-delay:${i*.12}s"><h3 class="k" style="background:${c[0]};color:${c[1]}"><span>Time ${c[2]}</span><span>${t.length}</span></h3><ol>${t.map((n,j)=>`<li style="animation-delay:${.25+i*.12+j*.07}s">${esc(n)}</li>`).join("")}</ol></div>`}).join("");
+  $("benchBox").innerHTML=bench.length?`<div class="bench"><b>Banco / próxima</b>${bench.map(esc).join(", ")}</div>`:"";
+  $("toast").textContent="";
+  $("result").style.display="block";
+  $("result").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+}
+
+async function copiar(txt){
+  try{await navigator.clipboard.writeText(txt);return true}
+  catch(e){
+    const ta=document.createElement("textarea");ta.value=txt;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();
+    let ok=false;try{ok=document.execCommand("copy")}catch(_){}
+    ta.remove();return ok;
+  }
+}
+
+/* ---------- importar lista do WhatsApp ---------- */
+const PALAVRAS=/\b(lista|pelada|futebol|fut|racha|jogo|hor[aá]rio|local|quadra|campo|valor|pix|pagar|pago|confirmad|goleiros?|reservas?|s[aá]bado|domingo|segunda|ter[cç]a|quarta|quinta|sexta|hoje|amanh[aã])\b|r\$|\d{1,2}[:h]\d{0,2}\b/i;
+function limpa(l){
+  let s=l.replace(/^\[[^\]]*\]\s*[^:]{1,40}:\s*/,"");                  // "[28/12 10:00] Fulano: " (mensagem exportada)
+  s=s.replace(/[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D\u20E3]/gu," ");   // emojis
+  s=s.replace(/[*_~`]/g,"");                                              // negrito/itálico do WhatsApp
+  s=s.replace(/^[\s\-–—•·●▪︎>|.]*\d{0,3}\s*(?:[.)\-–—:ºª°]+|\s)\s*/,"");  // "1-", "01.", "1)", "- ", "• "
+  s=s.replace(/^[\s\-–—•·●▪︎>|.]+/,"").replace(/\s*[\-–—:]+\s*$/,"");
+  s=s.replace(/\s*\((?:ok|pago|confirmado|confirmada|goleiro|gk)\)\s*$/i,"");
+  return s.replace(/\s+/g," ").trim();
+}
+let cand=[], modo="sub";
+function lerColado(){
+  const vistos=new Set(), atuais=new Set(st.players.map(p=>p.n.toLowerCase()));
+  cand=[];
+  for(const linha of $("paste").value.split(/\r?\n/)){
+    const n=limpa(linha); if(!n||!/\p{L}/u.test(n))continue;
+    const k=n.toLowerCase(); if(vistos.has(k))continue; vistos.add(k);
+    const suspeito=PALAVRAS.test(n)||n.split(" ").length>4||n.length>32||/[:?!]$/.test(linha.trim());
+    cand.push({n,on:!suspeito,ja:atuais.has(k)});
+  }
+  desenhaPrev();
+}
+function desenhaPrev(){
+  $("prev").innerHTML=cand.map((c,i)=>`<li class="${c.ja&&modo==="add"?"ja":""}"><label><input type="checkbox" data-c="${i}" ${c.on?"checked":""}>${esc(c.n)}${c.ja&&modo==="add"?"<small>já está na lista</small>":""}</label></li>`).join("");
+  const q=cand.filter(c=>c.on&&!(modo==="add"&&c.ja)).length;
+  $("impOk").disabled=!q;
+  $("impOk").textContent=q?`Usar ${q} ${q===1?"nome":"nomes"}`:"Usar estes nomes";
+}
+function abreImport(){$("sheet").classList.add("show");$("paste").value="";cand=[];desenhaPrev();setTimeout(()=>$("paste").focus(),60)}
+function fechaImport(){$("sheet").classList.remove("show")}
+$("imp").addEventListener("click",abreImport);
+$("shX").addEventListener("click",fechaImport);
+$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")fechaImport()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")fechaImport()});
+$("paste").addEventListener("input",lerColado);
+$("pasteBtn").addEventListener("click",async()=>{
+  try{const t=await navigator.clipboard.readText();if(t){$("paste").value=t;lerColado()}else $("paste").focus()}
+  catch(e){$("paste").focus();$("paste").placeholder="Segure aqui e toque em Colar"}
+});
+$("prev").addEventListener("change",e=>{const i=e.target.dataset.c;if(i!=null){cand[i].on=e.target.checked;desenhaPrev()}});
+$("mode").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;modo=b.dataset.m;
+  $("mode").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));desenhaPrev()});
+$("impOk").addEventListener("click",()=>{
+  const nomes=cand.filter(c=>c.on).map(c=>c.n); if(!nomes.length)return;
+  if(modo==="sub"){st.players=nomes.map(n=>({n,on:true}));msg(`Lista trocada: ${nomes.length} jogadores ✅`)}
+  else{const tem=new Set(st.players.map(p=>p.n.toLowerCase()));let novos=0;
+    for(const n of nomes){if(tem.has(n.toLowerCase())){const p=st.players.find(p=>p.n.toLowerCase()===n.toLowerCase());if(p)p.on=true}else{st.players.push({n,on:true});novos++}}
+    msg(`${novos} ${novos===1?"jogador novo":"jogadores novos"} na lista ✅`)}
+  buzz(20);fechaImport();render();
+});
+
+/* ---------- exportar lista ---------- */
+$("exp").addEventListener("click",async()=>{
+  const nomes=active().length?active():st.players.map(p=>p.n);
+  if(!nomes.length)return msg("A lista está vazia.");
+  const txt="⚽ *Lista da pelada*\n\n"+nomes.map((n,i)=>`${i+1}. ${n}`).join("\n");
+  if(navigator.share){try{await navigator.share({text:txt});return}catch(e){if(e&&e.name==="AbortError")return}}
+  msg(await copiar(txt)?"Lista copiada! É só colar no WhatsApp.":"Não deu pra copiar neste aparelho.");
+});
+
+$("addForm").addEventListener("submit",e=>{e.preventDefault();const n=$("name").value.trim();if(!n)return;st.players.push({n,on:true});$("name").value="";render()});
+$("list").addEventListener("change",e=>{const i=e.target.dataset.i;if(i!=null){st.players[i].on=e.target.checked;buzz(10);render()}});
+$("list").addEventListener("click",e=>{const d=e.target.closest("[data-d]");if(d){st.players.splice(+d.dataset.d,1);render()}});
+$("all").addEventListener("click",()=>{st.players.forEach(p=>p.on=true);render()});
+$("none").addEventListener("click",()=>{st.players.forEach(p=>p.on=false);render()});
+$("reset").addEventListener("click",()=>{if(confirm("Voltar pra lista original? A lista atual será trocada.")){st.players=BASE.map(n=>({n,on:true}));render()}});
+$("tMinus").addEventListener("click",()=>{if(st.teams>2){st.teams--;render()}});
+$("tPlus").addEventListener("click",()=>{if(st.teams<6){st.teams++;render()}});
+$("pMinus").addEventListener("click",()=>{st.per=st.per<=1?0:st.per-1;render()});
+$("pPlus").addEventListener("click",()=>{st.per=(st.per||0)+1;render()});
+$("go").addEventListener("click",draw);
+$("again").addEventListener("click",draw);
+$("copy").addEventListener("click",async()=>{
+  if(!last)return;
+  const txt="⚽ *B-Times · Times sorteados*\n\n"+last.teams.map((t,i)=>`*Time ${COLORS[i%COLORS.length][2]}*\n`+t.map((n,j)=>`${j+1}. ${n}`).join("\n")).join("\n\n")+(last.bench.length?`\n\n*Banco:* ${last.bench.join(", ")}`:"");
+  $("toast").textContent=await copiar(txt)?"Copiado! É só colar no grupo.":"Não deu pra copiar automaticamente neste aparelho.";
+});
+render();
+try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
