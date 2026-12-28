@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Belarmino Hub</title>
+<meta name="theme-color" content="#08072B">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Belarmino Hub">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+
+<section id="gate">
+  <div class="gbox">
+    <span class="mk"><b>b</b><i></i></span>
+    <h1>Belarmino Hub</h1>
+    <p id="gsub">Central de gestão interna da belarmino agency.</p>
+    <div class="gtabs" id="gtabs"><button class="on" data-t="entrar">Entrar</button><button data-t="criar">Criar acesso</button></div>
+    <form id="gform" class="grid" autocomplete="on">
+      <label class="f hidden" id="gnomeL">Seu nome<input id="gnome" autocomplete="name"></label>
+      <label class="f">E-mail<input id="gemail" type="email" required autocomplete="email"></label>
+      <label class="f">Senha<input id="gsenha" type="password" required minlength="8" autocomplete="current-password"></label>
+      <button class="btn" id="gbtn" type="submit">Entrar</button>
+      <button class="btn o" id="gesq" type="button">Esqueci a senha</button>
+    </form>
+    <div id="gwait" class="hidden">
+      <div class="ok-box">Seu acesso foi criado e está <b>aguardando a liberação do administrador</b>. Assim que for liberado, é só entrar de novo.</div>
+      <button class="btn o" id="gsair" style="margin-top:12px;width:100%">Sair</button>
+    </div>
+    <div class="gmsg" id="gmsg" role="status"></div>
+  </div>
+</section>
+
+<div id="app" class="hidden">
+  <aside id="side">
+    <div class="brand"><span class="mk"><b>b</b><i></i></span><div>Belarmino Hub<small>Marcas reais. Resultados reais.</small></div></div>
+    <nav id="nav" aria-label="Módulos"></nav>
+    <div class="me"><b id="meNome"></b><span id="mePapel"></span><br><button id="sair">Sair</button></div>
+  </aside>
+  <div>
+    <div class="mtop"><span class="mk"><b>b</b><i></i></span>Belarmino Hub<button id="sair2">Sair</button></div>
+    <main id="main"></main>
+  </div>
+</div>
+<nav id="bottom" class="hidden" aria-label="Módulos"></nav>
+<div id="modal" class="hidden" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
+<div id="toast" class="hidden" role="status"></div>
+<div id="print"></div>
+
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
