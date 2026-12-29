@@ -47,22 +47,25 @@ async function q(p, okMsg) { const { data, error } = await p; if (error) { toast
 const opt = (list, sel) => list.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(sel ?? '') ? ' selected' : ''}>${esc(l)}</option>`).join('');
 
 /* ===================== dicionários ===================== */
-const ETAPAS = [['pesquisada', 'Pesquisada'], ['abordada', 'Abordada'], ['visita', 'Visita'], ['diagnostico', 'Diagnóstico'], ['reuniao', 'Reunião'], ['proposta', 'Proposta'], ['fechado', 'Fechado'], ['perdido', 'Perdido']];
-const ETAPA = Object.fromEntries(ETAPAS);
-const TIPOS = [['pesquisa', 'Empresas pesquisadas'], ['abordagem', 'Empresas abordadas'], ['visita', 'Visitas presenciais'], ['diagnostico', 'Diagnósticos de marketing'], ['reuniao', 'Reuniões comerciais'], ['proposta', 'Propostas enviadas'], ['contrato', 'Novos contratos'], ['conteudo', 'Conteúdos publicados pela agência']];
-const TIPO = Object.fromEntries(TIPOS);
-const ENTRADAS = [['contrato', 'Contrato (mensalidade)'], ['servico_avulso', 'Serviço avulso'], ['outra_entrada', 'Outra entrada']];
-const SAIDAS = [['ferramentas', 'Ferramentas'], ['trafego', 'Tráfego pago'], ['impostos', 'Impostos'], ['outras_despesas', 'Outras despesas']];
-const CAT = Object.fromEntries([...ENTRADAS, ...SAIDAS]);
+let ETAPAS = [], ETAPA = {}, TIPOS = [], TIPO = {}, ENTRADAS = [], SAIDAS = [], CAT = {}, EVT = [], PERGUNTAS = [];
 const PRIO = [['alta', 'Alta'], ['media', 'Média'], ['baixa', 'Baixa']];
 const STT = [['a_fazer', 'A fazer'], ['andamento', 'Em andamento'], ['concluida', 'Concluída']];
-const EVT = [['reuniao', 'Reunião'], ['visita', 'Visita'], ['gravacao', 'Gravação'], ['entrega', 'Entrega'], ['cliente', 'Cliente'], ['outro', 'Outro']];
-const TAB_NOME = { perfis: 'Equipe', config: 'Configuração', empresas: 'CRM', atividades: 'Atividade comercial', empresa_historico: 'Histórico do CRM', clientes: 'Clientes', contratos: 'Contratos', reunioes: 'Reuniões', tarefas: 'Tarefas', eventos: 'Agenda', lancamentos: 'Financeiro', distribuicoes: 'Distribuição de lucro', operacao_meses: 'Operação 2027' };
-const PERGUNTAS = ['O que funcionou nesta semana?', 'O que não funcionou?', 'Quais dificuldades enfrentamos?', 'Como podemos melhorar nossas vendas?', 'Quais oportunidades identificamos?', 'Quais processos precisam melhorar?'];
+const TAB_NOME = { perfis: 'Equipe', config: 'Configuração', empresas: 'CRM', atividades: 'Atividade comercial', empresa_historico: 'Histórico do CRM', clientes: 'Clientes', contratos: 'Contratos', reunioes: 'Reuniões', tarefas: 'Tarefas', eventos: 'Agenda', lancamentos: 'Financeiro', distribuicoes: 'Distribuição de lucro', operacao_meses: 'Operação 2027', tipos_meta: 'Metas (configuração)', etapas: 'Etapas do funil', categorias: 'Categorias financeiras' };
+const ordena = l => [...l].sort((a, b) => a.ordem - b.ordem || a.nome.localeCompare(b.nome));
+function recalc() {
+  const et = ordena(D.etapas); ETAPAS = et.map(e => [e.chave, e.nome]); ETAPA = Object.fromEntries(ETAPAS);
+  const tp = ordena(D.tipos); TIPOS = tp.filter(t => t.ativo).map(t => [t.chave, t.nome]); TIPO = Object.fromEntries(tp.map(t => [t.chave, t.nome]));
+  const ct = ordena(D.categorias); ENTRADAS = ct.filter(c => c.ativo && c.tipo === 'entrada').map(c => [c.chave, c.nome]); SAIDAS = ct.filter(c => c.ativo && c.tipo === 'saida').map(c => [c.chave, c.nome]); CAT = Object.fromEntries(ct.map(c => [c.chave, c.nome]));
+  EVT = cfg('tipos_evento', [['outro', 'Outro']]); PERGUNTAS = cfg('perguntas', []);
+}
+const situ = ch => D.etapas.find(e => e.chave === ch)?.situacao || 'aberta';
+const metasCfg = q => Object.fromEntries(D.tipos.filter(t => t.ativo).map(t => [t.chave, q === 's' ? t.meta_semanal : t.meta_mensal]));
+const nomeReserva = () => cfg('reserva_nome', 'Reserva da agência');
+const chaveDe = n => (n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 30) || 'item') + '_' + Math.random().toString(36).slice(2, 6);
 
 /* ===================== estado e dados ===================== */
-const D = { me: null, perfis: [], config: {}, empresas: [], atividades: [], historico: [], clientes: [], contratos: [], reunioes: [], tarefas: [], eventos: [], lancamentos: [], distribuicoes: [], operacao: [], auditoria: [] };
-const TABS = { perfis: 'perfis', config: 'config', empresas: 'empresas', atividades: 'atividades', historico: 'empresa_historico', clientes: 'clientes', contratos: 'contratos', reunioes: 'reunioes', tarefas: 'tarefas', eventos: 'eventos', lancamentos: 'lancamentos', distribuicoes: 'distribuicoes', operacao: 'operacao_meses' };
+const D = { me: null, tipos: [], etapas: [], categorias: [], perfis: [], config: {}, empresas: [], atividades: [], historico: [], clientes: [], contratos: [], reunioes: [], tarefas: [], eventos: [], lancamentos: [], distribuicoes: [], operacao: [], auditoria: [] };
+const TABS = { tipos: 'tipos_meta', etapas: 'etapas', categorias: 'categorias', perfis: 'perfis', config: 'config', empresas: 'empresas', atividades: 'atividades', historico: 'empresa_historico', clientes: 'clientes', contratos: 'contratos', reunioes: 'reunioes', tarefas: 'tarefas', eventos: 'eventos', lancamentos: 'lancamentos', distribuicoes: 'distribuicoes', operacao: 'operacao_meses' };
 const KEY_OF = Object.fromEntries(Object.entries(TABS).map(([k, t]) => [t, k]));
 async function buscaTudo(tabela) {
   let out = [], de = 0; const passo = 1000;
@@ -74,6 +77,7 @@ async function carrega(k) {
   if (k === 'config') D.config = Object.fromEntries(rows.map(r => [r.chave, r.valor]));
   else D[k] = rows;
   if (k === 'perfis') D.me = rows.find(p => p.id === D.me?.id) || D.me;
+  if (['tipos', 'etapas', 'categorias', 'config'].includes(k)) recalc();
 }
 async function carregaTudo() { await Promise.all(Object.keys(TABS).filter(k => k !== 'operacao' || isAdmin()).map(carrega)); }
 const nome = id => D.perfis.find(p => p.id === id)?.nome || '—';
@@ -82,7 +86,7 @@ const optEquipe = (sel, vazio = 'Sem responsável') => `<option value="">${vazio
 const cfg = (k, padrao) => D.config[k] ?? padrao;
 
 /* ===================== cálculos ===================== */
-function contaAtiv(ini, fim) { const c = Object.fromEntries(TIPOS.map(([t]) => [t, 0])); for (const a of D.atividades) if (a.data >= ini && a.data <= fim) c[a.tipo]++; return c; }
+function contaAtiv(ini, fim) { const c = Object.fromEntries(D.tipos.map(t => [t.chave, 0])); for (const a of D.atividades) if (a.data >= ini && a.data <= fim) c[a.tipo] = (c[a.tipo] || 0) + 1; return c; }
 function fin(ini, fim) {
   let ent = 0, sai = 0; const porCat = {};
   for (const l of D.lancamentos) if (l.data >= ini && l.data <= fim) { const v = +l.valor; if (l.tipo === 'entrada') ent += v; else sai += v; porCat[l.categoria] = (porCat[l.categoria] || 0) + v; }
@@ -90,7 +94,7 @@ function fin(ini, fim) {
 }
 function divisao(lucro, perc = cfg('divisao', {})) { const base = Math.max(lucro, 0); return Object.entries(perc).map(([k, p]) => [k, +p, Math.round(base * p) / 100]); }
 function mrrEm(dia) { return D.contratos.filter(c => c.tipo === 'recorrente' && c.status !== 'cancelado' && c.inicio <= dia && (!c.fim || c.fim >= dia) && (c.status === 'ativo' || c.fim)).reduce((s, c) => s + +c.valor, 0); }
-const reservaAgencia = () => D.distribuicoes.reduce((s, d) => s + (+(d.valores?.['Reserva da agência']) || 0), 0);
+const reservaAgencia = () => D.distribuicoes.reduce((s, d) => s + (+(d.valores?.[d.reserva_nome]) || 0), 0);
 const atrasadas = (soMinhas) => D.tarefas.filter(t => t.status !== 'concluida' && t.prazo && t.prazo < hoje() && (!soMinhas || t.responsavel === uid() || !t.responsavel));
 function semanaLabel(seg) { return `${BRc(seg)} a ${BR(addD(seg, 6))}`; }
 
@@ -145,12 +149,14 @@ const ICO = {
 };
 const MODS = [['painel', 'Painel'], ['crm', 'CRM'], ['clientes', 'Clientes'], ['tarefas', 'Tarefas'], ['agenda', 'Agenda'], ['financeiro', 'Financeiro'], ['metas', 'Metas'], ['reunioes', 'Reuniões'], ['operacao', 'Operação 2027', true], ['relatorios', 'Relatórios'], ['equipe', 'Equipe'], ['registro', 'Registro'], ['ajustes', 'Ajustes']];
 const svg = k => `<svg viewBox="0 0 24 24" fill="${['financeiro', 'operacao', 'relatorios'].includes(k) ? 'none' : 'currentColor'}" stroke="${['financeiro', 'operacao', 'relatorios'].includes(k) ? 'currentColor' : 'none'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICO[k]}"/></svg>`;
+const nomeMod = (k, l) => cfg('modulos', {})[k]?.nome || l;
+const modVisivel = k => ['painel', 'ajustes'].includes(k) || cfg('modulos', {})[k]?.visivel !== false;
 function montaNav() {
-  const mods = MODS.filter(m => !m[2] || isAdmin());
+  const mods = MODS.filter(m => (!m[2] || isAdmin()) && modVisivel(m[0])).map(([k, l, a]) => [k, nomeMod(k, l), a]);
   const late = atrasadas(true).length;
-  const html = mods.map(([k, l]) => `<a href="#${k}" data-k="${k}">${svg(k)}<span>${l}</span>${k === 'tarefas' && late ? `<span class="badge">${late}</span>` : ''}</a>`).join('');
+  const html = mods.map(([k, l]) => `<a href="#${k}" data-k="${k}">${svg(k)}<span>${esc(l)}</span>${k === 'tarefas' && late ? `<span class="badge">${late}</span>` : ''}</a>`).join('');
   $('#nav').innerHTML = html;
-  $('#bottom').innerHTML = mods.filter(m => ['painel', 'crm', 'tarefas', 'agenda', 'reunioes', 'financeiro', 'metas', 'clientes', 'operacao', 'relatorios', 'equipe', 'registro', 'ajustes'].includes(m[0])).map(([k, l]) => `<a href="#${k}" data-k="${k}">${svg(k)}<span>${l.replace('Operação 2027', 'Operação')}</span>${k === 'tarefas' && late ? `<span class="badge">${late}</span>` : ''}</a>`).join('');
+  $('#bottom').innerHTML = mods.filter(m => ['painel', 'crm', 'tarefas', 'agenda', 'reunioes', 'financeiro', 'metas', 'clientes', 'operacao', 'relatorios', 'equipe', 'registro', 'ajustes'].includes(m[0])).map(([k, l]) => `<a href="#${k}" data-k="${k}">${svg(k)}<span>${esc(l.length > 12 ? l.split(' ')[0] : l)}</span>${k === 'tarefas' && late ? `<span class="badge">${late}</span>` : ''}</a>`).join('');
   marcaNav();
 }
 function marcaNav() { let k = (location.hash.slice(1) || 'painel').split('/')[0]; if (k === 'reuniao') k = 'reunioes'; $$('#nav a,#bottom a').forEach(a => a.classList.toggle('on', a.dataset.k === k)); }
@@ -174,7 +180,7 @@ const VIEWS = {};
 VIEWS.painel = () => {
   const h = hoje(), seg = segunda(h), mi = mesIni(h), mf = mesFim(h);
   const fm = fin(mi, mf), metaFat = +cfg('operacao', {}).meta_faturamento || 0, mrr = mrrEm(h);
-  const sem = contaAtiv(seg, addD(seg, 6)), ms = cfg('metas_semanais', {});
+  const sem = contaAtiv(seg, addD(seg, 6)), ms = metasCfg('s');
   const late = atrasadas(false);
   const minhas = D.tarefas.filter(t => t.status !== 'concluida' && t.responsavel === uid()).sort((a, b) => (a.prazo || '9999').localeCompare(b.prazo || '9999')).slice(0, 6);
   const reu = D.reunioes.find(r => r.semana_inicio === seg);
@@ -185,7 +191,7 @@ VIEWS.painel = () => {
     <div class="card dark kpi"><small>Faturamento do mês</small><b>${R(fm.ent)}</b><span>${metaFat ? pct(fm.ent, metaFat) + '% da meta de ' + R(metaFat) : ''}</span><div class="bar" style="margin-top:8px;background:#2B29A8"><i class="lime" style="width:${Math.min(100, pct(fm.ent, metaFat))}%"></i></div></div>
     <div class="card kpi"><small>Receita recorrente (MRR)</small><b>${R(mrr)}</b><span>${D.contratos.filter(c => c.status === 'ativo' && c.tipo === 'recorrente').length} contrato(s) ativo(s)</span></div>
     <div class="card kpi"><small>Lucro líquido do mês</small><b class="${fm.lucro < 0 ? 'down' : ''}">${R(fm.lucro)}</b><span>Entradas ${R(fm.ent)} · Despesas ${R(fm.sai)}</span></div>
-    <div class="card kpi"><small>Clientes ativos</small><b>${D.clientes.filter(c => c.status === 'ativo').length}</b><span>${D.empresas.filter(e => !['fechado', 'perdido'].includes(e.etapa)).length} empresa(s) no funil</span></div>
+    <div class="card kpi"><small>Clientes ativos</small><b>${D.clientes.filter(c => c.status === 'ativo').length}</b><span>${D.empresas.filter(e => situ(e.etapa) === 'aberta').length} empresa(s) no funil</span></div>
   </div>
   ${late.length ? `<div class="alert" style="margin-top:14px"><b>${late.length} tarefa(s) atrasada(s).</b> ${late.slice(0, 3).map(t => esc(t.titulo) + ' (' + esc(nome(t.responsavel)) + ')').join(' · ')} <a href="#tarefas">Ver tarefas</a></div>` : ''}
   <div class="grid g2" style="margin-top:14px">
@@ -212,7 +218,7 @@ VIEWS.crm = () => {
   const lista = D.empresas.filter(e => (!crmBusca || (e.nome + ' ' + e.segmento + ' ' + e.contato).toLowerCase().includes(crmBusca.toLowerCase())) && (!crmResp || e.responsavel === crmResp));
   M().innerHTML = top_('CRM · Funil de vendas', 'Mover uma empresa de etapa já conta a atividade nas metas, pela data em que aconteceu, sem duplicar.', '<button class="btn l" id="novaEmp">+ Nova empresa</button>') + `
   <div class="row" style="margin-bottom:12px"><input id="crmB" placeholder="Buscar empresa, segmento ou contato" value="${esc(crmBusca)}" style="max-width:340px"><select id="crmR" style="max-width:220px">${optEquipe(crmResp, 'Todos os responsáveis')}</select></div>
-  <div class="kanban">${ETAPAS.map(([e, l]) => { const its = lista.filter(x => x.etapa === e).sort((a, b) => b.atualizado_em.localeCompare(a.atualizado_em)); return `<div class="col"><h4>${l}<span>${its.length}</span></h4>${its.map(x => `<button class="lead" data-id="${x.id}"><b>${esc(x.nome)}</b><small>${esc(x.segmento || 'Sem segmento')} · ${esc(nome(x.responsavel))}</small>${x.proxima_data ? `<small>${x.proxima_data < hoje() ? '⚠ ' : ''}Próxima ação: ${BRc(x.proxima_data)} ${esc(x.proxima_acao)}</small>` : ''}${+x.valor_estimado ? `<small>${R(x.valor_estimado)}/mês</small>` : ''}</button>`).join('') || '<div class="empty" style="padding:12px">Vazio</div>'}</div>`; }).join('')}</div>`;
+  <div class="kanban" style="grid-template-columns:repeat(${ETAPAS.length || 1},minmax(220px,1fr))">${ETAPAS.map(([e, l]) => { const its = lista.filter(x => x.etapa === e).sort((a, b) => b.atualizado_em.localeCompare(a.atualizado_em)); return `<div class="col"><h4>${l}<span>${its.length}</span></h4>${its.map(x => `<button class="lead" data-id="${x.id}"><b>${esc(x.nome)}</b><small>${esc(x.segmento || 'Sem segmento')} · ${esc(nome(x.responsavel))}</small>${x.proxima_data ? `<small>${x.proxima_data < hoje() ? '⚠ ' : ''}Próxima ação: ${BRc(x.proxima_data)} ${esc(x.proxima_acao)}</small>` : ''}${+x.valor_estimado ? `<small>${R(x.valor_estimado)}/mês</small>` : ''}</button>`).join('') || '<div class="empty" style="padding:12px">Vazio</div>'}</div>`; }).join('')}</div>`;
   $('#crmB').addEventListener('input', e => { crmBusca = e.target.value; clearTimeout(VIEWS.crm._t); VIEWS.crm._t = setTimeout(render, 250); });
   $('#crmR').addEventListener('change', e => { crmResp = e.target.value; render(); });
   $('#novaEmp').addEventListener('click', () => formEmpresa());
@@ -248,8 +254,8 @@ function verEmpresa(id) {
   <div class="row" style="margin-bottom:12px"><span class="pill ind">${ETAPA[e.etapa]}</span><span class="note">${esc(e.segmento)} · ${esc(e.cidade)} · Responsável: ${esc(nome(e.responsavel))}</span></div>
   <p class="note" style="margin:0 0 12px">${e.contato ? 'Contato: ' + esc(e.contato) + ' · ' : ''}${e.telefone ? 'Tel.: ' + esc(e.telefone) + ' · ' : ''}${e.instagram ? 'Instagram: ' + esc(e.instagram) : ''}</p>
   <label class="f">Mover para a etapa<select id="eEt">${opt(ETAPAS, e.etapa)}</select></label>
-  ${e.etapa === 'perdido' ? `<label class="f" style="margin-top:8px">Motivo da perda<input id="eMot" value="${esc(e.motivo_perda)}"></label>` : ''}
-  <div class="row" style="margin:12px 0"><button class="btn o s" id="eVis">Registrar visita hoje</button><button class="btn o s" id="eReu">Registrar reunião hoje</button><button class="btn o s" id="eEd">Editar dados</button>${e.etapa === 'fechado' && !cli ? '<button class="btn l s" id="eCli">Cadastrar como cliente</button>' : ''}${cli ? `<a class="btn o s" href="#clientes" data-x>Ver cliente</a>` : ''}${isAdmin() ? '<button class="btn r s" id="eDel">Excluir</button>' : ''}</div>
+  ${situ(e.etapa) === 'perdido' ? `<label class="f" style="margin-top:8px">Motivo da perda<input id="eMot" value="${esc(e.motivo_perda)}"></label>` : ''}
+  <div class="row" style="margin:12px 0"><button class="btn o s" id="eAt">Registrar atividade</button><button class="btn o s" id="eEd">Editar dados</button>${situ(e.etapa) === 'ganho' && !cli ? '<button class="btn l s" id="eCli">Cadastrar como cliente</button>' : ''}${cli ? `<a class="btn o s" href="#clientes" data-x>Ver cliente</a>` : ''}${isAdmin() ? '<button class="btn r s" id="eDel">Excluir</button>' : ''}</div>
   ${e.notas ? `<p style="white-space:pre-wrap">${esc(e.notas)}</p>` : ''}
   <h3 class="m" style="font-size:15px;color:var(--ind);margin:14px 0 8px">Histórico de contatos</h3>
   <form id="eH" class="row"><input name="texto" placeholder="O que aconteceu? Ex.: mandei proposta pelo WhatsApp" required style="flex:1"><input name="data" type="date" value="${hoje()}" style="max-width:160px"><button class="btn s">Anotar</button></form>
@@ -259,9 +265,7 @@ function verEmpresa(id) {
   <div class="row" style="margin-top:16px">${fx}</div>`, box => {
     box.querySelector('#eEt').addEventListener('change', async ev => { const etapa = ev.target.value; await q(sb.from('empresas').update({ etapa }).eq('id', id), 'Etapa atualizada'); await Promise.all([carrega('empresas'), carrega('atividades')]); verEmpresa(id); render(); });
     box.querySelector('#eMot')?.addEventListener('change', async ev => { await q(sb.from('empresas').update({ motivo_perda: ev.target.value }).eq('id', id), 'Salvo'); await carrega('empresas'); });
-    const reg = async tipo => { const { error } = await sb.from('atividades').insert({ tipo, empresa_id: id, data: hoje(), descricao: 'Registrado no CRM' }); if (error && /duplicate/.test(error.message)) toast('Já registrado hoje para esta empresa.'); else if (error) toast(traduz(error.message)); else toast('Registrado'); await carrega('atividades'); verEmpresa(id); };
-    box.querySelector('#eVis').addEventListener('click', () => reg('visita'));
-    box.querySelector('#eReu').addEventListener('click', () => reg('reuniao'));
+    box.querySelector('#eAt').addEventListener('click', () => formAtiv(null, id));
     box.querySelector('#eEd').addEventListener('click', () => formEmpresa(e));
     box.querySelector('#eCli')?.addEventListener('click', () => formCliente({ nome: e.nome, empresa_id: e.id, contato: e.contato, telefone: e.telefone, segmento: e.segmento, responsavel: e.responsavel }));
     box.querySelector('#eDel')?.addEventListener('click', async () => { if (!confirm('Excluir esta empresa e o histórico dela? As atividades já contadas continuam nas metas.')) return; await q(sb.from('empresas').delete().eq('id', id), 'Empresa excluída'); await carrega('empresas'); fechar(); render(); });
@@ -379,7 +383,7 @@ function itensDoDia(d) {
   for (const r of D.reunioes) if (isoDe(r.inicio) === d && r.status !== 'cancelada') it.push({ c: 'reuniao', t: 'Reunião semanal ' + BRhora(r.inicio), href: '#reuniao/' + r.id, reu: r });
   for (const e of D.eventos) if (isoDe(e.inicio) === d) it.push({ c: '', t: BRhora(e.inicio) + ' ' + e.titulo, ev: e });
   for (const t of D.tarefas) if (t.prazo === d && t.status !== 'concluida') it.push({ c: t.prazo < hoje() ? 'atrasada' : 'tarefa', t: 'Tarefa: ' + t.titulo, tf: t });
-  for (const e of D.empresas) if (e.proxima_data === d && !['fechado', 'perdido'].includes(e.etapa)) it.push({ c: 'crm', t: 'CRM: ' + e.nome + (e.proxima_acao ? ' — ' + e.proxima_acao : ''), emp: e });
+  for (const e of D.empresas) if (e.proxima_data === d && situ(e.etapa) === 'aberta') it.push({ c: 'crm', t: 'CRM: ' + e.nome + (e.proxima_acao ? ' — ' + e.proxima_acao : ''), emp: e });
   return it;
 }
 VIEWS.agenda = () => {
@@ -455,7 +459,7 @@ VIEWS.financeiro = () => {
   $('#dOk')?.addEventListener('click', async () => {
     const p = cfg('divisao', {}), v = Object.fromEntries(divisao(fm.lucro, p).map(([k, , x]) => [k, x]));
     if (!confirm(`Autorizar a distribuição de ${MES(fMes)}?\nLucro: ${R(fm.lucro)}\n` + Object.entries(v).map(([k, x]) => `${k}: ${R(x)}`).join('\n'))) return;
-    await q(sb.from('distribuicoes').insert({ mes: fMes, entradas: fm.ent, despesas: fm.sai, lucro: fm.lucro, percentuais: p, valores: v }), 'Distribuição autorizada'); await carrega('distribuicoes'); render();
+    await q(sb.from('distribuicoes').insert({ mes: fMes, entradas: fm.ent, despesas: fm.sai, lucro: fm.lucro, percentuais: p, valores: v, reserva_nome: nomeReserva() }), 'Distribuição autorizada'); await carrega('distribuicoes'); render();
   });
   $('#dDel')?.addEventListener('click', async () => { if (!confirm('Desfazer a distribuição deste mês? Fica registrado no Registro de atividades.')) return; await q(sb.from('distribuicoes').delete().eq('id', dist.id), 'Distribuição desfeita'); await carrega('distribuicoes'); render(); });
   $('#fPdf').onclick = () => imprimir(`<h1>Financeiro · ${MES(fMes)}</h1><table class="tbl"><tr><td>Entradas</td><td class="num">${R(fm.ent)}</td></tr><tr><td>Despesas</td><td class="num">${R(fm.sai)}</td></tr><tr><td><b>Lucro líquido</b></td><td class="num"><b>${R(fm.lucro)}</b></td></tr></table><h2>Divisão do lucro ${dist ? '(autorizada)' : '(prévia)'}</h2><table class="tbl">${partes.map(([k, p, v]) => `<tr><td>${esc(k)}</td><td class="num">${N(p)}%</td><td class="num">${R(v)}</td></tr>`).join('')}</table><h2>Lançamentos</h2><table class="tbl"><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th></tr>${lanc.map(l => `<tr><td>${BR(l.data)}</td><td>${esc(l.descricao)}</td><td>${esc(CAT[l.categoria])}</td><td class="num">${l.tipo === 'entrada' ? '+' : '−'} ${R(l.valor)}</td></tr>`).join('')}</table>`);
@@ -483,29 +487,29 @@ let mPer = 'semana', mRef = null;
 VIEWS.metas = () => {
   mRef = mRef || hoje();
   const sem = mPer === 'semana', ini = sem ? segunda(mRef) : mesIni(mRef), fim = sem ? addD(ini, 6) : mesFim(mRef);
-  const c = contaAtiv(ini, fim), metas = cfg(sem ? 'metas_semanais' : 'metas_mensais', {});
+  const c = contaAtiv(ini, fim), metas = metasCfg(sem ? 's' : 'm');
   const ativ = D.atividades.filter(a => a.data >= ini && a.data <= fim).sort((a, b) => b.data.localeCompare(a.data));
   const tot = TIPOS.reduce((s, [t]) => s + Math.min(c[t], +metas[t] || 0), 0), totM = TIPOS.reduce((s, [t]) => s + (+metas[t] || 0), 0);
-  M().innerHTML = top_('Metas comerciais', 'Contagem automática pela data em que a atividade aconteceu. Uma empresa conta uma vez por etapa.', '<button class="btn o" id="mReg">+ Registrar atividade</button><button class="btn l" id="mCont">+ Conteúdo publicado</button>') + `
+  M().innerHTML = top_('Metas comerciais', 'Contagem automática pela data em que a atividade aconteceu. Uma empresa conta uma vez por etapa.', '<button class="btn o" id="mReg">+ Registrar atividade</button>' + (TIPO.conteudo && TIPOS.some(t => t[0] === 'conteudo') ? '<button class="btn l" id="mCont">+ ' + esc(TIPO.conteudo) + '</button>' : '')) + `
   <div class="row" style="margin-bottom:12px"><div class="seg" id="mS"><button data-v="semana" class="${sem ? 'on' : ''}">Semana</button><button data-v="mes" class="${!sem ? 'on' : ''}">Mês</button></div><button class="btn o s" id="mP">‹</button><b class="m" style="color:var(--ind)">${sem ? 'Semana de ' + semanaLabel(ini) : MES(ini)}</b><button class="btn o s" id="mN">›</button>${isAdmin() ? '<span class="sp"></span><a class="btn o s" href="#ajustes">Editar metas</a>' : ''}</div>
-  <div class="grid g2"><div class="card"><h3>Resultado do período <span class="pill ${pct(tot, totM) >= 100 ? 'ok' : 'ind'}">${pct(tot, totM)}% do total</span></h3>${TIPOS.map(([t, l]) => barraMeta(l, c[t], +metas[t] || 0)).join('')}</div>
+  <div class="grid g2"><div class="card"><h3>Resultado do período <span class="pill ${pct(tot, totM) >= 100 ? 'ok' : 'ind'}">${pct(tot, totM)}% do total</span></h3>${TIPOS.map(([t, l]) => barraMeta(l, c[t] || 0, +metas[t] || 0)).join('')}</div>
   <div class="card scroll"><h3>Atividades registradas (${ativ.length})</h3>${ativ.length ? `<table class="tbl">${ativ.map(a => `<tr><td>${BRc(a.data)}</td><td>${esc(TIPO[a.tipo])}<br><span class="note">${esc(D.empresas.find(e => e.id === a.empresa_id)?.nome || a.descricao || '')} · ${esc(nome(a.usuario_id))}</span></td><td>${isAdmin() || a.usuario_id === uid() ? `<button class="btn r s" data-del="${a.id}" aria-label="Excluir">✕</button>` : ''}</td></tr>`).join('')}</table>` : '<div class="empty">Nenhuma atividade neste período.</div>'}</div></div>`;
   $$('#mS button').forEach(b => b.onclick = () => { mPer = b.dataset.v; render(); });
   $('#mP').onclick = () => { mRef = sem ? addD(ini, -7) : addM(ini, -1); render(); }; $('#mN').onclick = () => { mRef = sem ? addD(ini, 7) : addM(ini, 1); render(); };
-  $('#mCont').onclick = () => formAtiv('conteudo'); $('#mReg').onclick = () => formAtiv();
+  $('#mCont')?.addEventListener('click', () => formAtiv('conteudo')); $('#mReg').onclick = () => formAtiv();
   $$('[data-del]').forEach(b => b.onclick = async () => { if (!confirm('Excluir esta atividade da contagem?')) return; await q(sb.from('atividades').delete().eq('id', b.dataset.del), 'Atividade excluída'); await carrega('atividades'); render(); });
 };
-function formAtiv(tipo) {
+function formAtiv(tipo, empresaId) {
   abrir(`<h2>Registrar atividade</h2><form id="fA" class="fg">
-    <label class="f">Tipo<select name="tipo">${opt(TIPOS, tipo || 'abordagem')}</select></label>
+    <label class="f">Tipo<select name="tipo">${opt(TIPOS, tipo || TIPOS[0]?.[0])}</select></label>
     <label class="f">Data em que aconteceu<input name="data" type="date" required value="${hoje()}" max="${hoje()}"></label>
-    <label class="f full">Empresa (opcional)<select name="empresa_id"><option value="">—</option>${[...D.empresas].sort((a, b) => a.nome.localeCompare(b.nome)).map(e => `<option value="${e.id}">${esc(e.nome)}</option>`).join('')}</select></label>
+    <label class="f full">Empresa (opcional)<select name="empresa_id"><option value="">—</option>${[...D.empresas].sort((a, b) => a.nome.localeCompare(b.nome)).map(e => `<option value="${e.id}"${e.id === empresaId ? ' selected' : ''}>${esc(e.nome)}</option>`).join('')}</select></label>
     <label class="f full">Descrição<input name="descricao" placeholder="Ex.: Reels sobre tráfego pago no @belarminoagency"></label>
     <p class="note full">Dica: para pesquisas, abordagens, propostas e contratos, prefira mover a empresa no CRM: a contagem é feita sozinha e sem duplicar.</p>
     <div class="row full"><button class="btn">Registrar</button>${fx}</div></form>`, box => box.querySelector('#fA').addEventListener('submit', async ev => {
     ev.preventDefault(); const f = Object.fromEntries(new FormData(ev.target)); f.empresa_id = f.empresa_id || null;
     const { error } = await sb.from('atividades').insert(f); if (error) return toast(/duplicate/.test(error.message) ? 'Essa atividade já foi contada para esta empresa.' : traduz(error.message), 4000);
-    toast('Atividade registrada'); await carrega('atividades'); fechar(); render();
+    toast('Atividade registrada'); await carrega('atividades'); fechar(); render(); if (empresaId) verEmpresa(empresaId);
   }));
 }
 
@@ -523,11 +527,12 @@ const pg = (r, path) => path.reduce((o, k) => o?.[k], r.pauta) ?? '';
 function campo(r, path, label, ph = '') { const id = 'p_' + path.join('_').replace(/[^a-zA-Z0-9_]/g, ''); return `<div class="qa"><label for="${id}">${esc(label)}<span class="saved" data-s="${id}"></span></label><textarea id="${id}" data-path='${esc(JSON.stringify(path))}' placeholder="${esc(ph)}">${esc(pg(r, path))}</textarea></div>`; }
 function resumoSemana(r) {
   const c = contaAtiv(r.semana_inicio, r.semana_fim), mi = mesIni(r.semana_inicio), f = fin(mi, mesFim(mi));
-  return { atividades: c, metas: cfg('metas_semanais', {}), financeiro: { mes: mi, ...f, divisao: divisao(f.lucro), meta: +cfg('operacao', {}).meta_faturamento || 0, mrr: mrrEm(r.semana_fim < hoje() ? r.semana_fim : hoje()) } };
+  return { atividades: c, metas: metasCfg('s'), financeiro: { mes: mi, ...f, divisao: divisao(f.lucro), meta: +cfg('operacao', {}).meta_faturamento || 0, mrr: mrrEm(r.semana_fim < hoje() ? r.semana_fim : hoje()) } };
 }
 VIEWS.reuniao = id => {
   const r = D.reunioes.find(x => x.id === id); if (!r) { M().innerHTML = top_('Reunião', '') + '<div class="card empty">Reunião não encontrada.</div>'; return; }
   const snap = r.status === 'realizada' && r.resumo ? r.resumo : resumoSemana(r);
+  const PG = Array.isArray(r.pauta?.perguntas) ? r.pauta.perguntas : PERGUNTAS;
   const ativos = D.clientes.filter(c => c.status === 'ativo');
   const plano = D.tarefas.filter(t => t.reuniao_id === id);
   const pendAnt = D.tarefas.filter(t => t.status !== 'concluida' && t.reuniao_id !== id);
@@ -537,7 +542,7 @@ VIEWS.reuniao = id => {
   <h2 class="sec-h" data-n="01">Informações da reunião</h2>
   <div class="card"><div class="row"><span>Responsável: <b>${esc(equipe().find(p => p.papel === 'admin')?.nome || '—')}</b></span><span class="sp"></span><span class="note">Presença:</span><div class="chips">${equipe().map(p => `<button class="chip ${r.presentes.includes(p.id) ? 'on' : ''}" data-pres="${p.id}" aria-pressed="${r.presentes.includes(p.id)}">${esc(p.nome)}</button>`).join('')}</div></div></div>
   <h2 class="sec-h" data-n="02">Metas comerciais da semana</h2>
-  <div class="card scroll"><table class="tbl"><thead><tr><th>Atividade</th><th class="num">Meta</th><th class="num">Resultado</th><th>Status</th></tr></thead><tbody>${TIPOS.map(([t, l]) => { const m = +snap.metas[t] || 0, v = snap.atividades[t] || 0; return `<tr><td>${l}</td><td class="num">${m}</td><td class="num"><b>${v}</b></td><td>${v >= m && m ? '<span class="pill ok">Atingida</span>' : v > 0 ? '<span class="pill warn">Parcial</span>' : '<span class="pill bad">Não atingida</span>'}</td></tr>`; }).join('')}</tbody></table><p class="note">Contado automaticamente pelo CRM e pelos registros de atividade${r.status === 'realizada' ? ' (valores congelados ao concluir a reunião)' : ''}.</p></div>
+  <div class="card scroll"><table class="tbl"><thead><tr><th>Atividade</th><th class="num">Meta</th><th class="num">Resultado</th><th>Status</th></tr></thead><tbody>${Object.keys(snap.metas).map(t => [t, TIPO[t] || t]).map(([t, l]) => { const m = +snap.metas[t] || 0, v = snap.atividades[t] || 0; return `<tr><td>${l}</td><td class="num">${m}</td><td class="num"><b>${v}</b></td><td>${v >= m && m ? '<span class="pill ok">Atingida</span>' : v > 0 ? '<span class="pill warn">Parcial</span>' : '<span class="pill bad">Não atingida</span>'}</td></tr>`; }).join('')}</tbody></table><p class="note">Contado automaticamente pelo CRM e pelos registros de atividade${r.status === 'realizada' ? ' (valores congelados ao concluir a reunião)' : ''}.</p></div>
   <h2 class="sec-h" data-n="03">Acompanhamento financeiro · ${MES(fm.mes)}</h2>
   <div class="grid g4"><div class="card kpi"><small>Faturamento do mês</small><b>${R(fm.ent)}</b><span>${pct(fm.ent, fm.meta)}% da meta de ${R(fm.meta)}</span></div><div class="card kpi"><small>Receita recorrente</small><b>${R(fm.mrr)}</b></div><div class="card kpi"><small>Despesas</small><b>${R(fm.sai)}</b></div><div class="card dark kpi"><small>Lucro líquido</small><b>${R(fm.lucro)}</b></div></div>
   <div class="card" style="margin-top:10px"><b>Divisão prevista:</b> ${fm.divisao.map(([k, p, v]) => `${esc(k)} ${N(p)}% = ${R(v)}`).join(' · ')}</div>
@@ -546,7 +551,7 @@ VIEWS.reuniao = id => {
   <h2 class="sec-h" data-n="05">Acompanhamento dos clientes</h2>
   ${ativos.length ? `<div class="grid g2">${ativos.map(c => `<div class="card"><h3>${esc(c.nome)}</h3><div class="fg">${campo(r, ['clientes', c.id, 'demandas'], 'Demandas')}${campo(r, ['clientes', c.id, 'entregas'], 'Entregas realizadas')}${campo(r, ['clientes', c.id, 'pendencias'], 'Pendências')}${campo(r, ['clientes', c.id, 'resultados'], 'Resultados')}</div><label class="f">Satisfação do cliente<select data-sel='${esc(JSON.stringify(['clientes', c.id, 'satisfacao']))}'>${opt([['', '—'], ['alta', 'Alta'], ['media', 'Média'], ['baixa', 'Baixa']], pg(r, ['clientes', c.id, 'satisfacao']))}</select></label><div style="margin-top:10px">${campo(r, ['clientes', c.id, 'proximas'], 'Próximas ações')}</div></div>`).join('')}</div>` : '<div class="card empty">Nenhum cliente ativo cadastrado.</div>'}
   <h2 class="sec-h" data-n="06">Discussão estratégica</h2>
-  <div class="card grid g2">${PERGUNTAS.map((p, i) => campo(r, ['discussao', 'q' + (i + 1)], p)).join('')}</div>
+  <div class="card grid g2">${PG.map((p, i) => campo(r, ['discussao', 'q' + (i + 1)], p)).join('')}</div>
   <h2 class="sec-h" data-n="07">Plano de ação da próxima semana</h2>
   <div class="card"><div class="row" style="margin-bottom:10px"><span class="note">As tarefas criadas aqui entram no módulo Tarefas.</span><span class="sp"></span><button class="btn s" id="rTask">+ Tarefa do plano</button></div>${plano.length ? `<table class="tbl">${plano.map(linhaTarefa).join('')}</table>` : '<div class="empty">Nenhuma tarefa no plano ainda.</div>'}</div>
   ${pendAnt.length ? `<div class="card" style="margin-top:10px"><h3>Tarefas pendentes que continuam valendo <span class="pill">${pendAnt.length}</span></h3><table class="tbl">${pendAnt.sort((a, b) => (a.prazo || '9999').localeCompare(b.prazo || '9999')).map(linhaTarefa).join('')}</table></div>` : ''}
@@ -561,21 +566,22 @@ VIEWS.reuniao = id => {
   $$('#main select[data-sel]').forEach(s => s.onchange = async () => { const path = JSON.parse(s.dataset.sel); await q(sb.rpc('hub_pauta_set', { p_id: id, p_path: path, p_valor: s.value }), 'Salvo'); setPauta(r, path, s.value); });
   ligaTarefas(M());
   $('#rTask').onclick = () => formTarefa({}, { reuniao_id: id, prazo: addD(r.semana_inicio, 13) });
-  $('#rOk')?.addEventListener('click', async () => { if (!confirm('Concluir a reunião? Os números da semana ficam congelados no histórico.')) return; await q(sb.from('reunioes').update({ status: 'realizada', concluida_em: new Date().toISOString(), resumo: resumoSemana(r) }).eq('id', id), 'Reunião concluída e salva no histórico'); await carrega('reunioes'); render(); });
+  $('#rOk')?.addEventListener('click', async () => { if (!confirm('Concluir a reunião? Os números da semana ficam congelados no histórico.')) return; await q(sb.rpc('hub_pauta_set', { p_id: id, p_path: ['perguntas'], p_valor: PG })); await q(sb.from('reunioes').update({ status: 'realizada', concluida_em: new Date().toISOString(), resumo: resumoSemana(r) }).eq('id', id), 'Reunião concluída e salva no histórico'); await carrega('reunioes'); render(); });
   $('#rCanc')?.addEventListener('click', async () => { if (!confirm('Cancelar esta reunião? Ela some da agenda e fica no histórico como cancelada.')) return; await q(sb.from('reunioes').update({ status: 'cancelada' }).eq('id', id), 'Reunião cancelada'); await carrega('reunioes'); render(); });
   $('#rReab')?.addEventListener('click', async () => { await q(sb.from('reunioes').update({ status: 'agendada', concluida_em: null, resumo: null }).eq('id', id), 'Reunião reaberta'); await carrega('reunioes'); render(); });
   $('#rPdf').onclick = () => imprimir(pdfReuniao(r, snap, ativos, plano, pendAnt));
 };
 function setPauta(r, path, v) { let o = r.pauta; for (let i = 0; i < path.length - 1; i++) { o[path[i]] = o[path[i]] && typeof o[path[i]] === 'object' ? o[path[i]] : {}; o = o[path[i]]; } o[path[path.length - 1]] = v; }
 function pdfReuniao(r, snap, ativos, plano, pendAnt) {
+  const PG = Array.isArray(r.pauta?.perguntas) ? r.pauta.perguntas : PERGUNTAS;
   const t = (x) => `<div style="white-space:pre-wrap">${esc(x) || '—'}</div>`;
   return `<h1>Pauta de Reunião Semanal · ${BR(isoDe(r.inicio))}</h1><p>Operação Belarmino 2027 · Quarta-feira, ${BRhora(r.inicio)} · Semana de ${semanaLabel(r.semana_inicio)} · ${r.status === 'realizada' ? 'Realizada' : 'Em aberto'}</p><p><b>Presentes:</b> ${r.presentes.map(nome).map(esc).join(', ') || '—'}</p>
   ${r.pauta.herdado ? `<h2>Assuntos herdados da reunião anterior</h2>${t(r.pauta.herdado)}` : ''}
-  <h2>Metas comerciais da semana</h2><table class="tbl"><tr><th>Atividade</th><th class="num">Meta</th><th class="num">Resultado</th></tr>${TIPOS.map(([k, l]) => `<tr><td>${l}</td><td class="num">${+snap.metas[k] || 0}</td><td class="num">${snap.atividades[k] || 0}</td></tr>`).join('')}</table>
+  <h2>Metas comerciais da semana</h2><table class="tbl"><tr><th>Atividade</th><th class="num">Meta</th><th class="num">Resultado</th></tr>${Object.keys(snap.metas).map(k => [k, TIPO[k] || k]).map(([k, l]) => `<tr><td>${esc(l)}</td><td class="num">${+snap.metas[k] || 0}</td><td class="num">${snap.atividades[k] || 0}</td></tr>`).join('')}</table>
   <h2>Financeiro · ${MES(snap.financeiro.mes)}</h2><table class="tbl"><tr><td>Faturamento</td><td class="num">${R(snap.financeiro.ent)}</td></tr><tr><td>Receita recorrente</td><td class="num">${R(snap.financeiro.mrr)}</td></tr><tr><td>Despesas</td><td class="num">${R(snap.financeiro.sai)}</td></tr><tr><td>Lucro líquido</td><td class="num">${R(snap.financeiro.lucro)}</td></tr>${snap.financeiro.divisao.map(([k, p, v]) => `<tr><td>${esc(k)} (${N(p)}%)</td><td class="num">${R(v)}</td></tr>`).join('')}</table>
   <h2>Por área</h2>${equipe().map(p => `<div class="card"><b>${esc(p.nome)}</b><br><i>Entregas:</i>${t(pg(r, ['areas', p.id, 'entregas']))}<i>Pendências:</i>${t(pg(r, ['areas', p.id, 'pendencias']))}<i>Dificuldades:</i>${t(pg(r, ['areas', p.id, 'dificuldades']))}<i>Próximas ações:</i>${t(pg(r, ['areas', p.id, 'proximas']))}</div>`).join('')}
   <h2>Clientes</h2>${ativos.map(c => `<div class="card"><b>${esc(c.nome)}</b> · Satisfação: ${esc({ alta: 'Alta', media: 'Média', baixa: 'Baixa' }[pg(r, ['clientes', c.id, 'satisfacao'])] || '—')}<br><i>Demandas:</i>${t(pg(r, ['clientes', c.id, 'demandas']))}<i>Entregas:</i>${t(pg(r, ['clientes', c.id, 'entregas']))}<i>Pendências:</i>${t(pg(r, ['clientes', c.id, 'pendencias']))}<i>Resultados:</i>${t(pg(r, ['clientes', c.id, 'resultados']))}<i>Próximas ações:</i>${t(pg(r, ['clientes', c.id, 'proximas']))}</div>`).join('') || '—'}
-  <h2>Discussão estratégica</h2>${PERGUNTAS.map((p, i) => `<p><b>${p}</b></p>${t(pg(r, ['discussao', 'q' + (i + 1)]))}`).join('')}
+  <h2>Discussão estratégica</h2>${PG.map((p, i) => `<p><b>${p}</b></p>${t(pg(r, ['discussao', 'q' + (i + 1)]))}`).join('')}
   <h2>Plano de ação</h2><table class="tbl"><tr><th>Tarefa</th><th>Responsável</th><th>Prazo</th><th>Prioridade</th><th>Status</th></tr>${plano.map(x => `<tr><td>${esc(x.titulo)}</td><td>${esc(nome(x.responsavel))}</td><td>${BR(x.prazo)}</td><td>${PRIO.find(p => p[0] === x.prioridade)[1]}</td><td>${STT.find(s => s[0] === x.status)[1]}</td></tr>`).join('') || '<tr><td colspan="5">—</td></tr>'}</table>
   ${pendAnt.length ? `<h2>Tarefas pendentes anteriores</h2><table class="tbl">${pendAnt.map(x => `<tr><td>${esc(x.titulo)}</td><td>${esc(nome(x.responsavel))}</td><td>${BR(x.prazo)}</td></tr>`).join('')}</table>` : ''}
   <h2>Decisões e compromissos</h2><p><b>Decisões tomadas</b></p>${t(r.pauta.decisoes)}<p><b>Compromissos assumidos</b></p>${t(r.pauta.compromissos)}<p><b>Assuntos para a próxima reunião</b></p>${t(r.pauta.retomar)}`;
@@ -673,11 +679,17 @@ VIEWS.equipe = () => {
   const pend = lista.filter(p => !p.aprovado && p.ativo);
   M().innerHTML = top_('Equipe e permissões', isAdmin() ? 'Novos acessos só entram depois da sua liberação.' : 'Somente o administrador altera permissões.') + `
   ${isAdmin() && pend.length ? `<div class="card lime" style="margin-bottom:14px"><h3 style="color:var(--ind)">Pedidos de acesso (${pend.length})</h3>${pend.map(p => `<div class="row" style="padding:8px 0"><b>${esc(p.nome)}</b><span>${esc(p.email)}</span><span class="sp"></span><button class="btn s" data-ap="${p.id}">Liberar acesso</button><button class="btn r s" data-rc="${p.id}">Recusar</button></div>`).join('')}</div>` : ''}
-  <div class="card scroll"><table class="tbl"><thead><tr><th>Nome</th><th>E-mail</th><th>Área</th><th>Papel</th><th>Situação</th>${isAdmin() ? '<th></th>' : ''}</tr></thead><tbody>${lista.map(p => `<tr><td><b>${esc(p.nome)}</b>${p.id === uid() ? ' <span class="pill">você</span>' : ''}</td><td>${esc(p.email)}</td><td>${esc(p.area || '—')}</td><td>${p.papel === 'admin' ? '<span class="pill ind">Administrador</span>' : '<span class="pill">Membro</span>'}</td><td>${!p.ativo ? '<span class="pill bad">Desativado</span>' : p.aprovado ? '<span class="pill ok">Ativo</span>' : '<span class="pill warn">Aguardando</span>'}</td>${isAdmin() ? `<td><button class="btn o s" data-ed="${p.id}">Editar</button></td>` : ''}</tr>`).join('')}</tbody></table></div>
+  ${isAdmin() ? '<div class="row" style="margin-bottom:12px"><button class="btn l" id="eqConv">+ Adicionar funcionário</button></div>' : ''}
+  <div class="card scroll"><table class="tbl"><thead><tr><th>Nome</th><th>E-mail</th><th>Área</th><th>Papel</th><th>Situação</th>${isAdmin() ? '<th></th>' : ''}</tr></thead><tbody>${lista.map(p => `<tr><td><b>${esc(p.nome)}</b>${p.id === uid() ? ' <span class="pill">você</span>' : ''}</td><td>${esc(p.email)}</td><td>${esc(p.area || '—')}</td><td>${p.papel === 'admin' ? '<span class="pill ind">Administrador</span>' : '<span class="pill">Membro</span>'}</td><td>${!p.ativo ? '<span class="pill bad">Desativado</span>' : p.aprovado ? '<span class="pill ok">Ativo</span>' : '<span class="pill warn">Aguardando</span>'}</td>${isAdmin() ? `<td><button class="btn o s" data-ed="${p.id}">Editar</button>${p.id !== uid() ? ` <button class="btn r s" data-exc="${p.id}">Excluir</button>` : ''}</td>` : ''}</tr>`).join('')}</tbody></table></div>
   <div class="card" style="margin-top:14px"><h3>Seus dados</h3><form id="fMe" class="row"><label class="f" style="flex:1">Nome<input name="nome" value="${esc(D.me.nome)}" required></label><label class="f" style="flex:1">Área<input name="area" value="${esc(D.me.area)}" placeholder="Ex.: Direção e comercial"></label><button class="btn">Salvar</button></form></div>`;
   $$('[data-ap]').forEach(b => b.onclick = async () => { await q(sb.from('perfis').update({ aprovado: true }).eq('id', b.dataset.ap), 'Acesso liberado'); await carrega('perfis'); render(); });
   $$('[data-rc]').forEach(b => b.onclick = async () => { if (!confirm('Recusar este pedido de acesso?')) return; await q(sb.from('perfis').update({ ativo: false }).eq('id', b.dataset.rc), 'Pedido recusado'); await carrega('perfis'); render(); });
   $$('[data-ed]').forEach(b => b.onclick = () => { const p = D.perfis.find(x => x.id === b.dataset.ed); abrir(`<h2>${esc(p.nome)}</h2><form id="fP" class="fg"><label class="f">Nome<input name="nome" value="${esc(p.nome)}"></label><label class="f">Área<input name="area" value="${esc(p.area)}"></label><label class="f">Papel<select name="papel">${opt([['membro', 'Membro'], ['admin', 'Administrador']], p.papel)}</select></label><label class="f">Situação<select name="sit">${opt([['ativo', 'Ativo'], ['aguardando', 'Aguardando liberação'], ['desativado', 'Desativado']], !p.ativo ? 'desativado' : p.aprovado ? 'ativo' : 'aguardando')}</select></label><div class="row full"><button class="btn">Salvar</button>${fx}</div></form>`, box => box.querySelector('#fP').addEventListener('submit', async ev => { ev.preventDefault(); const f = Object.fromEntries(new FormData(ev.target)); await q(sb.from('perfis').update({ nome: f.nome, area: f.area, papel: f.papel, aprovado: f.sit === 'ativo', ativo: f.sit !== 'desativado' }).eq('id', p.id), 'Permissões salvas'); await carrega('perfis'); fechar(); render(); })); });
+  $('#eqConv')?.addEventListener('click', () => {
+    abrir(`<h2>Adicionar funcionário</h2><p class="note">A pessoa recebe um e-mail para criar a senha e já entra com acesso liberado.</p><form id="fCv" class="fg"><label class="f">Nome<input name="nome" required></label><label class="f">E-mail<input name="email" type="email" required></label><label class="f">Área / função<input name="area" placeholder="Ex.: Social media"></label><label class="f">Papel<select name="papel">${opt([['membro', 'Membro'], ['admin', 'Administrador']], 'membro')}</select></label><div class="full row"><button class="btn">Enviar convite</button><button type="button" class="btn o" onclick="fechar()">Cancelar</button></div></form>`);
+    $('#fCv').onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); const bt = e.target.querySelector('button'); bt.disabled = true; bt.textContent = 'Enviando…'; const { data, error } = await sb.functions.invoke('equipe-admin', { body: { acao: 'convidar', ...f } }); bt.disabled = false; bt.textContent = 'Enviar convite'; if (error || data?.erro) return toast(data?.erro || 'Não foi possível enviar o convite. Tente de novo.', 4500); toast('Convite enviado para ' + f.email); fechar(); await carrega('perfis'); render(); };
+  });
+  $$('[data-exc]').forEach(b => b.onclick = async () => { const p = D.perfis.find(x => x.id === b.dataset.exc); if (!confirm(`Excluir ${p.nome} da equipe? A pessoa perde o acesso. O que ela registrou continua no histórico.`)) return; const { data, error } = await sb.functions.invoke('equipe-admin', { body: { acao: 'excluir', user_id: p.id } }); if (error || data?.erro) return toast(data?.erro || 'Não foi possível excluir.', 4500); toast('Funcionário excluído'); await carrega('perfis'); render(); });
   $('#fMe').addEventListener('submit', async ev => { ev.preventDefault(); const f = Object.fromEntries(new FormData(ev.target)); await q(sb.from('perfis').update({ nome: f.nome, area: f.area }).eq('id', uid()), 'Dados salvos'); await carrega('perfis'); preencheMe(); render(); });
 };
 
@@ -697,25 +709,94 @@ VIEWS.registro = async () => {
 };
 
 /* ===================== AJUSTES ===================== */
-VIEWS.ajustes = () => {
-  const adm = isAdmin(), dv = cfg('divisao', {}), ms = cfg('metas_semanais', {}), mm = cfg('metas_mensais', {}), op = cfg('operacao', {});
+VIEWS.ajustes = (aba) => {
+  const adm = isAdmin(); aba = aba || 'metas';
+  const ABAS = [['metas', 'Metas'], ['funil', 'Funil do CRM'], ['financeiro', 'Financeiro'], ['divisao', 'Divisão do lucro'], ['agenda', 'Agenda'], ['reuniao', 'Reunião'], ['abas', 'Abas do menu'], ['operacao', 'Operação 2027'], ['aparelho', 'Este aparelho']];
   const dis = adm ? '' : 'disabled';
-  M().innerHTML = top_('Ajustes', adm ? 'Alterações ficam registradas no Registro de atividades.' : 'Somente o administrador altera estes valores.') + `
-  <div class="grid g2">
-    <div class="card"><h3>Divisão do lucro líquido</h3><form id="aDv" class="grid">${Object.entries(dv).map(([k, v]) => `<label class="f">${esc(k)} (%)<input name="${esc(k)}" type="number" min="0" max="100" step="0.5" value="${v}" ${dis}></label>`).join('')}<p class="note" id="aSoma"></p>${adm ? '<button class="btn">Salvar percentuais</button>' : ''}</form><p class="note">Distribuições já autorizadas mantêm os percentuais da época.</p></div>
-    <div class="card"><h3>Metas comerciais</h3><form id="aMt"><div class="scroll"><table class="tbl"><thead><tr><th>Atividade</th><th>Semanal</th><th>Mensal</th></tr></thead><tbody>${TIPOS.map(([t, l]) => `<tr><td>${l}</td><td><input name="s_${t}" type="number" min="0" value="${+ms[t] || 0}" ${dis} style="max-width:90px"></td><td><input name="m_${t}" type="number" min="0" value="${+mm[t] || 0}" ${dis} style="max-width:90px"></td></tr>`).join('')}</tbody></table></div>${adm ? '<button class="btn" style="margin-top:10px">Salvar metas</button>' : ''}</form></div>
-    <div class="card"><h3>Operação Belarmino 2027</h3><form id="aOp" class="fg"><label class="f">Faturamento inicial (R$/mês)<input name="faturamento_inicial" inputmode="decimal" value="${op.faturamento_inicial ?? ''}" ${dis}></label><label class="f">Meta de faturamento (R$/mês)<input name="meta_faturamento" inputmode="decimal" value="${op.meta_faturamento ?? ''}" ${dis}></label><label class="f">Renda-meta do Kaique (R$ líquidos/mês)<input name="renda_kaique_meta" inputmode="decimal" value="${op.renda_kaique_meta ?? ''}" ${dis}></label><label class="f">Reserva pessoal (meses de despesas)<input name="meses_reserva" type="number" min="1" value="${op.meses_reserva ?? 6}" ${dis}></label><label class="f">Estabilidade mínima (meses seguidos)<input name="meses_estabilidade" type="number" min="1" value="${op.meses_estabilidade ?? 3}" ${dis}></label>${adm ? '<div class="full"><button class="btn">Salvar</button></div>' : ''}</form></div>
-    <div class="card"><h3>Notificações neste aparelho</h3><p class="note">Avisos de tarefas atrasadas enquanto o Hub estiver aberto ou instalado.</p>${'Notification' in window ? (Notification.permission === 'granted' ? '<div class="ok-box">Notificações ativadas neste aparelho.</div>' : '<button class="btn" id="aNot">Ativar notificações</button>') : '<p class="note">Este navegador não suporta notificações.</p>'}<h3 style="margin-top:16px">Instalar no celular</h3><p class="note">Android (Chrome): menu ⋮ → "Instalar app". iPhone (Safari): compartilhar → "Adicionar à Tela de Início".</p></div>
-  </div>`;
-  const soma = () => { const s = $$('#aDv input').reduce((t, i) => t + (+i.value || 0), 0); $('#aSoma').innerHTML = `Soma: <b class="${s === 100 ? 'up' : 'down'}">${s}%</b>${s !== 100 ? ' (precisa ser 100%)' : ''}`; return s; }; soma(); $$('#aDv input').forEach(i => i.oninput = soma);
-  const salva = async (chave, valor) => { await q(sb.from('config').update({ valor, atualizado_em: new Date().toISOString(), atualizado_por: uid() }).eq('chave', chave), 'Salvo'); await carrega('config'); render(); };
-  if (adm) {
-    $('#aDv').onsubmit = e => { e.preventDefault(); if (soma() !== 100) return toast('Os percentuais precisam somar 100%.'); salva('divisao', Object.fromEntries($$('#aDv input').map(i => [i.name, +i.value]))); };
-    $('#aMt').onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); await salva('metas_semanais', Object.fromEntries(TIPOS.map(([t]) => [t, +f['s_' + t] || 0]))); await salva('metas_mensais', Object.fromEntries(TIPOS.map(([t]) => [t, +f['m_' + t] || 0]))); };
-    $('#aOp').onsubmit = e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); salva('operacao', { ...op, faturamento_inicial: num(f.faturamento_inicial), meta_faturamento: num(f.meta_faturamento), renda_kaique_meta: num(f.renda_kaique_meta), meses_reserva: +f.meses_reserva || 6, meses_estabilidade: +f.meses_estabilidade || 3 }); };
+  const linha = (cols) => `<tr>${cols.map(c => `<td>${c}</td>`).join('')}</tr>`;
+  const mover = (i, n) => `<button type="button" class="btn o s" data-up="${i}" ${i === 0 || !adm ? 'disabled' : ''} aria-label="Subir">↑</button> <button type="button" class="btn o s" data-dn="${i}" ${i === n - 1 || !adm ? 'disabled' : ''} aria-label="Descer">↓</button>`;
+  let corpo = '';
+  if (aba === 'metas') {
+    const l = ordena(D.tipos);
+    corpo = `<div class="card scroll"><h3>Metas comerciais</h3><p class="note">Renomeie, ajuste os números, mude a ordem, adicione ou apague metas. Uma meta com histórico é arquivada (some das telas, mas o histórico fica).</p>
+    <table class="tbl cfgt"><thead><tr><th>Ordem</th><th>Nome da meta</th><th>Semanal</th><th>Mensal</th><th>Conta 1× por empresa</th><th>Situação</th><th></th></tr></thead><tbody>${l.map((t, i) => linha([mover(i, l.length), `<input data-f="nome" data-k="${t.chave}" value="${esc(t.nome)}" ${dis}>`, `<input type="number" min="0" data-f="meta_semanal" data-k="${t.chave}" value="${t.meta_semanal}" ${dis} style="max-width:80px">`, `<input type="number" min="0" data-f="meta_mensal" data-k="${t.chave}" value="${t.meta_mensal}" ${dis} style="max-width:80px">`, `<input type="checkbox" data-f="unico_por_empresa" data-k="${t.chave}" ${t.unico_por_empresa ? 'checked' : ''} ${dis} style="width:20px;height:20px" aria-label="Conta uma vez por empresa">`, t.ativo ? '<span class="pill ok">Ativa</span>' : '<span class="pill">Arquivada</span>', adm ? (t.ativo ? `<button class="btn r s" data-rm="${t.chave}">Apagar</button>` : `<button class="btn o s" data-reat="${t.chave}">Reativar</button>`) : ''])).join('')}</tbody></table>
+    ${adm ? '<form id="addT" class="row" style="margin-top:12px"><input name="nome" placeholder="Nova meta, ex.: Posts no Google Meu Negócio" required style="flex:1;min-width:220px"><input name="s" type="number" min="0" placeholder="Semanal" style="max-width:110px"><input name="m" type="number" min="0" placeholder="Mensal" style="max-width:110px"><button class="btn l">+ Adicionar meta</button></form>' : ''}
+    <p class="note">"Conta 1× por empresa": ligado, cada empresa conta só uma vez nessa meta (ex.: abordagem). Desligado, conta uma vez por dia (ex.: visitas).</p></div>`;
+  } else if (aba === 'funil') {
+    const l = ordena(D.etapas);
+    corpo = `<div class="card scroll"><h3>Etapas do funil do CRM</h3><p class="note">Cada etapa pode somar automaticamente em uma meta. Só dá para apagar uma etapa sem empresas dentro.</p>
+    <table class="tbl cfgt"><thead><tr><th>Ordem</th><th>Nome da etapa</th><th>Tipo</th><th>Ao entrar, conta na meta</th><th>Empresas</th><th></th></tr></thead><tbody>${l.map((e, i) => linha([mover(i, l.length), `<input data-f="nome" data-k="${e.chave}" value="${esc(e.nome)}" ${dis}>`, `<select data-f="situacao" data-k="${e.chave}" ${dis}>${opt([['aberta', 'Em andamento'], ['ganho', 'Ganho (fechou)'], ['perdido', 'Perdido']], e.situacao)}</select>`, `<select data-f="tipo_meta" data-k="${e.chave}" ${dis}><option value="">Nenhuma</option>${ordena(D.tipos).filter(t => t.ativo || t.chave === e.tipo_meta).map(t => `<option value="${t.chave}"${t.chave === e.tipo_meta ? ' selected' : ''}>${esc(t.nome)}</option>`).join('')}</select>`, String(D.empresas.filter(x => x.etapa === e.chave).length), adm ? `<button class="btn r s" data-rm="${e.chave}">Apagar</button>` : ''])).join('')}</tbody></table>
+    ${adm ? '<form id="addE" class="row" style="margin-top:12px"><input name="nome" placeholder="Nova etapa, ex.: Negociação" required style="flex:1;min-width:220px"><button class="btn l">+ Adicionar etapa</button></form>' : ''}</div>`;
+  } else if (aba === 'financeiro') {
+    const l = ordena(D.categorias);
+    corpo = `<div class="card scroll"><h3>Categorias de entradas e despesas</h3><p class="note">Uma categoria com lançamentos é arquivada ao apagar (o histórico fica).</p>
+    <table class="tbl cfgt"><thead><tr><th>Ordem</th><th>Nome</th><th>Tipo</th><th>Situação</th><th></th></tr></thead><tbody>${l.map((c, i) => linha([mover(i, l.length), `<input data-f="nome" data-k="${c.chave}" value="${esc(c.nome)}" ${dis}>`, c.tipo === 'entrada' ? '<span class="pill ok">Entrada</span>' : '<span class="pill bad">Despesa</span>', c.ativo ? '<span class="pill ok">Ativa</span>' : '<span class="pill">Arquivada</span>', adm ? (c.ativo ? `<button class="btn r s" data-rm="${c.chave}">Apagar</button>` : `<button class="btn o s" data-reat="${c.chave}">Reativar</button>`) : ''])).join('')}</tbody></table>
+    ${adm ? `<form id="addC" class="row" style="margin-top:12px"><input name="nome" placeholder="Nova categoria, ex.: Equipamentos" required style="flex:1;min-width:200px"><select name="tipo" style="max-width:160px">${opt([['saida', 'Despesa'], ['entrada', 'Entrada']], 'saida')}</select><button class="btn l">+ Adicionar categoria</button></form>` : ''}</div>`;
+  } else if (aba === 'divisao') {
+    const dv = Object.entries(cfg('divisao', {})), res = nomeReserva();
+    corpo = `<div class="card"><h3>Divisão do lucro líquido</h3><p class="note">Adicione, renomeie ou remova partes. Marque qual parte é a reserva da agência. Distribuições já autorizadas mantêm os percentuais e nomes da época.</p>
+    <form id="fDv"><div id="dvL">${dv.map(([k, v]) => `<div class="row dvr" style="margin-bottom:8px"><input class="dvn" value="${esc(k)}" ${dis} style="flex:1;min-width:150px" aria-label="Nome da parte"><input class="dvp" type="number" min="0" max="100" step="0.5" value="${v}" ${dis} style="max-width:100px" aria-label="Percentual"><span>%</span><label class="chip"><input type="radio" name="res" ${k === res ? 'checked' : ''} ${dis} style="width:auto;margin-right:6px">Reserva</label>${adm ? '<button type="button" class="btn r s dvx">Remover</button>' : ''}</div>`).join('')}</div>
+    <p id="dvS" class="note"></p>${adm ? '<div class="row"><button type="button" class="btn o" id="dvAdd">+ Adicionar parte</button><button class="btn">Salvar divisão</button></div>' : ''}</form></div>`;
+  } else if (aba === 'agenda') {
+    corpo = listaEdit('Tipos de evento da agenda', 'Ex.: Visita a cliente', cfg('tipos_evento', []).map(x => x[1]), adm);
+  } else if (aba === 'reuniao') {
+    corpo = listaEdit('Perguntas da discussão estratégica', 'Nova pergunta', cfg('perguntas', []), adm) + '<p class="note" style="margin-top:8px">Reuniões já concluídas guardam as perguntas da época.</p>';
+  } else if (aba === 'abas') {
+    const mo = cfg('modulos', {});
+    corpo = `<div class="card scroll"><h3>Abas do menu</h3><p class="note">Renomeie ou esconda abas para toda a equipe. Painel e Ajustes não podem ser escondidos.</p><form id="fMo"><table class="tbl cfgt"><thead><tr><th>Aba</th><th>Nome no menu</th><th>Mostrar</th></tr></thead><tbody>${MODS.map(([k, l]) => linha([esc(l), `<input data-mk="${k}" value="${esc(mo[k]?.nome || l)}" ${dis}>`, ['painel', 'ajustes'].includes(k) ? '—' : `<input type="checkbox" data-mv="${k}" ${mo[k]?.visivel === false ? '' : 'checked'} ${dis} style="width:20px;height:20px" aria-label="Mostrar ${esc(l)}">`])).join('')}</tbody></table>${adm ? '<button class="btn" style="margin-top:10px">Salvar abas</button>' : ''}</form></div>`;
+  } else if (aba === 'operacao') {
+    const op = cfg('operacao', {});
+    corpo = `<div class="card"><h3>Operação Belarmino 2027</h3><form id="aOp" class="fg"><label class="f">Faturamento inicial (R$/mês)<input name="faturamento_inicial" inputmode="decimal" value="${op.faturamento_inicial ?? ''}" ${dis}></label><label class="f">Meta de faturamento (R$/mês)<input name="meta_faturamento" inputmode="decimal" value="${op.meta_faturamento ?? ''}" ${dis}></label><label class="f">Sua renda-meta (R$ líquidos/mês)<input name="renda_kaique_meta" inputmode="decimal" value="${op.renda_kaique_meta ?? ''}" ${dis}></label><label class="f">Reserva pessoal (meses de despesas)<input name="meses_reserva" type="number" min="1" value="${op.meses_reserva ?? 6}" ${dis}></label><label class="f">Estabilidade mínima (meses seguidos)<input name="meses_estabilidade" type="number" min="1" value="${op.meses_estabilidade ?? 3}" ${dis}></label>${adm ? '<div class="full"><button class="btn">Salvar</button></div>' : ''}</form></div>`;
+  } else {
+    corpo = `<div class="card"><h3>Notificações neste aparelho</h3><p class="note">Avisos de tarefas atrasadas enquanto o Hub estiver aberto ou instalado.</p>${'Notification' in window ? (Notification.permission === 'granted' ? '<div class="ok-box">Notificações ativadas neste aparelho.</div>' : '<button class="btn" id="aNot">Ativar notificações</button>') : '<p class="note">Este navegador não suporta notificações.</p>'}<h3 style="margin-top:16px">Instalar no celular</h3><p class="note">Android (Chrome): menu ⋮ → "Instalar app". iPhone (Safari): compartilhar → "Adicionar à Tela de Início".</p></div>`;
   }
+  M().innerHTML = top_('Ajustes', adm ? 'Tudo aqui é configurável por você. As alterações ficam no Registro de atividades.' : 'Somente o administrador altera estas configurações.') + `<div class="chips" style="margin-bottom:14px">${ABAS.map(([k, l]) => `<a class="chip ${k === aba ? 'on' : ''}" href="#ajustes/${k}" style="text-decoration:none">${l}</a>`).join('')}</div>${corpo}`;
   $('#aNot')?.addEventListener('click', ativaNotif);
+  if (!adm) return;
+  const salvaCfg = async (chave, valor) => { const ex = chave in D.config; await q(ex ? sb.from('config').update({ valor, atualizado_em: new Date().toISOString(), atualizado_por: uid() }).eq('chave', chave) : sb.from('config').insert({ chave, valor, atualizado_por: uid() }), 'Salvo'); await carrega('config'); montaNav(); render(); };
+  // edição de linhas das tabelas (metas, etapas, categorias): salva ao sair do campo
+  const tabela = { metas: ['tipos_meta', 'tipos', D.tipos], funil: ['etapas', 'etapas', D.etapas], financeiro: ['categorias', 'categorias', D.categorias] }[aba];
+  if (tabela) {
+    const [tb, key, rows] = tabela; const l = ordena(rows);
+    $$('#main [data-f]').forEach(el => el.addEventListener('change', async () => { let v = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (+el.value || 0) : el.value.trim(); if (el.dataset.f === 'tipo_meta') v = v || null; if (el.dataset.f === 'nome' && !v) return toast('O nome não pode ficar vazio.'); await q(sb.from(tb).update({ [el.dataset.f]: v }).eq('chave', el.dataset.k), 'Salvo'); await carrega(key); montaNav(); }));
+    const troca = async (i, j) => { const a = l[i], b = l[j]; await q(sb.from(tb).update({ ordem: j + 1 }).eq('chave', a.chave)); await q(sb.from(tb).update({ ordem: i + 1 }).eq('chave', b.chave)); for (let n = 0; n < l.length; n++) if (n !== i && n !== j && l[n].ordem !== n + 1) await sb.from(tb).update({ ordem: n + 1 }).eq('chave', l[n].chave); await carrega(key); render(); };
+    $$('#main [data-up]').forEach(b => b.onclick = () => troca(+b.dataset.up, +b.dataset.up - 1));
+    $$('#main [data-dn]').forEach(b => b.onclick = () => troca(+b.dataset.dn, +b.dataset.dn + 1));
+    $$('#main [data-reat]').forEach(b => b.onclick = async () => { await q(sb.from(tb).update({ ativo: true }).eq('chave', b.dataset.reat), 'Reativado'); await carrega(key); render(); });
+    $$('#main [data-rm]').forEach(b => b.onclick = async () => {
+      const k = b.dataset.rm, nomeI = rows.find(r => r.chave === k)?.nome;
+      if (tb === 'etapas') { const n = D.empresas.filter(e => e.etapa === k).length; if (n) return toast(`Mova as ${n} empresa(s) desta etapa antes de apagar.`, 4200); if (!confirm(`Apagar a etapa "${nomeI}"?`)) return; await q(sb.from('etapas').delete().eq('chave', k), 'Etapa apagada'); await carrega('etapas'); return render(); }
+      const usado = tb === 'tipos_meta' ? D.atividades.some(a => a.tipo === k) || D.etapas.some(e => e.tipo_meta === k) : D.lancamentos.some(x => x.categoria === k);
+      if (!confirm(usado ? `"${nomeI}" tem histórico. Ela será arquivada: some das telas, mas o histórico fica. Continuar?` : `Apagar "${nomeI}"?`)) return;
+      if (usado) await q(sb.from(tb).update({ ativo: false }).eq('chave', k), 'Arquivada'); else await q(sb.from(tb).delete().eq('chave', k), 'Apagada');
+      await carrega(key); render();
+    });
+  }
+  $('#addT')?.addEventListener('submit', async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); await q(sb.from('tipos_meta').insert({ chave: chaveDe(f.nome), nome: f.nome.trim(), meta_semanal: +f.s || 0, meta_mensal: +f.m || 0, ordem: D.tipos.length + 1, unico_por_empresa: false, ativo: true }), 'Meta adicionada'); await carrega('tipos'); render(); });
+  $('#addE')?.addEventListener('submit', async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); await q(sb.from('etapas').insert({ chave: chaveDe(f.nome), nome: f.nome.trim(), ordem: D.etapas.length + 1 }), 'Etapa adicionada'); await carrega('etapas'); render(); });
+  $('#addC')?.addEventListener('submit', async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); await q(sb.from('categorias').insert({ chave: chaveDe(f.nome), nome: f.nome.trim(), tipo: f.tipo, ordem: D.categorias.length + 1, ativo: true }), 'Categoria adicionada'); await carrega('categorias'); render(); });
+  // divisão do lucro
+  if (aba === 'divisao') {
+    const soma = () => { const s = $$('.dvp').reduce((t, i) => t + (+i.value || 0), 0); $('#dvS').innerHTML = `Soma: <b class="${s === 100 ? 'up' : 'down'}">${s}%</b>${s !== 100 ? ' (precisa ser 100%)' : ''}`; return s; };
+    const liga = () => { $$('.dvp').forEach(i => i.oninput = soma); $$('.dvx').forEach(b => b.onclick = () => { b.closest('.dvr').remove(); soma(); }); soma(); };
+    liga();
+    $('#dvAdd').onclick = () => { $('#dvL').insertAdjacentHTML('beforeend', '<div class="row dvr" style="margin-bottom:8px"><input class="dvn" placeholder="Nome (ex.: Novo integrante)" style="flex:1;min-width:150px" aria-label="Nome da parte"><input class="dvp" type="number" min="0" max="100" step="0.5" value="0" style="max-width:100px" aria-label="Percentual"><span>%</span><label class="chip"><input type="radio" name="res" style="width:auto;margin-right:6px">Reserva</label><button type="button" class="btn r s dvx">Remover</button></div>'); liga(); };
+    $('#fDv').onsubmit = async e => { e.preventDefault(); if (soma() !== 100) return toast('Os percentuais precisam somar 100%.'); const rows = $$('.dvr').map(r => [r.querySelector('.dvn').value.trim(), +r.querySelector('.dvp').value || 0, r.querySelector('input[type=radio]').checked]); if (rows.some(r => !r[0])) return toast('Dê um nome para cada parte.'); if (new Set(rows.map(r => r[0])).size !== rows.length) return toast('Há partes com o mesmo nome.'); const res = rows.find(r => r[2]); await salvaCfg('reserva_nome', res ? res[0] : ''); await salvaCfg('divisao', Object.fromEntries(rows.map(r => [r[0], r[1]]))); };
+  }
+  // listas simples (tipos de evento, perguntas)
+  if (aba === 'agenda' || aba === 'reuniao') {
+    const salvaLista = () => { const v = $$('.lsi').map(i => i.value.trim()).filter(Boolean); if (aba === 'agenda') { const atual = cfg('tipos_evento', []); return salvaCfg('tipos_evento', v.map((n, i) => [atual[i]?.[1] === n ? atual[i][0] : (atual.find(x => x[1] === n)?.[0] || chaveDe(n)), n])); } return salvaCfg('perguntas', v); };
+    $$('.lsi').forEach(i => i.onchange = salvaLista);
+    $$('.lsx').forEach(b => b.onclick = () => { b.closest('.row').remove(); salvaLista(); });
+    $$('.lsu').forEach(b => b.onclick = () => { const r = b.closest('.row'); r.previousElementSibling?.before(r); salvaLista(); });
+    $('#lsAdd').onsubmit = e => { e.preventDefault(); const n = e.target.n.value.trim(); if (!n) return; $('#lsL').insertAdjacentHTML('beforeend', `<div class="row"><input class="lsi" value="${esc(n)}"></div>`); salvaLista(); };
+  }
+  $('#fMo')?.addEventListener('submit', e => { e.preventDefault(); salvaCfg('modulos', Object.fromEntries(MODS.map(([k, l]) => [k, { nome: ($(`[data-mk="${k}"]`).value.trim() || l), visivel: ['painel', 'ajustes'].includes(k) ? true : $(`[data-mv="${k}"]`).checked }]))); });
+  $('#aOp')?.addEventListener('submit', e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); salvaCfg('operacao', { ...cfg('operacao', {}), faturamento_inicial: num(f.faturamento_inicial), meta_faturamento: num(f.meta_faturamento), renda_kaique_meta: num(f.renda_kaique_meta), meses_reserva: +f.meses_reserva || 6, meses_estabilidade: +f.meses_estabilidade || 3 }); });
 };
+function listaEdit(titulo, ph, itens, adm) {
+  return `<div class="card"><h3>${titulo}</h3><div id="lsL" class="grid" style="gap:8px">${itens.map(n => `<div class="row"><input class="lsi" value="${esc(n)}" ${adm ? '' : 'disabled'} style="flex:1">${adm ? '<button type="button" class="btn o s lsu" aria-label="Subir">↑</button><button type="button" class="btn r s lsx">Remover</button>' : ''}</div>`).join('')}</div>${adm ? `<form id="lsAdd" class="row" style="margin-top:12px"><input name="n" placeholder="${esc(ph)}" style="flex:1"><button class="btn l">+ Adicionar</button></form>` : ''}<p class="note">As alterações são salvas na hora.</p></div>`;
+}
 
 /* ===================== notificações ===================== */
 async function ativaNotif() { if (!('Notification' in window)) return toast('Este navegador não suporta notificações.'); const p = await Notification.requestPermission(); if (p === 'granted') { toast('Notificações ativadas'); avisaAtrasadas(true); } else toast('Permissão negada no navegador.'); render(); }
@@ -778,7 +859,13 @@ async function entrou(session) {
   const seg = segunda(hoje()); if (!D.reunioes.some(r => r.semana_inicio === seg)) { try { await sb.rpc('hub_garantir_reuniao', { p_data: null }); await carrega('reunioes'); } catch (e) { } }
   preencheMe(); montaNav(); render(); tempoReal(); avisaAtrasadas(false);
 }
-sb.auth.onAuthStateChange((ev, session) => { if (ev === 'PASSWORD_RECOVERY') { const nova = prompt('Digite a sua nova senha (mínimo 8 caracteres):'); if (nova) sb.auth.updateUser({ password: nova }).then(({ error }) => alert(error ? traduz(error.message) : 'Senha alterada.')); } if (ev === 'SIGNED_OUT') { iniciado = false; } setTimeout(() => entrou(session), 0); });
+let precisaSenha = /type=(invite|recovery)/.test(location.hash);
+function pedeSenha() {
+  precisaSenha = false;
+  abrir(`<h2>Crie a sua senha</h2><p class="note">Ela será usada para entrar no Hub daqui em diante.</p><form id="fSn" class="fg"><label class="f full">Nova senha (mínimo 8 caracteres)<input name="s1" type="password" minlength="8" autocomplete="new-password" required></label><label class="f full">Repita a senha<input name="s2" type="password" minlength="8" autocomplete="new-password" required></label><div class="full"><button class="btn">Salvar senha</button></div></form>`);
+  $('#fSn').onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); if (f.s1 !== f.s2) return toast('As senhas não são iguais.'); const { error } = await sb.auth.updateUser({ password: f.s1 }); if (error) return toast(traduz(error.message), 4500); toast('Senha salva'); fechar(); };
+}
+sb.auth.onAuthStateChange((ev, session) => { if (ev === 'PASSWORD_RECOVERY' || (precisaSenha && session)) setTimeout(pedeSenha, 600); if (ev === 'SIGNED_OUT') { iniciado = false; } setTimeout(() => entrou(session), 0); });
 document.addEventListener('visibilitychange', async () => { if (document.visibilityState === 'visible' && iniciado) { try { await carregaTudo(); montaNav(); if ($('#modal').classList.contains('hidden')) render(); } catch (e) { } } });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 })();

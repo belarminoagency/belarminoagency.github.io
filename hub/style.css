@@ -170,3 +170,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--ind);outline:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 @media(max-width:700px){.legend.sp{flex-basis:100%;justify-content:flex-start!important}}
+.cfgt td{white-space:nowrap}
+.cfgt input:not([type=checkbox]),.cfgt select{min-width:170px}
+.cfgt input[type=number]{min-width:72px}
+.cfgt td:first-child .btn{padding:6px 10px}

@@ -33,3 +33,6 @@ Central de gestão interna da belarmino agency.
 - 500 MB de banco.
 - 2 projetos ativos por organização.
 - Poucos e-mails de autenticação por hora.
+
+## Tudo configurável (Ajustes)
+Metas (tabela `tipos_meta`), etapas do funil (`etapas`), categorias financeiras (`categorias`), divisão do lucro, tipos de evento, perguntas da reunião e nomes/visibilidade das abas (`config.modulos`) são editados pelo administrador em Ajustes. Itens com histórico são arquivados, nunca apagados. Funcionários são convidados/excluídos pela Edge Function `equipe-admin` (a chave secreta fica só no servidor do Supabase).
