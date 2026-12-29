@@ -229,12 +229,58 @@ VIEWS.crm = () => {
   const lista = D.empresas.filter(e => (!crmBusca || (e.nome + ' ' + e.segmento + ' ' + e.contato).toLowerCase().includes(crmBusca.toLowerCase())) && (!crmResp || e.responsavel === crmResp));
   M().innerHTML = top_(tMod('crm', 'CRM · Funil de vendas'), 'Mover uma empresa de etapa já conta a atividade nas metas, pela data em que aconteceu, sem duplicar.', cfgBtn('funil', 'Editar etapas') + '<button class="btn l" id="novaEmp">+ Nova empresa</button>') + `
   <div class="row" style="margin-bottom:12px"><input id="crmB" placeholder="Buscar empresa, segmento ou contato" value="${esc(crmBusca)}" style="max-width:340px"><select id="crmR" style="max-width:220px">${optEquipe(crmResp, 'Todos os responsáveis')}</select></div>
-  <div class="kanban" style="grid-template-columns:repeat(${ETAPAS.length || 1},minmax(220px,1fr))">${ETAPAS.map(([e, l]) => { const its = lista.filter(x => x.etapa === e).sort((a, b) => b.atualizado_em.localeCompare(a.atualizado_em)); return `<div class="col"><h4>${l}<span>${its.length}</span></h4>${its.map(x => `<button class="lead" data-id="${x.id}"><b>${esc(x.nome)}</b><small>${esc(x.segmento || 'Sem segmento')} · ${esc(nome(x.responsavel))}</small>${x.proxima_data ? `<small>${x.proxima_data < hoje() ? '⚠ ' : ''}Próxima ação: ${BRc(x.proxima_data)} ${esc(x.proxima_acao)}</small>` : ''}${+x.valor_estimado ? `<small>${R(x.valor_estimado)}/mês</small>` : ''}</button>`).join('') || '<div class="empty" style="padding:12px">Vazio</div>'}</div>`; }).join('')}</div>`;
+  <div class="kanban" style="grid-template-columns:repeat(${ETAPAS.length || 1},minmax(220px,1fr))">${ETAPAS.map(([e, l]) => { const its = lista.filter(x => x.etapa === e).sort((a, b) => b.atualizado_em.localeCompare(a.atualizado_em)); return `<div class="col" data-etapa="${e}"><h4>${l}<span>${its.length}</span></h4>${its.map(x => `<button class="lead" data-id="${x.id}"><b>${esc(x.nome)}</b><small>${esc(x.segmento || 'Sem segmento')} · ${esc(nome(x.responsavel))}</small>${x.proxima_data ? `<small>${x.proxima_data < hoje() ? '⚠ ' : ''}Próxima ação: ${BRc(x.proxima_data)} ${esc(x.proxima_acao)}</small>` : ''}${+x.valor_estimado ? `<small>${R(x.valor_estimado)}/mês</small>` : ''}</button>`).join('') || '<div class="empty" style="padding:12px">Vazio</div>'}</div>`; }).join('')}</div>`;
   $('#crmB').addEventListener('input', e => { crmBusca = e.target.value; clearTimeout(VIEWS.crm._t); VIEWS.crm._t = setTimeout(render, 250); });
   $('#crmR').addEventListener('change', e => { crmResp = e.target.value; render(); });
   $('#novaEmp').addEventListener('click', () => formEmpresa());
-  $$('.lead').forEach(b => b.addEventListener('click', () => verEmpresa(b.dataset.id)));
+  $$('.lead').forEach(b => b.addEventListener('click', () => { if (!b.dataset.drag) verEmpresa(b.dataset.id); }));
+  arrastaLeads();
 };
+/* Arrastar empresas entre etapas: mouse arrasta direto; no celular, segurar o card por meio segundo e arrastar */
+let DRAG = null;
+function arrastaLeads() {
+  const kb = $('.kanban'); if (!kb) return;
+  $$('.lead').forEach(b => {
+    b.addEventListener('pointerdown', ev => { if (ev.pointerType !== 'mouse' || ev.button !== 0) return; DRAG = { b, id: b.dataset.id, orig: b.closest('.col').dataset.etapa, x: ev.clientX, y: ev.clientY, x0: ev.clientX, y0: ev.clientY }; });
+    b.addEventListener('touchstart', ev => { const t = ev.touches[0]; DRAG = { b, id: b.dataset.id, orig: b.closest('.col').dataset.etapa, x: t.clientX, y: t.clientY, x0: t.clientX, y0: t.clientY, touch: true }; DRAG.timer = setTimeout(() => DRAG && !DRAG.ghost && dragInicia(), 450); }, { passive: true });
+    b.addEventListener('contextmenu', ev => ev.preventDefault());
+  });
+  if (arrastaLeads.ok) return; arrastaLeads.ok = true;
+  addEventListener('pointermove', ev => { if (!DRAG || DRAG.touch) return; if (!DRAG.ghost) { if (Math.hypot(ev.clientX - DRAG.x0, ev.clientY - DRAG.y0) < 6) return; DRAG.x = ev.clientX; DRAG.y = ev.clientY; dragInicia(); } dragMove(ev.clientX, ev.clientY); });
+  addEventListener('pointerup', () => { if (DRAG && !DRAG.touch) dragFim(); });
+  addEventListener('touchmove', ev => { if (!DRAG || !DRAG.touch) return; const t = ev.touches[0]; if (!DRAG.ghost) { if (Math.hypot(t.clientX - DRAG.x0, t.clientY - DRAG.y0) > 10) { clearTimeout(DRAG.timer); DRAG = null; } return; } ev.preventDefault(); dragMove(t.clientX, t.clientY); }, { passive: false });
+  addEventListener('touchend', () => { if (DRAG && DRAG.touch) dragFim(); });
+  addEventListener('touchcancel', () => { if (DRAG && DRAG.touch) dragFim(true); });
+  addEventListener('keydown', ev => { if (ev.key === 'Escape' && DRAG?.ghost) dragFim(true); });
+}
+const dragCol = (x, y) => document.elementFromPoint(x, y)?.closest('.kanban .col');
+const dragLimpa = () => $$('.kanban .col.alvo').forEach(c => c.classList.remove('alvo'));
+function dragInicia() {
+  const s = DRAG, r = s.b.getBoundingClientRect(), g = s.b.cloneNode(true);
+  g.className = 'lead ghost'; g.style.width = r.width + 'px'; s.dx = s.x - r.left; s.dy = s.y - r.top;
+  document.body.appendChild(g); s.ghost = g; s.b.classList.add('arrastando'); document.body.classList.add('arrastandoLead');
+  if (s.touch && navigator.vibrate) navigator.vibrate(15);
+  const kb = $('.kanban'); const loop = () => { if (DRAG !== s) return; if (s.auto && kb) kb.scrollLeft += s.auto * 14; requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+  dragMove(s.x, s.y);
+}
+function dragMove(x, y) {
+  const s = DRAG; s.x = x; s.y = y; if (!s.ghost) return;
+  s.ghost.style.transform = `translate(${x - s.dx}px,${y - s.dy}px) rotate(2deg)`;
+  dragLimpa(); const c = dragCol(x, y); if (c && c.dataset.etapa !== s.orig) c.classList.add('alvo');
+  const r = $('.kanban')?.getBoundingClientRect(); s.auto = !r ? 0 : x < r.left + 60 ? -1 : x > r.right - 60 ? 1 : 0;
+}
+async function dragFim(cancelar) {
+  const s = DRAG; DRAG = null; if (!s) return; clearTimeout(s.timer); if (!s.ghost) return;
+  const c = !cancelar && dragCol(s.x, s.y);
+  s.ghost.remove(); s.b.classList.remove('arrastando'); document.body.classList.remove('arrastandoLead'); dragLimpa();
+  s.b.dataset.drag = '1'; setTimeout(() => delete s.b.dataset.drag, 80);
+  if (!c || c.dataset.etapa === s.orig) return;
+  const etapa = c.dataset.etapa, emp = D.empresas.find(e => e.id === s.id);
+  if (emp) { emp.etapa = etapa; emp.atualizado_em = new Date().toISOString(); } render();
+  try { await q(sb.from('empresas').update({ etapa }).eq('id', s.id), 'Movida para ' + ETAPA[etapa]); } catch (e) { }
+  await Promise.all([carrega('empresas'), carrega('atividades')]); render();
+  if (situ(etapa) === 'perdido') verEmpresa(s.id);
+}
 function formEmpresa(e = {}) {
   abrir(`<h2>${e.id ? 'Editar empresa' : 'Nova empresa'}</h2><form id="fE" class="fg">
     <label class="f full">Nome da empresa *<input name="nome" required value="${esc(e.nome)}"></label>

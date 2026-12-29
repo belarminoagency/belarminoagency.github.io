@@ -174,3 +174,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--ind);outline:none}
 .cfgt input:not([type=checkbox]),.cfgt select{min-width:170px}
 .cfgt input[type=number]{min-width:72px}
 .cfgt td:first-child .btn{padding:6px 10px}
+
+.lead{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.lead.arrastando{opacity:.35}
+.lead.ghost{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;margin:0;border-color:var(--sky);box-shadow:0 14px 30px rgba(23,21,143,.25);cursor:grabbing}
+.col.alvo{border-color:var(--ind);background:#EEF0FF;outline:2px dashed var(--sky);outline-offset:-4px}
+body.arrastandoLead,body.arrastandoLead *{cursor:grabbing!important}
