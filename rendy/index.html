@@ -80,6 +80,17 @@ h3 svg{color:var(--accent)}
 .cat .bar{grid-column:2/-1;height:6px;margin:4px 0 0}
 .cat small{color:var(--muted);font-size:12px;margin-left:6px}
 .empty{text-align:center;color:var(--muted);padding:20px 8px;font-size:14px}
+.contas{display:grid;margin-top:12px}
+.conta{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.conta .chk{width:30px;height:30px;flex:none;border-radius:9px;border:2px solid #b9c3cf;background:#fff;display:grid;place-items:center;color:#fff;padding:0}
+.conta.paga .chk{background:var(--in,#0A8F63);border-color:var(--in,#0A8F63)}
+.conta .chk .i{width:20px;height:20px}
+.conta .ct{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;display:grid;gap:1px;color:inherit}
+.conta .ct b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conta.paga .ct b{text-decoration:line-through;color:var(--muted)}
+.cst{font-size:12.5px;color:var(--muted)}.cst.ok{color:#0A8F63}.cst.late{color:#C93C3C;font-weight:600}.cst.warn{color:#B8860B;font-weight:600}
+.conta .cv{font-weight:700;font-size:15px;white-space:nowrap}
+.conta.paga .cv{color:var(--muted)}
 .empty svg{color:#a7b2c0;width:34px;height:34px;margin-bottom:6px}
 .link{color:var(--accent);font-weight:600;font-size:14px}
 
@@ -313,9 +324,10 @@ const catIc = (c,cls="") => { const [n,fg,bg]=CAT[c]||CAT.Outros; return `<div c
 const GOAL_IC = ["target","smartphone","plane","car","house","graduation-cap","gem","laptop","tree-palm","shield-check","store","piggy-bank"];
 const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 
-function blank(){ return {pessoal:{renda:0,lanc:[],metas:[]},mei:{lanc:[],metas:[],limite:0},hide:false,onb:false}; }
+function blank(){ return {pessoal:{renda:0,lanc:[],metas:[],contas:[]},mei:{lanc:[],metas:[],limite:0,contas:[]},hide:false,onb:false}; }
+function fixDb(d){ ["pessoal","mei"].forEach(a=>{ d[a]=d[a]||{}; d[a].lanc=d[a].lanc||[]; d[a].metas=d[a].metas||[]; d[a].contas=d[a].contas||[]; }); return d; }
 let KEYU = KEY, db = blank();
-function loadDb(){ try{ db = JSON.parse(localStorage.getItem(KEYU)) || blank(); }catch(e){ db = blank(); } }
+function loadDb(){ try{ db = fixDb(JSON.parse(localStorage.getItem(KEYU)) || blank()); }catch(e){ db = blank(); } }
 function saveLocal(){ try{ localStorage.setItem(KEYU, JSON.stringify(db)); }catch(e){ toast("Sem espaço: use fotos menores"); } }
 function save(){ saveLocal(); cloud.push(); }
 
@@ -326,8 +338,8 @@ const cloud = {
   parts(d){
     const out = {}, strip = ms => (ms||[]).map(m => { const c = Object.assign({}, m); delete c.foto; return c; });
     out.base = {hide:!!d.hide, onb:!!d.onb,
-      pessoal:{renda:d.pessoal.renda||0, metas:strip(d.pessoal.metas)},
-      mei:{limite:d.mei.limite||0, metas:strip(d.mei.metas)}};
+      pessoal:{renda:d.pessoal.renda||0, metas:strip(d.pessoal.metas), contas:d.pessoal.contas||[]},
+      mei:{limite:d.mei.limite||0, metas:strip(d.mei.metas), contas:d.mei.contas||[]}};
     ["pessoal","mei"].forEach(a => (d[a].lanc||[]).forEach(l => {
       const k = "l_" + a + "_" + (String(l.data||"").slice(0,4) || "sem");
       (out[k] = out[k] || {itens:[]}).itens.push(l);
@@ -341,6 +353,7 @@ const cloud = {
     d.hide = !!b.hide; d.onb = !!b.onb;
     d.pessoal.renda = (b.pessoal||{}).renda || 0; d.mei.limite = (b.mei||{}).limite || 0;
     ["pessoal","mei"].forEach(a => {
+      d[a].contas = (b[a]||{}).contas || [];
       d[a].metas = ((b[a]||{}).metas || []).map(m => fotos[m.id] ? Object.assign({}, m, {foto:fotos[m.id]}) : m);
       Object.keys(docs).filter(k => k.startsWith("l_" + a + "_")).sort().forEach(k => d[a].lanc.push(...(docs[k].itens||[])));
     });
@@ -375,7 +388,7 @@ const cloud = {
       // Primeira vez nesta conta neste aparelho: junta o que está no aparelho com o que está na nuvem
       if (hasCloud){
         const c = this.build(docs), byId = (a, b) => { const m = new Map(); a.concat(b).forEach(x => m.set(x.id, x)); return [...m.values()]; };
-        ["pessoal","mei"].forEach(a => { c[a].lanc = byId(c[a].lanc, db[a].lanc||[]); c[a].metas = byId(c[a].metas, db[a].metas||[]); });
+        ["pessoal","mei"].forEach(a => { c[a].lanc = byId(c[a].lanc, db[a].lanc||[]); c[a].metas = byId(c[a].metas, db[a].metas||[]); c[a].contas = byId(c[a].contas||[], db[a].contas||[]); });
         if (!c.pessoal.renda) c.pessoal.renda = db.pessoal.renda || 0;
         if (!c.mei.limite) c.mei.limite = db.mei.limite || 0;
         c.onb = c.onb || db.onb; db = c; saveLocal(); render();
@@ -484,6 +497,7 @@ function inicioPessoal(){
     ${hint("Saldo é tudo que entrou menos tudo que saiu neste mês. Use as setas lá em cima para ver outros meses.")}
   </div>
   ${quick()}
+  ${contasCard()}
   <div class="card">
     <div class="row between"><h3>${I("wallet")}Renda mensal</h3><button class="link" data-act="renda">${renda?"Editar":"Definir"}</button></div>
     ${renda ? `<div class="mid" style="margin-top:6px">${M(renda)}</div>
@@ -524,6 +538,7 @@ function inicioMEI(){
     ${hint("Lucro = faturamento menos despesas do mês. Caixa total é todo o dinheiro que sobrou na empresa até agora.")}
   </div>
   ${quick()}
+  ${contasCard()}
   <div class="card">
     <div class="row between"><h3>${I("landmark")}Limite do MEI em ${y}</h3><button class="link" data-act="limite">Ajustar</button></div>
     <div class="mid" style="margin-top:6px">${M(fat)} <span class="sub">de ${brl(lim)}</span></div>
@@ -641,6 +656,68 @@ function openSheet(html){ const b=document.getElementById("sheetBody"); b.innerH
 function closeSheet(){ document.getElementById("sheet").classList.remove("open"); setTimeout(()=>document.getElementById("bg").style.display="none",250); }
 function ask(title,text,ok,cb){ openSheet(`<h2>${title}</h2><div class="sub">${text}</div><div class="form"><button class="btn full danger" id="okA">${ok}</button><button class="btn full ghost" id="noA">Cancelar</button></div>`); document.getElementById("okA").onclick=()=>{ closeSheet(); cb(); }; document.getElementById("noA").onclick=closeSheet; }
 
+/* ---------- contas do mês (checklist de pagas) ---------- */
+const pagamento = (c,k) => db[area].lanc.find(x => x.conta===c.id && x.data.slice(0,7)===k);
+function contasCard(){
+  const cs=(db[area].contas||[]).slice().sort((a,b)=>a.dia-b.dia||a.nome.localeCompare(b.nome)), k=curYM();
+  if(!cs.length) return `<div class="card"><h3>${I("receipt")}Contas do mês</h3><div class="sub" style="margin-top:6px">Cadastre suas contas fixas (aluguel, luz, internet, cartão…). Todo mês elas aparecem aqui pra você marcar conforme for pagando.</div><button class="btn full" style="margin-top:12px" data-conta-new>${I("plus")}Adicionar primeira conta</button></div>`;
+  const hojeK=today().slice(0,7), dHoje=now.getDate();
+  let pagas=0, total=0, falta=0;
+  const rows=cs.map(c=>{
+    const p=pagamento(c,k), v=p?p.valor:(c.valor||0); total+=v;
+    if(p) pagas++; else falta+=v;
+    let st="";
+    if(p) st=`<span class="cst ok">Paga em ${p.data.slice(8,10)}/${p.data.slice(5,7)}</span>`;
+    else if(k<hojeK || (k===hojeK && c.dia<dHoje)) st=`<span class="cst late">Atrasada · venceu dia ${c.dia}</span>`;
+    else if(k===hojeK && c.dia===dHoje) st=`<span class="cst warn">Vence hoje</span>`;
+    else if(k===hojeK && c.dia-dHoje<=3) st=`<span class="cst warn">Vence em ${c.dia-dHoje} dia${c.dia-dHoje>1?"s":""}</span>`;
+    else st=`<span class="cst">Vence dia ${c.dia}</span>`;
+    return `<div class="conta ${p?"paga":""}">
+      <button class="chk" data-conta-ok="${c.id}" aria-label="${p?"Desmarcar":"Marcar como paga"}: ${esc(c.nome)}" aria-pressed="${!!p}">${p?I("circle-check"):""}</button>
+      <button class="ct" data-conta-ed="${c.id}"><b>${esc(c.nome)}</b>${st}</button>
+      <span class="cv">${p||c.valor?M(v):'<span class="sub">varia</span>'}</span></div>`;
+  }).join("");
+  return `<div class="card">
+    <div class="row between"><h3>${I("receipt")}Contas do mês</h3><button class="link" data-conta-new>${I("plus","s")}Conta</button></div>
+    <div class="sub" style="margin-top:6px"><b>${pagas} de ${cs.length}</b> pagas${falta>0?` · faltam ${M(falta)}`:pagas===cs.length?" · tudo pago! 🎉":""}</div>
+    ${bar(pct(pagas,cs.length),pagas===cs.length?"":"")}
+    <div class="contas">${rows}</div>
+    ${hint("Toque no quadradinho quando pagar: a conta entra como saída no extrato. Toque no nome pra editar.")}
+  </div>`;
+}
+function marcarConta(id){
+  const c=db[area].contas.find(x=>x.id===id); if(!c) return; const k=curYM(), p=pagamento(c,k);
+  if(p){ db[area].lanc=db[area].lanc.filter(x=>x!==p); save(); render(); toast("Desmarcada"); return; }
+  const dm=new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate();
+  const data=k===today().slice(0,7)?today():`${k}-${String(Math.min(c.dia,dm)).padStart(2,"0")}`;
+  const lanca=v=>{ db[area].lanc.push({id:uid(),tipo:"out",valor:v,desc:c.nome,cat:c.cat||"Contas",data,conta:c.id}); save(); render(); toast("Paga ✓ e lançada no extrato"); };
+  if(c.valor>0) return lanca(c.valor);
+  openSheet(`<h2>Quanto veio ${esc(c.nome)}?</h2><div class="sub">Essa conta muda de valor todo mês. Digite quanto você pagou.</div><div class="form">
+    <div class="field"><label>Valor pago</label><input id="fP" class="money-in" inputmode="decimal" placeholder="R$ 0,00"></div>
+    <button class="btn full" id="fS">Marcar como paga</button></div>`);
+  document.getElementById("fS").onclick=()=>{ const v=parse(document.getElementById("fP").value); if(v<=0){ toast("Digite o valor"); return; } closeSheet(); lanca(v); };
+  setTimeout(()=>document.getElementById("fP")?.focus(),300);
+}
+function editConta(id){
+  const c=id?db[area].contas.find(x=>x.id===id):null, cats=CATS[area].out, def=area==="mei"?"Outros":"Contas";
+  openSheet(`<h2>${c?"Editar conta":"Nova conta"}</h2><div class="sub">Conta que se repete todo mês. Ela aparece no Início de todos os meses pra você marcar quando pagar.</div><div class="form">
+    <div class="field"><label>Nome</label><input id="cN" value="${c?esc(c.nome):""}" placeholder="Ex.: aluguel, luz, internet, cartão"></div>
+    <div class="two"><div class="field"><label>Valor</label><input id="cV" class="money-in" inputmode="decimal" value="${c&&c.valor?String(c.valor).replace(".",","):""}" placeholder="Deixe vazio se varia"></div>
+    <div class="field"><label>Vence todo dia</label><input id="cD" type="number" min="1" max="31" inputmode="numeric" value="${c?c.dia:10}"></div></div>
+    <div class="field"><label>Categoria</label><select id="cC">${cats.map(x=>`<option ${x===(c?c.cat:def)?"selected":""}>${x}</option>`).join("")}</select></div>
+    <button class="btn full" id="cS">Salvar</button>
+    ${c?`<button class="btn full ghost" id="cX">${I("trash-2","s")}Apagar conta</button>`:""}</div>`);
+  document.getElementById("cS").onclick=()=>{
+    const nome=document.getElementById("cN").value.trim(), dia=Math.max(1,Math.min(31,parseInt(document.getElementById("cD").value)||1));
+    if(!nome){ toast("Digite o nome da conta"); return; }
+    const o={nome,valor:parse(document.getElementById("cV").value),dia,cat:document.getElementById("cC").value};
+    if(c) Object.assign(c,o); else db[area].contas.push(Object.assign({id:uid()},o));
+    save(); closeSheet(); render(); toast("Conta salva");
+  };
+  if(c) document.getElementById("cX").onclick=()=>ask("Apagar conta?","Ela some da lista das próximas vezes. O que você já pagou continua no extrato.","Apagar",()=>{ db[area].contas=db[area].contas.filter(x=>x.id!==id); save(); render(); });
+  setTimeout(()=>document.getElementById("cN")?.focus(),300);
+}
+
 let novoTipo="in";
 function drawLanc(){
   const cats=CATS[area][novoTipo], d=curYM()===today().slice(0,7)?today():curYM()+"-01";
@@ -710,7 +787,7 @@ function ajustes(){
     ${ME?`<button class="btn ghost full" id="aO">Sair da conta (${esc(ME.email)})</button>`:""}
     <button class="btn ghost full" id="aX" style="color:var(--red)">Apagar todos os dados</button></div>`);
   document.getElementById("aE").onclick=()=>{ const b=new Blob([JSON.stringify(db)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=`rendy-backup-${today()}.json`; a.click(); };
-  document.getElementById("aI").onchange=e=>{ const f=e.target.files[0]; if(!f) return; f.text().then(t=>{ try{ const d=JSON.parse(t); if(!d.pessoal||!d.mei) throw 0; db=d; save(); closeSheet(); render(); toast("Backup restaurado"); }catch(err){ toast("Arquivo inválido"); } }); };
+  document.getElementById("aI").onchange=e=>{ const f=e.target.files[0]; if(!f) return; f.text().then(t=>{ try{ const d=JSON.parse(t); if(!d.pessoal||!d.mei) throw 0; db=fixDb(d); save(); closeSheet(); render(); toast("Backup restaurado"); }catch(err){ toast("Arquivo inválido"); } }); };
   document.getElementById("aH").onclick=()=>onboarding(0);
   document.getElementById("aO")?.addEventListener("click",logout);
   document.getElementById("aX").onclick=()=>ask("Apagar tudo?","Todos os lançamentos, metas e fotos serão apagados deste aparelho e da sua conta.","Apagar tudo",()=>{ db=blank(); db.onb=true; save(); render(); });
@@ -727,6 +804,9 @@ document.getElementById("view").addEventListener("click",e=>{
   else if(b.dataset.f){ filtro=b.dataset.f; render(); }
   else if(b.dataset.del){ const id=b.dataset.del; ask("Apagar lançamento?","Ele sai do extrato e dos cálculos.","Apagar",()=>{ db[area].lanc=db[area].lanc.filter(x=>x.id!==id); save(); render(); }); }
   else if(b.hasAttribute("data-new-goal")) novaMeta();
+  else if(b.dataset.contaOk) marcarConta(b.dataset.contaOk);
+  else if(b.dataset.contaEd) editConta(b.dataset.contaEd);
+  else if(b.hasAttribute("data-conta-new")) editConta(null);
   else if(b.dataset.mv) moverMeta(b.dataset.mv,+b.dataset.s);
   else if(b.dataset.photo) trocarFoto(b.dataset.photo);
   else if(b.dataset.delmeta){ const id=b.dataset.delmeta; ask("Apagar meta?","O valor guardado e a foto da meta serão apagados.","Apagar",()=>{ db[area].metas=db[area].metas.filter(x=>x.id!==id); save(); render(); }); }
