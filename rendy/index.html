@@ -90,6 +90,10 @@ h3 svg{color:var(--accent)}
 .conta.paga .ct b{text-decoration:line-through;color:var(--muted)}
 .cst{font-size:12.5px;color:var(--muted)}.cst.ok{color:#0A8F63}.cst.late{color:#C93C3C;font-weight:600}.cst.warn{color:#B8860B;font-weight:600}
 .conta .cv{font-weight:700;font-size:15px;white-space:nowrap}
+.conta .tag{font-size:11px;font-weight:600;background:var(--bg);color:var(--muted);padding:1px 6px;border-radius:6px;vertical-align:2px}
+.tipoc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tipoc button{padding:11px 6px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:14px;color:var(--ink)}
+.tipoc button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,#fff);color:var(--accent)}
 .conta.paga .cv{color:var(--muted)}
 .empty svg{color:#a7b2c0;width:34px;height:34px;margin-bottom:6px}
 .link{color:var(--accent);font-weight:600;font-size:14px}
@@ -658,8 +662,19 @@ function ask(title,text,ok,cb){ openSheet(`<h2>${title}</h2><div class="sub">${t
 
 /* ---------- contas do mês (checklist de pagas) ---------- */
 const pagamento = (c,k) => db[area].lanc.find(x => x.conta===c.id && x.data.slice(0,7)===k);
+const difMes = (a,b) => { const [y1,m1]=a.split("-").map(Number), [y2,m2]=b.split("-").map(Number); return (y2-y1)*12+(m2-m1); };
+// em qual parcela a conta está no mês k (0 = não aparece neste mês)
+function parcelaEm(c,k){
+  const t=c.tipo||"fixa";
+  if(t==="unica") return c.ini===k?1:0;
+  if(t==="parc"){ const i=difMes(c.ini,k); return i>=0&&i<c.parcelas?i+1:0; }
+  return !c.ini||k>=c.ini?1:0;
+}
+const nomeConta = (c,k) => c.tipo==="parc" ? `${c.nome} (${parcelaEm(c,k)}/${c.parcelas})` : c.nome;
 function contasCard(){
-  const cs=(db[area].contas||[]).slice().sort((a,b)=>a.dia-b.dia||a.nome.localeCompare(b.nome)), k=curYM();
+  const k=curYM(), todas=db[area].contas||[];
+  const cs=todas.filter(c=>parcelaEm(c,k)).sort((a,b)=>a.dia-b.dia||a.nome.localeCompare(b.nome));
+  if(todas.length && !cs.length) return `<div class="card"><div class="row between"><h3>${I("receipt")}Contas do mês</h3><button class="link" data-conta-new>${I("plus","s")}Conta</button></div><div class="sub" style="margin-top:6px">Nenhuma conta para este mês.</div></div>`;
   if(!cs.length) return `<div class="card"><h3>${I("receipt")}Contas do mês</h3><div class="sub" style="margin-top:6px">Cadastre suas contas fixas (aluguel, luz, internet, cartão…). Todo mês elas aparecem aqui pra você marcar conforme for pagando.</div><button class="btn full" style="margin-top:12px" data-conta-new>${I("plus")}Adicionar primeira conta</button></div>`;
   const hojeK=today().slice(0,7), dHoje=now.getDate();
   let pagas=0, total=0, falta=0;
@@ -674,7 +689,7 @@ function contasCard(){
     else st=`<span class="cst">Vence dia ${c.dia}</span>`;
     return `<div class="conta ${p?"paga":""}">
       <button class="chk" data-conta-ok="${c.id}" aria-label="${p?"Desmarcar":"Marcar como paga"}: ${esc(c.nome)}" aria-pressed="${!!p}">${p?I("circle-check"):""}</button>
-      <button class="ct" data-conta-ed="${c.id}"><b>${esc(c.nome)}</b>${st}</button>
+      <button class="ct" data-conta-ed="${c.id}"><b>${esc(c.nome)}${c.tipo==="parc"?` <small class="tag">${parcelaEm(c,k)}/${c.parcelas}</small>`:c.tipo==="unica"?` <small class="tag">só este mês</small>`:""}</b>${st}</button>
       <span class="cv">${p||c.valor?M(v):'<span class="sub">varia</span>'}</span></div>`;
   }).join("");
   return `<div class="card">
@@ -690,9 +705,9 @@ function marcarConta(id){
   if(p){ db[area].lanc=db[area].lanc.filter(x=>x!==p); save(); render(); toast("Desmarcada"); return; }
   const dm=new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate();
   const data=k===today().slice(0,7)?today():`${k}-${String(Math.min(c.dia,dm)).padStart(2,"0")}`;
-  const lanca=v=>{ db[area].lanc.push({id:uid(),tipo:"out",valor:v,desc:c.nome,cat:c.cat||"Contas",data,conta:c.id}); save(); render(); toast("Paga ✓ e lançada no extrato"); };
+  const lanca=v=>{ db[area].lanc.push({id:uid(),tipo:"out",valor:v,desc:nomeConta(c,k),cat:c.cat||"Contas",data,conta:c.id}); save(); render(); toast("Paga ✓ e lançada no extrato"); };
   if(c.valor>0) return lanca(c.valor);
-  openSheet(`<h2>Quanto veio ${esc(c.nome)}?</h2><div class="sub">Essa conta muda de valor todo mês. Digite quanto você pagou.</div><div class="form">
+  openSheet(`<h2>Quanto veio ${esc(nomeConta(c,k))}?</h2><div class="sub">Essa conta muda de valor todo mês. Digite quanto você pagou.</div><div class="form">
     <div class="field"><label>Valor pago</label><input id="fP" class="money-in" inputmode="decimal" placeholder="R$ 0,00"></div>
     <button class="btn full" id="fS">Marcar como paga</button></div>`);
   document.getElementById("fS").onclick=()=>{ const v=parse(document.getElementById("fP").value); if(v<=0){ toast("Digite o valor"); return; } closeSheet(); lanca(v); };
@@ -700,17 +715,36 @@ function marcarConta(id){
 }
 function editConta(id){
   const c=id?db[area].contas.find(x=>x.id===id):null, cats=CATS[area].out, def=area==="mei"?"Outros":"Contas";
-  openSheet(`<h2>${c?"Editar conta":"Nova conta"}</h2><div class="sub">Conta que se repete todo mês. Ela aparece no Início de todos os meses pra você marcar quando pagar.</div><div class="form">
+  let tipoC=c?(c.tipo||"fixa"):"fixa";
+  openSheet(`<h2>${c?"Editar conta":"Nova conta"}</h2><div class="sub" id="cSub"></div><div class="form">
     <div class="field"><label>Nome</label><input id="cN" value="${c?esc(c.nome):""}" placeholder="Ex.: aluguel, luz, internet, cartão"></div>
-    <div class="two"><div class="field"><label>Valor</label><input id="cV" class="money-in" inputmode="decimal" value="${c&&c.valor?String(c.valor).replace(".",","):""}" placeholder="Deixe vazio se varia"></div>
+    <div class="field"><label>Tipo de conta</label><div class="tipoc" id="cT">
+      <button type="button" data-tc="fixa">Todo mês</button><button type="button" data-tc="unica">Só uma vez</button><button type="button" data-tc="parc">Parcelada</button></div></div>
+    <div class="two" id="cPx"><div class="field" id="cPw"><label>Nº de parcelas</label><input id="cP" type="number" min="2" max="120" inputmode="numeric" value="${c&&c.parcelas?c.parcelas:6}"></div>
+    <div class="field"><label id="cIl">Primeiro mês</label><input id="cI" type="month" value="${c&&c.ini?c.ini:curYM()}"></div></div>
+    <div class="two"><div class="field"><label id="cVl">Valor</label><input id="cV" class="money-in" inputmode="decimal" value="${c&&c.valor?String(c.valor).replace(".",","):""}" placeholder="Deixe vazio se varia"></div>
     <div class="field"><label>Vence todo dia</label><input id="cD" type="number" min="1" max="31" inputmode="numeric" value="${c?c.dia:10}"></div></div>
     <div class="field"><label>Categoria</label><select id="cC">${cats.map(x=>`<option ${x===(c?c.cat:def)?"selected":""}>${x}</option>`).join("")}</select></div>
     <button class="btn full" id="cS">Salvar</button>
     ${c?`<button class="btn full ghost" id="cX">${I("trash-2","s")}Apagar conta</button>`:""}</div>`);
+  const g=x=>document.getElementById(x);
+  const tipoUI=()=>{
+    g("cT").querySelectorAll("[data-tc]").forEach(b=>b.classList.toggle("on",b.dataset.tc===tipoC));
+    g("cPw").style.display=tipoC==="parc"?"":"none"; g("cPx").style.display=tipoC==="fixa"?"none":""; g("cPx").style.gridTemplateColumns=tipoC==="parc"?"":"1fr";
+    g("cIl").textContent=tipoC==="parc"?"Primeira parcela":"Mês da conta";
+    g("cVl").textContent=tipoC==="parc"?"Valor da parcela":"Valor";
+    g("cSub").textContent=tipoC==="fixa"?"Aparece todo mês pra você marcar quando pagar.":tipoC==="unica"?"Aparece só no mês escolhido. Bom pra conserto, boleto avulso, multa…":"Aparece só nos meses das parcelas, mostrando qual parcela é (ex.: 2/6).";
+  };
+  g("cT").querySelectorAll("[data-tc]").forEach(b=>b.onclick=()=>{ tipoC=b.dataset.tc; tipoUI(); });
+  tipoUI();
   document.getElementById("cS").onclick=()=>{
     const nome=document.getElementById("cN").value.trim(), dia=Math.max(1,Math.min(31,parseInt(document.getElementById("cD").value)||1));
     if(!nome){ toast("Digite o nome da conta"); return; }
-    const o={nome,valor:parse(document.getElementById("cV").value),dia,cat:document.getElementById("cC").value};
+    const ini=g("cI").value||curYM(), parcelas=Math.max(2,Math.min(120,parseInt(g("cP").value)||2));
+    if(tipoC==="parc"&&!(parse(g("cV").value)>0)){ toast("Digite o valor da parcela"); return; }
+    const o={nome,valor:parse(document.getElementById("cV").value),dia,cat:document.getElementById("cC").value,tipo:tipoC,
+      ini:tipoC==="fixa"?(c?c.ini:curYM()):ini, parcelas:tipoC==="parc"?parcelas:undefined};
+    if(o.parcelas===undefined) delete o.parcelas; if(!o.ini) delete o.ini;
     if(c) Object.assign(c,o); else db[area].contas.push(Object.assign({id:uid()},o));
     save(); closeSheet(); render(); toast("Conta salva");
   };
