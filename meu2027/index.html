@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kaique 2027</title>
+<meta name="theme-color" content="#0A0A0A">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kaique 2027">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+
+<section id="gate" class="hidden">
+  <div class="gbox">
+    <div class="logo">K<span>27</span></div>
+    <h1>Kaique 2027</h1>
+    <p>Seu sistema pessoal de metas, dinheiro e treino. Entre com o mesmo login do Belarmino Hub.</p>
+    <form id="gform" autocomplete="on">
+      <label class="f">E-mail<input id="gemail" type="email" required autocomplete="email"></label>
+      <label class="f">Senha<input id="gsenha" type="password" required autocomplete="current-password"></label>
+      <button class="btn" type="submit">Entrar</button>
+    </form>
+    <div class="gmsg" id="gmsg" role="status"></div>
+  </div>
+</section>
+
+<section id="setup" class="hidden">
+  <div class="wrap">
+    <div class="eyebrow">Primeiro acesso</div>
+    <h1 class="big">Vamos montar o seu <em>2027.</em></h1>
+    <p class="lead">Leva 1 minuto. Tudo pode ser mudado depois em Ajustes.</p>
+    <form id="sform" class="card form">
+      <label class="f">A frase do seu ano<input name="frase" value="Este é o ano de arriscar." maxlength="120"></label>
+      <div class="two">
+        <label class="f">Meta de renda própria por mês (R$)<input name="meta_renda" inputmode="decimal" value="1900" required><small>Dinheiro que entra fora do CLT.</small></label>
+        <label class="f">Suas despesas essenciais por mês (R$)<input name="despesas_mes" inputmode="decimal" placeholder="ex.: 1500" required><small>Usado pra calcular a reserva.</small></label>
+      </div>
+      <div class="two">
+        <label class="f">Meses de reserva antes de sair do CLT<input name="meses_reserva" type="number" min="1" max="24" value="6"></label>
+        <label class="f">Meses seguidos batendo a meta<input name="meses_seguidos" type="number" min="1" max="12" value="3"></label>
+      </div>
+      <div class="two">
+        <label class="f">Seu peso hoje (kg)<input name="peso" inputmode="decimal" placeholder="ex.: 58" required></label>
+        <label class="f">Peso que você quer chegar (kg)<input name="peso_meta" inputmode="decimal" placeholder="ex.: 65" required></label>
+      </div>
+      <label class="f">Treinos por semana<input name="treinos_semana" type="number" min="1" max="7" value="5"></label>
+      <button class="btn" type="submit">Começar meu 2027 →</button>
+    </form>
+  </div>
+</section>
+
+<div id="app" class="hidden">
+  <header class="bar">
+    <div class="logo sm">K<span>27</span></div>
+    <nav id="tabs">
+      <a data-v="inicio" class="on">Início</a><a data-v="dinheiro">Dinheiro</a><a data-v="treino">Treino</a><a data-v="metas">Metas</a><a data-v="semana">Semana</a>
+    </nav>
+    <button class="ic" id="bAjustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </header>
+  <main id="view"></main>
+  <nav id="bottom">
+    <a data-v="inicio" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Início</a>
+    <a data-v="dinheiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/></svg>Dinheiro</a>
+    <a data-v="treino"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Treino</a>
+    <a data-v="metas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Metas</a>
+    <a data-v="semana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Semana</a>
+  </nav>
+</div>
+
+<div id="modal" class="hidden" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div id="toast" class="hidden" role="status"></div>
+<div id="load"><div class="logo">K<span>27</span></div></div>
+
+<script src="../hub/vendor/supabase.js"></script>
+<script src="../hub/config.js"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
